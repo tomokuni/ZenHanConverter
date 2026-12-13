@@ -15,7 +15,9 @@ WinUI 3 版は Windows App Runtime へフレームワーク依存で動く（Win
 配布物の起動検証で案内 UI を出さずに済ませるためである。
 
 導入する版は `Directory.Packages.props` の `Microsoft.WindowsAppSDK` の版から導く（`2.6.5` なら `2.6`）。
-実際に導入されるのは、その major.minor 系列の最新版である。
+**要求した版以上が既に入っていれば導入しません**（ランナー イメージが新しい系列を持っている場合に、
+古い系列の導入手順が失敗するため。 実測 2026-12-13: イメージに 2.7 が入っていると 2.6 の導入が
+何もせずに終わり、厳密一致の確認が失敗した）。 導入するのは要求版以上の系列が無いときだけである。
 
 .PARAMETER RepoRoot
 リポジトリのルート。 既定は本スクリプトの 1 つ上の階層。
@@ -42,6 +44,31 @@ $sdkVersion = (@($props.Project.ItemGroup.PackageVersion) |
 if (-not $sdkVersion) { throw "Microsoft.WindowsAppSDK の版がありません: $propsPath" }
 
 $majorMinor = ($sdkVersion -split '\.')[0..1] -join '.'
+$major = ($majorMinor -split '\.')[0]
+$versionParts = @(($sdkVersion -split '\.') + @('0', '0', '0'))[0..3]
+$required = [version]($versionParts -join '.')
+
+# パッケージ名は 1.x が `Microsoft.WindowsAppRuntime.<major>.<minor>`、2.x が `Microsoft.WindowsAppRuntime.<major>` である
+# （実測 2026-11-07: `Microsoft.WindowsAppRuntime.2.6*` では 2.6 を検出できない）。
+# 要求版以上（同じ major）のいずれかが入っていれば足りる（ブートストラップも最小版以上を受け付ける）。
+function Get-InstalledRuntimeVersions {
+    $packages = @(Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime.*')
+    if ($packages.Count -eq 0) {
+        $packages = @(Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime.*' -AllUsers -ErrorAction SilentlyContinue)
+    }
+
+    return @($packages | Where-Object {
+            $_.Name -eq "Microsoft.WindowsAppRuntime.$majorMinor" -or $_.Name -eq "Microsoft.WindowsAppRuntime.$major"
+        } | ForEach-Object { $_.Version })
+}
+
+$versions = @(Get-InstalledRuntimeVersions)
+$satisfied = @($versions | Where-Object { $_ -ge $required })
+if ($satisfied.Count -gt 0) {
+    Write-Host "Windows App Runtime $required 以上が導入済みです（導入しません）"
+    ($versions | Sort-Object -Unique | ForEach-Object { "Microsoft.WindowsAppRuntime.$major $($_)" }) | Write-Host
+    return
+}
 
 $installer = Join-Path ([IO.Path]::GetTempPath()) "windowsappruntimeinstall-$([guid]::NewGuid().ToString('N')).exe"
 $uri = "https://aka.ms/windowsappsdk/$majorMinor/latest/windowsappruntimeinstall-x64.exe"
@@ -55,13 +82,11 @@ finally {
     Remove-Item $installer -Force -ErrorAction SilentlyContinue
 }
 
-# 導入されたことを確かめる。 パッケージ名は 1.x が `Microsoft.WindowsAppRuntime.<major>.<minor>`、
-# 2.x が `Microsoft.WindowsAppRuntime.<major>`（版は `2.6.5.0` のように minor まで持つ）である。
-# 実測 2026-11-07: `Microsoft.WindowsAppRuntime.2.6*` では 2.6 を検出できない。
-$major = ($majorMinor -split '\.')[0]
-$installed = @(Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime.*' | Where-Object {
-        $_.Name -eq "Microsoft.WindowsAppRuntime.$majorMinor" -or
-        ($_.Name -eq "Microsoft.WindowsAppRuntime.$major" -and $_.Version -like "$majorMinor.*")
-    })
-if ($installed.Count -eq 0) { throw "Windows App Runtime $majorMinor 系を導入できませんでした" }
-($installed | Select-Object Name, Version | Format-Table | Out-String).Trim() | Write-Host
+# 導入されたことを確かめる（要求版以上。 導入前に入っていた版でもよい）。
+$versions = @(Get-InstalledRuntimeVersions)
+$satisfied = @($versions | Where-Object { $_ -ge $required })
+if ($satisfied.Count -eq 0) {
+    $found = if ($versions.Count -eq 0) { '（なし）' } else { ($versions | Sort-Object -Unique) -join ', ' }
+    throw "Windows App Runtime $required 以上を導入できませんでした（検出した版: $found）"
+}
+($versions | Sort-Object -Unique | ForEach-Object { "Microsoft.WindowsAppRuntime.$major $($_)" }) | Write-Host
