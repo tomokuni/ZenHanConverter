@@ -199,7 +199,7 @@ public sealed class SettingsView(SettingsViewModel viewModel) : UserControl
                             .Text("[ 長音記号 読点 句点 円記号 スペース 改行 ] などの変換を指定します。")
                             .FontSize(12),
                         BuildRows(_viewModel.EtcZenHanAsciiItems),
-                        BuildRows(_viewModel.EtcBslashYenItems),
+                        BuildRows(_viewModel.EtcBackslashYenItems),
                         new Label()
                             .Text("※ 半角バックスラッシュは、フォントによっては 円記号￥の表現になります。")
                             .FontSize(12),

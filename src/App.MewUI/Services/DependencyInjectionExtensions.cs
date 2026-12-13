@@ -1,4 +1,3 @@
-using EsUtil.ZenHanConverter.App.MewUI.ViewModels;
 using EsUtil.ZenHanConverter.App.MewUI.Views;
 using EsUtil.ZenHanConverter.App.Core.Interfaces;
 using EsUtil.ZenHanConverter.App.Core.Logic;
@@ -18,6 +17,7 @@ public static class DependencyInjectionExtensions
     public static IServiceCollection AddZenHanConverterServices(this IServiceCollection services)
     {
         // サービス
+        services.AddSingleton<IUiDispatcher, MewUiDispatcher>();
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<NavigationService>();
         services.AddSingleton<IClipboardService, ClipboardService>();

@@ -19,6 +19,7 @@ public static class DependencyInjectionExtensions
     public static IServiceCollection AddZenHanConverterServices(this IServiceCollection services)
     {
         // サービス
+        services.AddSingleton<IUiDispatcher, AvaloniaUiDispatcher>();
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<IClipboardService, ClipboardService>();
 

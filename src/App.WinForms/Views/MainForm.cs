@@ -316,7 +316,7 @@ public sealed class MainForm : Form
         _navFooter.Font = new Font(_navFooter.Font.FontFamily, 8.25f);
         _navFooter.ForeColor = AppTheme.NavFooterForeground;
         _navFooter.BackColor = AppTheme.NavPaneBackground;
-        _navFooter.Text = AppVersion.For("WinForms");
+        _navFooter.Text = AppVersion.Format("WinForms");
 
         _navList.Dock = DockStyle.Left;
         _navList.BorderStyle = BorderStyle.None;

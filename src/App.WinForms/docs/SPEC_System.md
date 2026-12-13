@@ -97,14 +97,12 @@ src/App.WinForms
 ├── Program.cs                   エントリポイント（DI 構築とメッセージループ開始）
 ├── Services/                    アプリ固有サービス
 │   ├── ClipboardService.cs      Win32 クリップボード + シーケンス番号ポーリング（IClipboardService 実装）
+│   ├── SynchronizationContextUiDispatcher.cs  UI スレッドへの委譲（IUiDispatcher 実装）
 │   ├── DependencyInjectionExtensions.cs
 │   ├── INavigationService.cs / NavigationService.cs
 ├── ViewModels/                  画面のデータと操作（UI 非依存）
-│   ├── HomeViewModel.cs
-│   ├── SettingsViewModel.cs
 │   ├── MainWindowViewModel.cs
-│   ├── ZenHanConvertItem.cs / SegmentOption.cs / ReplacePairItem.cs
-│   └── PresetEditDialogViewModel.cs / NavigationItem.cs
+│   └── NavigationItem.cs / NavigationIcon.cs
 ├── Views/                       フォームとコントロール（コードで構築）
 │   ├── MainForm.cs              メインウィンドウ（カスタムタイトルバー + ナビゲーション + コンテンツ）
 │   ├── HomeView.cs / SettingsView.cs
@@ -113,8 +111,7 @@ src/App.WinForms
 │   ├── PresetEditDialog.cs / MessageDialog.cs
 │   └── AppTheme.cs              配色・寸法・フォントの一元管理
 └── Helpers/
-    ├── FluentIcons.cs           SVG パスデータからアイコン画像を生成（初回のみ・上限 2 件）
-    └── SvgPathParser.cs         SVG パスコマンドを GDI+ の GraphicsPath へ変換
+    └── FluentIcons.cs           SVG パスデータからアイコン画像を生成（初回のみ・上限 2 件。解析と GDI+ への変換は EsUtil）
 ```
 
 依存方向は `Program → Views → ViewModels → Services/Core` の一方向です。
@@ -137,7 +134,6 @@ classDiagram
     class HomeViewModel {
         +string BeforeText
         +string ConvertedText
-        +bool TestMode
     }
     class SettingsViewModel {
         +ConvertConfig ConvertConfig
@@ -176,9 +172,10 @@ classDiagram
 | `Program` | DI コンテナ（Microsoft.Extensions.Hosting）の構築、設定の読み込み、集約エラーハンドラー、メッセージループ開始 |
 | `MainForm` | カスタムタイトルバー（アプリ名・クリップボード変換スイッチ・プリセット選択・ウィンドウ操作）、ナビゲーション、コンテンツ表示、ウィンドウ位置・サイズの保存と復元 |
 | `MainWindowViewModel` | ナビゲーション項目の保持と画面解決の委譲、タイトルバーが参照する設定の公開 |
-| `HomeViewModel` | クリップボード変更の監視と自動変換、変換結果の書き戻し |
-| `SettingsViewModel` | 8 カテゴリの変換設定、置換ルール、プリセット、JSON エクスポート/インポート |
+| `HomeViewModel`（共有） | クリップボード変更の監視と自動変換、変換結果の書き戻し。実装は `App.Core.Presentation` |
+| `SettingsViewModel`（共有） | 8 カテゴリの変換設定、置換ルール、プリセット、JSON エクスポート/インポート |
 | `ClipboardService` | Win32 クリップボードの読み書きと `GetClipboardSequenceNumber` のポーリングによる変更検出 |
+| `SynchronizationContextUiDispatcher` | 捕捉した `SynchronizationContext` による `IUiDispatcher` の実装 |
 | `NavigationService` | タグからビューを解決し、インスタンスをキャッシュして再利用 |
 | `SectionStackPanel` | セクションを縦一列に配置し、内容に応じた縦スクロールを提供 |
 | `CategorySection` | カテゴリ見出し・説明・変換項目一覧（名称 + セグメント選択） |
@@ -186,7 +183,7 @@ classDiagram
 | `SegmentButton` | 排他選択をボタン列で表示するセグメント用ラジオボタン |
 | `ToggleSwitch` | クリップボード変換の有効/無効を切り替えるトグルスイッチ（自前描画） |
 | `PresetComboBox` | プリセット選択のドロップダウン（タイトルバーと設定画面で共有） |
-| `FluentIcons` / `SvgPathParser` | Core の SVG パスデータからナビゲーションアイコン画像を生成 |
+| `FluentIcons` | Core の SVG パスデータからナビゲーションアイコン画像を生成（解析と変換は EsUtil） |
 
 ## 7. シーケンス（クリップボード変換）
 
@@ -287,8 +284,8 @@ sequenceDiagram
 ## 12. アイコンアセット
 
 - アイコン形状は Core の `FluentIconData`（SVG のパスデータ）を唯一の定義元とし、MewUI 版・WinUI 3 版・Avalonia UI 版と共有します。
-- GDI+ には SVG のパーサが無いため、`SvgPathParser` が M / L / H / V / C / S / Q / T / Z（および相対コマンド）を解釈して `GraphicsPath` へ変換します。円弧（A / a）には対応しません。
-- 塗りつぶし規則は EvenOdd（`FillMode.Alternate`）です。Fluent Icons の抜き（歯車のリング・中央の輪）は部分パスの重なり回数で表現されているため、この規則で正しく描画できます。
+- GDI+ には SVG のパーサが無いため、解析は EsUtil の `SvgPathParser`（`EsUtil.Platform.Core`）が行い、GDI+ の `GraphicsPath` への変換は `EsUtil.Ui.WinForms.Interop` の `SvgPathInterop` が行います（本アプリは解析を複製しません）。
+- 塗りつぶし規則は nonzero（`FillMode.Winding`）です。SVG の既定どおり交差の向きで抜き（歯車のリング・中央の輪）を表します。
 - 生成は初回アクセスのみで、アイコンは 2 種・サイズ固定のためキャッシュは自然に上限 2 件となります。
 
 ## 13. 設定の保存と復元
@@ -307,7 +304,7 @@ sequenceDiagram
 ## 15. クリップボード変換
 
 - 変更検出は `System.Windows.Forms.Timer`（250ms）で `GetClipboardSequenceNumber` をポーリングし、Core の `ClipboardChangeDetector` に判定を委譲します。
-- タイマーは UI スレッドで動くため `ContentChanged` は常に UI スレッドで発行されます。`HomeViewModel` は生成時に捕捉した `SynchronizationContext` を持ち、UI スレッド以外からの通知を UI スレッドへ委譲します。
+- タイマーは UI スレッドで動くため `ContentChanged` は常に UI スレッドで発行されます。共有の `HomeViewModel` は `IUiDispatcher` を通じて UI スレッドへ処理を戻します（本アプリの実装は `SynchronizationContextUiDispatcher`）。
 - 読み書きは `EsUtil.Platform.Core` の `WinClipboard` へ委譲し、書き込めない場合は何もせず動作を継続します。
 
 ## 16. テストプロジェクト
@@ -316,11 +313,9 @@ sequenceDiagram
 
 | テスト | 対象 |
 | --- | --- |
-| `test/App.WinForms/Helpers/SvgPathParserTests.cs` | SVG パス解釈（アイコンが解釈できることの保証を含む） |
-| `test/App.WinForms/ViewModels/HomeViewModelTests.cs` | 表示用変換・書き戻し・UI スレッド委譲・破棄 |
+| `test/App.WinForms/Helpers/FluentIconsTests.cs` | アイコン画像の生成 |
 
-`test/parity` は WinForms 版の ViewModel をソースリンクで取り込み、MewUI 版・WinUI 版と同じ入力に対する
-変換結果と設定画面の項目構成が一致することを検証します。
+ホーム画面と設定画面の ViewModel は 4 UI で共有するため、テストは `test/App.Core.Presentation` にあります。
 
 ## 17. 依存関係
 
@@ -348,7 +343,7 @@ sequenceDiagram
 | 項目 | WinForms 版 | 理由 |
 | --- | --- | --- |
 | 配布方式 | 単一ファイル自己完結（AOT なし） | WinForms は Native AOT に対応せず、トリミングも非サポート（`NETSDK1175`） |
-| アイコン描画 | SVG パスデータを `SvgPathParser` で `GraphicsPath` へ変換して描画 | GDI+ に SVG のパーサが無いため |
+| アイコン描画 | SVG パスデータを EsUtil の `SvgPathInterop` で `GraphicsPath` へ変換して描画 | GDI+ に SVG のパーサが無いため（解析は共有ライブラリが単一所有） |
 | 変換項目の配置 | 1 行に 1 項目（折り返しなし） | WinForms のレイアウトで折り返しを再現すると高さ計算が不安定になるため |
 | ウィンドウの移動 | タイトルバーのマウス押下で `WM_NCLBUTTONDOWN`（`HTCAPTION`）を送って OS のドラッグ操作を開始 | 子コントロールが覆う領域には `WM_NCHITTEST` が届かないため |
 | ウィンドウのリサイズ | フォームが `Padding` で確保した外周で `WM_NCHITTEST` に応答 | 同上 |

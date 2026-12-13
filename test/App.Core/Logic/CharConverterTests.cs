@@ -66,7 +66,7 @@ public sealed class CharConverterTests : IDisposable
     internal void Convert_全角半角変換の有効フラグに関わらず変換する()
     {
         // 変換の実行可否は呼び出し側（画面側）のポリシーであり、変換エンジンは判断しません。
-        _config.IsEnabledZenHan = false;
+        _config.IsZenHanEnabled = false;
         _config.ConvertModeAlphabet = ZenHanMode.ToHan;
 
         Assert.Equal("ABC", _converter.Convert("ＡＢＣ"));
@@ -201,25 +201,25 @@ public sealed class CharConverterTests : IDisposable
     }
 
     [Theory]
-    [InlineData(ZenHanEtcYenMode.ToHanBSlash, "\\", "\\")]
-    [InlineData(ZenHanEtcYenMode.ToZenBSlash, "\\", "＼")]
+    [InlineData(ZenHanEtcYenMode.ToHanBackslash, "\\", "\\")]
+    [InlineData(ZenHanEtcYenMode.ToZenBackslash, "\\", "＼")]
     [InlineData(ZenHanEtcYenMode.ToHanYen, "\\", "¥")]
     [InlineData(ZenHanEtcYenMode.ToZenYen, "\\", "￥")]
     internal void Convert_バックスラッシュ変換モードに応じた変換を行う(ZenHanEtcYenMode mode, string input, string expected)
     {
-        _config.ConvertModeEtcBSlashHan = mode;
+        _config.ConvertModeEtcBackslashHan = mode;
 
         Assert.Equal(expected, _converter.Convert(input));
     }
 
     [Theory]
-    [InlineData(ZenHanEtcYenMode.ToHanBSlash, "＼", "\\")]
-    [InlineData(ZenHanEtcYenMode.ToZenBSlash, "＼", "＼")]
+    [InlineData(ZenHanEtcYenMode.ToHanBackslash, "＼", "\\")]
+    [InlineData(ZenHanEtcYenMode.ToZenBackslash, "＼", "＼")]
     [InlineData(ZenHanEtcYenMode.ToHanYen, "＼", "¥")]
     [InlineData(ZenHanEtcYenMode.ToZenYen, "＼", "￥")]
     internal void Convert_全角バックスラッシュ変換モードに応じた変換を行う(ZenHanEtcYenMode mode, string input, string expected)
     {
-        _config.ConvertModeEtcBSlashZen = mode;
+        _config.ConvertModeEtcBackslashZen = mode;
 
         Assert.Equal(expected, _converter.Convert(input));
     }

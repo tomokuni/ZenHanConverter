@@ -37,7 +37,7 @@ public sealed class ConvertConfigTests : IDisposable
     {
         var config = TestHelper.CreateDefaultConfig();
 
-        Assert.False(config.IsEnabledZenHan);
+        Assert.False(config.IsZenHanEnabled);
         Assert.Equal(ZenHanMode.None, config.ConvertModeNumber);
         Assert.Equal(ZenHanMode.None, config.ConvertModeAlphabet);
         Assert.Equal(ZenHanKanaMode.None, config.ConvertModeKanaHan);
@@ -52,10 +52,10 @@ public sealed class ConvertConfigTests : IDisposable
     {
         var config = TestHelper.CreateDefaultConfig();
 
-        ConvertConfig.Mode.IsEnabledZenHan.Set(config, value);
+        ConvertConfig.Mode.IsZenHanEnabled.Set(config, value);
 
-        Assert.Equal(value, config.IsEnabledZenHan);
-        Assert.Equal(value, ConvertConfig.Mode.IsEnabledZenHan.Get(config));
+        Assert.Equal(value, config.IsZenHanEnabled);
+        Assert.Equal(value, ConvertConfig.Mode.IsZenHanEnabled.Get(config));
     }
 
     [Fact]
@@ -251,7 +251,7 @@ public sealed class ConvertConfigTests : IDisposable
 
         config.LoadPreset(presetName);
 
-        Assert.True(config.IsEnabledZenHan);
+        Assert.True(config.IsZenHanEnabled);
     }
 
     [Fact]

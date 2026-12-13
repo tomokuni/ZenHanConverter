@@ -128,18 +128,13 @@ src/App.AvaloniaUI
 ├── Helpers/
 │   └── FluentIcons.cs        Core のパスデータからアイコン形状を生成
 ├── Services/
+│   ├── AvaloniaUiDispatcher.cs
 │   ├── ClipboardService.cs
 │   ├── INavigationService.cs
 │   ├── NavigationService.cs
 │   └── DependencyInjectionExtensions.cs
 ├── ViewModels/
 │   ├── MainWindowViewModel.cs
-│   ├── HomeViewModel.cs
-│   ├── SettingsViewModel.cs
-│   ├── PresetEditDialogViewModel.cs
-│   ├── ZenHanConvertItem.cs
-│   ├── SegmentOption.cs
-│   ├── ReplacePairItem.cs
 │   └── NavigationItem.cs
 ├── Views/
 │   ├── MainWindow.axaml(.cs)
@@ -157,12 +152,13 @@ src/App.AvaloniaUI
 | コンポーネント | 責務 |
 | --- | --- |
 | `ClipboardService` | クリップボード読み書き・変更監視（ポーリング）。Win32 P/Invoke は Core.Native、変更検出は Core.Logic の ClipboardChangeDetector へ委譲 |
+| `AvaloniaUiDispatcher` | `Dispatcher.UIThread` を用いた `IUiDispatcher` の実装（共有の `HomeViewModel` が UI スレッドへ処理を戻すための境界） |
 | `INavigationService` / `NavigationService` | タグからビューを解決し、キャッシュして再利用。事前生成（PreloadView）にも対応 |
 | `MainWindowViewModel` | ナビゲーション項目と選択状態の保持、選択項目に対応する画面の解決、タイトルバーが参照する設定の公開 |
-| `HomeViewModel` | クリップボードイベント受信→変換→書き戻し（クリップボード変換の有効/無効に従う） |
-| `SettingsViewModel` | 変換設定の編集・置換ルール・プリセット管理・JSON 入出力（プリセット選択の単一所有元） |
-| `PresetEditDialogViewModel` | プリセット名の検証と保存/削除の可否判定 |
-| `ZenHanConvertItem` / `SegmentOption` | 変換項目と選択肢の表示状態の保持（設定との双方向同期） |
+| `HomeViewModel`（共有） | クリップボードイベント受信→変換→書き戻し（クリップボード変換の有効/無効に従う）。実装は `App.Core.Presentation` |
+| `SettingsViewModel`（共有） | 変換設定の編集・置換ルール・プリセット管理・JSON 入出力（プリセット選択の単一所有元） |
+| `PresetEditDialogViewModel`（共有） | プリセット名の検証と保存/削除の可否判定 |
+| `ZenHanConvertItem` / `SegmentOption`（共有） | 変換項目と選択肢の表示状態の保持（設定との双方向同期） |
 | `CategorySection` | カテゴリ 1 セクションの表示（見出し・説明・項目一覧・補足）を 8 カテゴリで共有 |
 | `MainWindow` | カスタムタイトルバー・ナビゲーションペイン・ウィンドウ位置とサイズの復元/保存 |
 | `FluentIcons` | Core のパスデータから Avalonia のアイコン形状を生成（初回のみ） |
@@ -350,15 +346,11 @@ Avalonia 側の `FluentIcons` がそのパスデータを `Geometry.Parse` で�
 ```text
 test/App.AvaloniaUI/
 ├── AssemblyInfo.cs                     並列実行の無効化（プリセット保存先がプロセス全体で共有されるため）
-├── Converters/
-│   └── StringNotEmptyToBoolConverterTests.cs
-└── ViewModels/
-    ├── HomeViewModelTests.cs
-    ├── PresetEditDialogViewModelTests.cs
-    ├── ReplacePairItemTests.cs
-    ├── SettingsViewModelTests.cs
-    └── ZenHanConvertItemTests.cs
+└── Converters/
+    └── StringNotEmptyToBoolConverterTests.cs
 ```
+
+- ホーム画面と設定画面の ViewModel は 4 UI で共有するため、テストは `test/App.Core.Presentation` にあります。
 
 - ファイルを書き込むテストは `AutoSaveFileName` と `ConvertConfig.PresetDirectory` を一時ディレクトリへ差し替え、実ユーザーの `%LOCALAPPDATA%` 配下を汚しません。
 - `ConvertConfig.PresetDirectory` はプロセス全体で共有される静的状態のため、このアセンブリでは並列実行を無効にしています。

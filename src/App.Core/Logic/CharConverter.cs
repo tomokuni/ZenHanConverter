@@ -148,8 +148,8 @@ public partial class CharConverter : ITextConverter, IDisposable
     static ConvertPairs GetYenConvertPairs(ZenHanEtcYenMode mode, string src)
         => mode switch
         {
-            ZenHanEtcYenMode.ToHanBSlash => new ConvertPairs([(src, "\\")]),
-            ZenHanEtcYenMode.ToZenBSlash => new ConvertPairs([(src, "＼")]),
+            ZenHanEtcYenMode.ToHanBackslash => new ConvertPairs([(src, "\\")]),
+            ZenHanEtcYenMode.ToZenBackslash => new ConvertPairs([(src, "＼")]),
             ZenHanEtcYenMode.ToHanYen => new ConvertPairs([(src, "¥")]),
             ZenHanEtcYenMode.ToZenYen => new ConvertPairs([(src, "￥")]),
             _ => ConvertPairs.Empty,
@@ -208,8 +208,8 @@ public partial class CharConverter : ITextConverter, IDisposable
         });
 
         // 3. 円記号/バックスラッシュ変換
-        pairs.AddRange(GetYenConvertPairs(Config.ConvertModeEtcBSlashHan, "\\"));
-        pairs.AddRange(GetYenConvertPairs(Config.ConvertModeEtcBSlashZen, "＼"));
+        pairs.AddRange(GetYenConvertPairs(Config.ConvertModeEtcBackslashHan, "\\"));
+        pairs.AddRange(GetYenConvertPairs(Config.ConvertModeEtcBackslashZen, "＼"));
         pairs.AddRange(GetYenConvertPairs(Config.ConvertModeEtcYenHan, "¥"));
         pairs.AddRange(GetYenConvertPairs(Config.ConvertModeEtcYenZen, "￥"));
 

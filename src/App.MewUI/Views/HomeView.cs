@@ -1,6 +1,6 @@
 using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
-using EsUtil.ZenHanConverter.App.MewUI.ViewModels;
+using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 
 namespace EsUtil.ZenHanConverter.App.MewUI.Views;
 

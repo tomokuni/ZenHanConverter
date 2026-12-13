@@ -24,6 +24,7 @@
   - [1.3 インターフェース（`EsUtil.ZenHanConverter.App.Core.Interfaces`）](#13-インターフェースesutilzenhanconverterappcoreinterfaces)
     - [1.3.1 `IClipboardService : IDisposable`](#131-iclipboardservice--idisposable)
     - [1.3.2 `ITextConverter`](#132-itextconverter)
+    - [1.3.3 `IUiDispatcher`](#133-iuidispatcher)
   - [1.4 変換ロジック（`EsUtil.ZenHanConverter.App.Core.Logic`）](#14-変換ロジックesutilzenhanconverterappcorelogic)
     - [1.4.1 `CharConverter : ITextConverter, IDisposable`](#141-charconverter--itextconverter-idisposable)
   - [1.5 ウィンドウ位置補正（`EsUtil.ZenHanConverter.App.Core.Helpers`）](#15-ウィンドウ位置補正esutilzenhanconverterappcorehelpers)
@@ -79,8 +80,8 @@
 | 値 | 名称 | 説明 |
 | --- | --- | --- |
 | 0 | None | 変換なし |
-| 1 | ToHanBSlash | 半角バックスラッシュ（\）へ |
-| 2 | ToZenBSlash | 全角バックスラッシュ（＼）へ |
+| 1 | ToHanBackslash | 半角バックスラッシュ（\）へ |
+| 2 | ToZenBackslash | 全角バックスラッシュ（＼）へ |
 | 3 | ToHanYen | 半角円記号（¥）へ |
 | 4 | ToZenYen | 全角円記号（￥）へ |
 
@@ -103,7 +104,7 @@
 
 主要な公開メンバー:
 
-- `bool IsEnabledZenHan` — 全角/半角変換の有効/無効（既定 `false`）。MewUI 版・WinUI 3 版とも参照せず、全角/半角変換は常に有効です（設定ファイル上の値として保持し、プリセット適用時に `true` になります）
+- `bool IsZenHanEnabled` — 全角/半角変換の有効/無効（既定 `false`）。MewUI 版・WinUI 3 版とも参照せず、全角/半角変換は常に有効です（設定ファイル上の値として保持し、プリセット適用時に `true` になります）
 - 各種 `ConvertMode*` プロパティ — 文字カテゴリごとの変換モード
 - `List<ReplacePair> ReplacePairs` — ユーザー定義の置換ルール一覧
 - `string[] GetPresetNames()` — 利用可能なプリセット名一覧
@@ -122,7 +123,7 @@
 | 全力会計（Built-in） | 半角 | `()` `-` `/` `,` `.` 空白は半角、それ以外の記号は全角 | 半角カナ→全角カタカナ。全角カタカナ/ひらがなは変換なし | バックスラッシュ/円記号→半角円記号、タブ/改行/連続スペース→半角スペース |
 | 英数記号半角、かな全角（Built-in） | 半角 | 全て半角 | 半角カナ→全角カタカナ。全角カタカナ/ひらがなは変換なし | かな約物は全角、改行は変換なし、タブ/連続スペース→半角スペース |
 
-いずれも適用時に `ReplacePairs` を空にし、`IsEnabledZenHan` を `true` にします。
+いずれも適用時に `ReplacePairs` を空にし、`IsZenHanEnabled` を `true` にします。
 
 #### 1.2.3 `ModePropDef`
 
@@ -163,7 +164,7 @@ UI セグメントコントロールの定義レコード。
 | `KanaDefs` | `SegmentDefine[]` | かな（半角カナ / 全角カタカナ / 全角ひらがな）の変換項目 |
 | `SymbolDefs` | `SegmentDefine[]` | 記号（括弧 / 引用符 / 演算子）とかな記号の変換項目 |
 | `EtcZenHanAsciiDefs` | `SegmentDefine[]` | かな約物（長音 / 読点 / 句点）の変換項目 |
-| `EtcBslashYenDefs` | `SegmentDefine[]` | バックスラッシュ / 円記号の変換項目 |
+| `EtcBackslashYenDefs` | `SegmentDefine[]` | バックスラッシュ / 円記号の変換項目 |
 | `EtcSpecialDefs` | `SegmentDefine[]` | 特殊文字（タブ / 改行）の変換項目 |
 | `EtcMultiSpaceDefs` | `SegmentDefine[]` | 連続スペースの変換項目 |
 
@@ -198,7 +199,7 @@ UI セグメントコントロールの定義レコード。
 
 #### 1.3.1 `IClipboardService : IDisposable`
 
-- `event EventHandler<object>? ContentChanged` — クリップボード変更イベント
+- `event EventHandler<EventArgs>? ContentChanged` — クリップボード変更イベント
 - `Task<string?> GetTextAsync()` — テキスト取得
 - `void SetText(string text)` — テキスト設定
 - `void Flush()` — フラッシュ（永続化）
@@ -206,6 +207,12 @@ UI セグメントコントロールの定義レコード。
 #### 1.3.2 `ITextConverter`
 
 - `string Convert(string text)` — テキスト変換
+
+#### 1.3.3 `IUiDispatcher`
+
+UI スレッドへ処理を委譲する抽象です。 共有の提示層（`App.Core.Presentation`）が UI フレームワークの型を参照しないための境界であり、実装は各 UI が持ちます。
+
+- `void Post(Action action)` — UI スレッドでアクションを実行する（呼び出し元が UI スレッドならその場で実行）
 
 ### 1.4 変換ロジック（`EsUtil.ZenHanConverter.App.Core.Logic`）
 
@@ -215,7 +222,7 @@ UI セグメントコントロールの定義レコード。
 - `string Convert(string text)` — 設定に基づく全角/半角変換とユーザー定義置換
 - `ConvertPairs GetConvertPairs()` — 現在の設定に基づく変換ペア生成（キャッシュ）
 
-変換の実行可否（`ConvertConfig.IsEnabledZenHan`）は**参照しません**。変換をスキップするか否かは呼び出し側（画面側）のポリシーです。現在の両アプリ（MewUI 版・WinUI 3 版）は全角/半角変換を常に有効として扱います。
+変換の実行可否（`ConvertConfig.IsZenHanEnabled`）は**参照しません**。変換をスキップするか否かは呼び出し側（画面側）のポリシーです。現在の両アプリ（MewUI 版・WinUI 3 版）は全角/半角変換を常に有効として扱います。
 
 ### 1.5 ウィンドウ位置補正（`EsUtil.ZenHanConverter.App.Core.Helpers`）
 
@@ -262,7 +269,7 @@ UI フレームワークに依存しないため Core に配置しています�
 | --- | --- | --- |
 | `ClipboardChangeDetector(Func<uint> readSequence)` | コンストラクター | シーケンス番号の読み取り関数を指定。構築時の値が初期値になる |
 | `HasChanged()` | `bool` | 前回の確認から変化していれば true を返し、内部状態を更新する |
-| `RecommendedPollIntervalMs` | `int`（const） | 推奨するポーリング間隔（250 ミリ秒）。各 UI のクリップボード監視タイマーが共有する単一所有元 |
+| `RecommendedPollIntervalMilliseconds` | `int`（const） | 推奨するポーリング間隔（250 ミリ秒）。各 UI のクリップボード監視タイマーが共有する単一所有元 |
 
 ### 1.7 ウィンドウの復元（`EsUtil.ZenHanConverter.App.Core.Native`）
 

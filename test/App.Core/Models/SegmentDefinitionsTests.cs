@@ -17,7 +17,7 @@ public sealed class SegmentDefinitionsTests
         SegmentDefinitions.KanaDefs,
         SegmentDefinitions.SymbolDefs,
         SegmentDefinitions.EtcZenHanAsciiDefs,
-        SegmentDefinitions.EtcBslashYenDefs,
+        SegmentDefinitions.EtcBackslashYenDefs,
         SegmentDefinitions.EtcSpecialDefs,
         SegmentDefinitions.EtcMultiSpaceDefs,
     ];
@@ -90,7 +90,7 @@ public sealed class SegmentDefinitionsTests
     [Fact]
     internal void バックスラッシュと円記号は4項目()
     {
-        Assert.Equal(4, SegmentDefinitions.EtcBslashYenDefs.Length);
+        Assert.Equal(4, SegmentDefinitions.EtcBackslashYenDefs.Length);
     }
 
     [Fact]

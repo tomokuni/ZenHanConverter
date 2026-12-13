@@ -32,7 +32,7 @@ public static class AppVersion
 
     /// <summary>アプリのバージョンを取得します（例: <c>0.5.0</c>）。</summary>
     /// <value>バージョン文字列。 取得できない場合は <c>unknown</c>。</value>
-    public static string Current => Format(typeof(AppVersion).Assembly);
+    public static string Current => FormatVersion(typeof(AppVersion).Assembly);
 
     /// <summary>本アプリが使っている EsUtil の版を取得します（例: <c>&lt;EsUtil の版&gt;</c>）。</summary>
     /// <value>EsUtil の版。 製品バージョンに埋め込まれていない場合は <c>unknown</c>。</value>
@@ -45,7 +45,7 @@ public static class AppVersion
     /// 表記（行の分け方・<see cref="VersionPrefix"/>・改行）は本メソッドが単一所有します
     /// （UI ごとに書式がずれないようにする）。 UI 名が空の場合はバージョンだけを返します。
     /// </remarks>
-    public static string For(string uiName)
+    public static string Format(string uiName)
         => string.IsNullOrWhiteSpace(uiName)
             ? VersionPrefix + Current
             : string.Create(CultureInfo.InvariantCulture, $"{uiName}{Environment.NewLine}{VersionPrefix}{Current}");
@@ -54,7 +54,7 @@ public static class AppVersion
     /// <param name="assembly">対象のアセンブリ。</param>
     /// <returns>整形したバージョン文字列。</returns>
     /// <remarks>4 桁のうち末尾の 0 を取り除きます（<c>0.5.0.0</c> → <c>0.5.0</c>）。 すべて 0 になった場合は 1 桁だけ残します。</remarks>
-    private static string Format(Assembly assembly)
+    private static string FormatVersion(Assembly assembly)
     {
         if (assembly.GetName().Version is not { } version)
         {

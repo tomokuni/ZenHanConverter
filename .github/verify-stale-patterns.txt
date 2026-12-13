@@ -13,3 +13,11 @@ app_AvaloniaUI
 app_WinForms
 app_\*
 core_presentation
+# 2026-12-13 の改名（.NET の慣例へ揃えた）
+IsEnabledZenHan
+RecommendedPollIntervalMs
+ToHanBSlash
+ToZenBSlash
+ZenHanConverterExtension[^s]
+# 2026-12-13 に廃止した重複実装（ホーム画面の ViewModel を共有層へ統合した）
+test/parity

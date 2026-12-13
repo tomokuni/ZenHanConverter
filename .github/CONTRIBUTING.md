@@ -51,8 +51,7 @@
     ├── App.AvaloniaUI/      # App.AvaloniaUI のテスト
     ├── App.WinForms/        # App.WinForms のテスト
     ├── App.Core/            # App.Core のテスト（UI フレームワーク非依存）
-    ├── App.Core.Presentation/   # App.Core.Presentation のテスト（UI フレームワーク非依存）
-    └── parity/              # アプリ固有 ViewModel の挙動一致を検証（README.md に差異一覧）
+    └── App.Core.Presentation/   # App.Core.Presentation のテスト（UI フレームワーク非依存。ホーム画面と設定画面の共有 ViewModel）
 ```
 
 ## プロジェクト
@@ -71,7 +70,6 @@
 | `test/App.AvaloniaUI` | `src/App.AvaloniaUI` の単体テスト。同上。 |
 | `test/App.WinForms` | `src/App.WinForms` の単体テスト。同上。 |
 | `test/App.Core.Presentation` | `src/App.Core.Presentation` の単体テスト。 |
-| `test/parity` | アプリ固有の ViewModel（`HomeViewModel`）を同じ入力で比較し、挙動の一致を検証する。意図的な差異は `test/parity/README.md` を参照。 |
 
 ## ビルド
 
@@ -122,14 +120,13 @@ dotnet test --project test\App.MewUI\App.MewUI.Tests.csproj
 dotnet test --project test\App.WinUI3\App.WinUI3.Tests.csproj
 dotnet test --project test\App.AvaloniaUI\App.AvaloniaUI.Tests.csproj
 dotnet test --project test\App.WinForms\App.WinForms.Tests.csproj
-dotnet test --project test\parity\tests_parity.csproj
 ```
 
 **対象の指定には `--solution` / `--project` を使ってください。** xunit.v3 4 系は Microsoft.Testing.Platform（MTP）で
 実行され、位置引数（`dotnet test ZenHanConverter.slnx`）はテスト アプリへの引数として扱われて
 **0 件・終了コード 5** になります（実行基盤の指定は `global.json` の `test.runner` が単一所有します）。
 
-**WinUI 3 を参照するテスト（`test/App.WinUI3` / `test/parity`）から WinRT（Windows App SDK）を起動しないでください。**
+**WinUI 3 を参照するテスト（`test/App.WinUI3`）から WinRT（Windows App SDK）を起動しないでください。**
 UI 型の実処理（`DispatcherQueue.GetForCurrentThread()` など）は Windows App SDK の初期化を伴い、`CoreMessagingXP.dll` を
 読み込みます。UI を持たない CI（非対話セッション）ではこれが**出力を出さないまま停止**します（Windows App Runtime が
 インストール済みのローカルでは再現しません）。UI スレッドへの依存は UI 層（`DependencyInjectionExtensions` が生成する

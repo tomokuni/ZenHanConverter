@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:EsUtil.ZenHanConverter.App.AvaloniaUI.ViewModels"
+             xmlns:vm="using:EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels"
              x:Class="EsUtil.ZenHanConverter.App.AvaloniaUI.Views.HomeView"
              x:DataType="vm:HomeViewModel">
 

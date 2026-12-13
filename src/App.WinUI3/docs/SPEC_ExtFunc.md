@@ -8,13 +8,13 @@
 - [1. 共有コア](#1-共有コア)
 - [2. 公開型一覧](#2-公開型一覧)
   - [2.1 ViewModels](#21-viewmodels)
-    - [2.1.1 `HomeViewModel : IDisposable`](#211-homeviewmodel--idisposable)
-    - [2.1.2 `MainWindowViewModel`](#212-mainwindowviewmodel)
+    - [2.1.1 `MainWindowViewModel`](#211-mainwindowviewmodel)
   - [2.2 Services（`EsUtil.ZenHanConverter.App.WinUI3.Services`）](#22-servicesesutilzenhanconverterappwinui3services)
     - [2.2.1 `INavigationService`](#221-inavigationservice)
     - [2.2.2 `NavigationService : INavigationService`](#222-navigationservice--inavigationservice)
     - [2.2.3 `ClipboardService : IClipboardService`](#223-clipboardservice--iclipboardservice)
-    - [2.2.4 `DependencyInjectionExtensions`](#224-dependencyinjectionextensions)
+    - [2.2.4 `DispatcherQueueUiDispatcher : IUiDispatcher`](#224-dispatcherqueueuidispatcher--iuidispatcher)
+    - [2.2.5 `DependencyInjectionExtensions`](#225-dependencyinjectionextensions)
   - [2.3 Helpers（`EsUtil.ZenHanConverter.App.WinUI3.Helpers`）](#23-helpersesutilzenhanconverterappwinui3helpers)
     - [2.3.1 `FluentIcons`](#231-fluenticons)
     - [2.3.2 `EnableStyleSelector`](#232-enablestyleselector)
@@ -32,27 +32,14 @@
 
 ### 2.1 ViewModels
 
-設定画面の ViewModel は **共有プレゼンテーション層（`src/App.Core.Presentation`）** が提供します。
+ViewModel は **共有プレゼンテーション層（`src/App.Core.Presentation`）** が提供します（ホーム画面の `HomeViewModel` を含む）。
 公開 API は `../../App.Core.Presentation/docs/SPEC_ExtFunc.md` を参照してください。
 
 本アプリ固有の ViewModel は次のとおりです。
 
-- `MainWindowViewModel` — ナビゲーションと画面解決、タイトルバーが参照する設定の公開
-- `HomeViewModel` — ホーム画面（クリップボード監視と文字変換）
+- `MainWindowViewModel` — ページ遷移制御
 
-#### 2.1.1 `HomeViewModel : IDisposable`
-
-ホーム画面のデータ管理、クリップボード監視と文字変換実行。
-
-- `string BeforeText` — 変換前テキスト（クリップボード取り込みまたは手動入力。変更時に自動変換）
-- `string ConvertedText` — 変換後テキスト
-- `bool TestMode` — テスト用の同期実行モード
-
-全角/半角変換は常に有効（オン/オフの切り替えはありません）。クリップボードの読み書き可否は `AppSetting.IsClipboardConvertEnabled` に従います。  
-クリップボード変換スイッチとプリセット選択はタイトルバー（`MainWindow`）が単一所有し、この ViewModel は関与しません。  
-UI スレッドのディスパッチキューは UI 層（`DependencyInjectionExtensions`）が取得してコンストラクターから渡します（ViewModel は静的に取得しません）。
-
-#### 2.1.2 `MainWindowViewModel`
+#### 2.1.1 `MainWindowViewModel`
 
 メインウィンドウのページ遷移制御。
 
@@ -76,9 +63,14 @@ UI スレッドのディスパッチキューは UI 層（`DependencyInjectionEx
 
 WinRT の `Clipboard` API によるクリップボードの読み書きと、`Clipboard.ContentChanged` による変更監視。
 
-- `event EventHandler<object>? ContentChanged`
+- `event EventHandler<EventArgs>? ContentChanged`
+- `internal void RaiseContentChanged()` — テスト用にイベント発行（内部）
 
-#### 2.2.4 `DependencyInjectionExtensions`
+#### 2.2.4 `DispatcherQueueUiDispatcher : IUiDispatcher`
+
+`DispatcherQueue` を用いて UI スレッドへ処理を委譲します。 呼び出し元が UI スレッドの場合はその場で実行します。
+
+#### 2.2.5 `DependencyInjectionExtensions`
 
 - `IServiceCollection AddZenHanConverterServices(this IServiceCollection services)` — アプリの全サービスを登録
 

@@ -49,9 +49,9 @@ public enum ZenHanEtcYenMode
     /// <summary>変換なし</summary>
     None = 0,
     /// <summary>半角バックスラッシュ（\）に変換</summary>
-    ToHanBSlash = 1,
+    ToHanBackslash = 1,
     /// <summary>全角バックスラッシュ（＼）に変換</summary>
-    ToZenBSlash = 2,
+    ToZenBackslash = 2,
     /// <summary>半角円記号（¥）に変換</summary>
     ToHanYen = 3,
     /// <summary>全角円記号（￥）に変換</summary>

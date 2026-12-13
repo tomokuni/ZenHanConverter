@@ -78,7 +78,7 @@
                                           Items="{Binding EtcZenHanAsciiItems}" />
 
                 <!-- その他（バックスラッシュ / 円記号） -->
-                <controls:CategorySection Items="{Binding EtcBslashYenItems}"
+                <controls:CategorySection Items="{Binding EtcBackslashYenItems}"
                                           Remark="※ 半角バックスラッシュは、フォントによっては 円記号￥の表現になります。" />
 
                 <!-- その他（タブ / 改行） -->

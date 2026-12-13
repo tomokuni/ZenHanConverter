@@ -3,6 +3,17 @@
 本プロジェクトの**利用者に影響する変更**を時系列で記録します。 版は人が決めます（自動採番しません）。
 リリースの手順は [`.github/RELEASE.md`](.github/RELEASE.md) を参照してください。
 
+## 0.7.2（2026-12-13）
+
+### 変更
+
+- **EsUtil を 0.12.0 へ更新しました**（破壊的な改名は本アプリが使う API に及びません）。
+- **ホーム画面の ViewModel を 4 つの UI の複製から共有層（`App.Core.Presentation`）へ統合しました**。 MewUI 版だけが持っていなかった排他制御・アクセス拒否の記録も揃い、4 UI で同じ挙動になります。
+- **UI スレッドへの委譲を `IUiDispatcher` に抽象化しました**（実装は各 UI。 ViewModel は UI フレームワークの型を参照しません）。
+- **公開 API の名前を .NET の慣例へ揃えました**（`ZenHanConverterExtensions` / `AppVersion.Format` / `IsZenHanEnabled` / `ToHanBackslash` / `ToZenBackslash` / `RecommendedPollIntervalMilliseconds`）。
+- **未処理例外の記録を 4 UI で統一しました**（Avalonia UI 版と WinUI 3 版がデバッグ出力だけだった箇所を、ほかの UI と同じログへ記録します）。
+- **ホーム画面のテストを共有層へ集約しました**（同じ実装を UI ごとに比較する重複テストを削除）。
+
 ## 0.7.1（2026-11-15）
 
 ### 変更

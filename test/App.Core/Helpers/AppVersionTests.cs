@@ -11,8 +11,8 @@ public sealed class AppVersionTests
     internal void For_はUI名と版を改行で分ける()
     {
         // ナビゲーション ペインのフッターは 2 行（UI 名 / v 付きの版）で表示する
-        Assert.Equal($"MewUI{Environment.NewLine}v{AppVersion.Current}", AppVersion.For("MewUI"));
-        Assert.Equal($"v{AppVersion.Current}", AppVersion.For(""));
+        Assert.Equal($"MewUI{Environment.NewLine}v{AppVersion.Current}", AppVersion.Format("MewUI"));
+        Assert.Equal($"v{AppVersion.Current}", AppVersion.Format(""));
     }
 
     [Fact]

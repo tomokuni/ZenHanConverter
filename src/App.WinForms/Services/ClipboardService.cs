@@ -23,7 +23,7 @@ namespace EsUtil.ZenHanConverter.App.WinForms.Services;
 public sealed class ClipboardService : IClipboardService
 {
     /// <summary>ポーリング間隔（ミリ秒）。Core の変更検出器が推奨値を単一所有します。</summary>
-    private const int PollIntervalMs = ClipboardChangeDetector.RecommendedPollIntervalMs;
+    private const int PollIntervalMilliseconds = ClipboardChangeDetector.RecommendedPollIntervalMilliseconds;
 
     /// <summary>クリップボード内容変更イベント。</summary>
     public event EventHandler<EventArgs>? ContentChanged;
@@ -39,7 +39,7 @@ public sealed class ClipboardService : IClipboardService
     /// <summary>クリップボード変更監視のタイマー。</summary>
     private readonly System.Windows.Forms.Timer _timer = new()
     {
-        Interval = PollIntervalMs,
+        Interval = PollIntervalMilliseconds,
     };
 
     /// <summary>Dispose 済みのフラグ。</summary>
@@ -65,7 +65,7 @@ public sealed class ClipboardService : IClipboardService
     private uint SafeGetSequence() => _clipboard.SequenceNumber;
 
     /// <summary>テスト用に ContentChanged イベントを発行します。</summary>
-    public void RaiseContentChanged() => ContentChanged?.Invoke(this, EventArgs.Empty);
+    internal void RaiseContentChanged() => ContentChanged?.Invoke(this, EventArgs.Empty);
 
     /// <summary>クリップボードからテキストを非同期に取得します。</summary>
     /// <returns>取得したテキスト。取得できない場合は null。</returns>

@@ -67,7 +67,7 @@ public partial class MainWindow : Window
         DataContext = viewModel;
 
         // ナビゲーション ペインの下端に UI 名とアプリの版を 2 行で出す（書式は AppVersion が単一所有する）
-        VersionText.Text = AppVersion.For("AvaloniaUI");
+        VersionText.Text = AppVersion.Format("AvaloniaUI");
 
         // 保存済みのサイズを初期値として適用（位置は表示後に適用する）
         Width = appSetting.WindowWidth;

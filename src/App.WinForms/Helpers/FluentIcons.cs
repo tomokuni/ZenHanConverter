@@ -1,5 +1,6 @@
 using EsUtil.ZenHanConverter.App.WinForms.ViewModels;
 using EsUtil.ZenHanConverter.App.Core.Icons;
+using EsUtil.Ui.WinForms.Interop;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -54,7 +55,7 @@ public static class FluentIcons
     /// <param name="pathData">SVG のパスデータ（d 属性の値）。</param>
     /// <returns>描画したアイコン画像。</returns>
     /// <remarks>Fluent Icons の regular は線そのものを輪郭として表した塗りつぶし図形のため、パスを塗りつぶします。<br/>
-    /// 抜き（歯車のリング・中央の輪）は部分パスの重なり回数で表現されているため、EvenOdd 規則で描画します。</remarks>
+    /// 解析（SVG の <c>d</c> 属性）と GDI+ への変換は <see cref="SvgPathInterop"/> が行い、本クラスは描画だけを担います。</remarks>
     private static Image Render(string pathData)
     {
         var bitmap = new Bitmap(IconSize, IconSize);
@@ -62,7 +63,7 @@ public static class FluentIcons
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
         graphics.Clear(Color.Transparent);
 
-        using var path = SvgPathParser.Parse(pathData);
+        using var path = SvgPathInterop.ToGraphicsPath(pathData);
         using var transform = new Matrix();
         transform.Scale(IconSize / ViewBoxSize, IconSize / ViewBoxSize);
         path.Transform(transform);

@@ -45,7 +45,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
     public static class Mode
     {
         /// <summary>全角/半角変換の有効/無効の定義。</summary>
-        public static readonly ModePropDef IsEnabledZenHan = new(c => c.IsEnabledZenHan, (c, v) => c.IsEnabledZenHan = (bool)v, null);
+        public static readonly ModePropDef IsZenHanEnabled = new(c => c.IsZenHanEnabled, (c, v) => c.IsZenHanEnabled = (bool)v, null);
 
         // 数値・英字は会計帳票でも半角が必須のため、全角設定の対象外（ToZenValue = null）とします。
         /// <summary>数値 の変換モードの定義。</summary>
@@ -137,9 +137,9 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
         public static readonly ModePropDef EtcKanaComma = new(c => c.ConvertModeEtcKanaComma, (c, v) => c.ConvertModeEtcKanaComma = (ZenHanEtcZenHanAsciiMode)v, null);
 
         /// <summary>逆斜線から半角 の変換モードの定義。</summary>
-        public static readonly ModePropDef EtcBSlashHan = new(c => c.ConvertModeEtcBSlashHan, (c, v) => c.ConvertModeEtcBSlashHan = (ZenHanEtcYenMode)v, null);
+        public static readonly ModePropDef EtcBackslashHan = new(c => c.ConvertModeEtcBackslashHan, (c, v) => c.ConvertModeEtcBackslashHan = (ZenHanEtcYenMode)v, null);
         /// <summary>逆斜線から全角 の変換モードの定義。</summary>
-        public static readonly ModePropDef EtcBSlashZen = new(c => c.ConvertModeEtcBSlashZen, (c, v) => c.ConvertModeEtcBSlashZen = (ZenHanEtcYenMode)v, null);
+        public static readonly ModePropDef EtcBackslashZen = new(c => c.ConvertModeEtcBackslashZen, (c, v) => c.ConvertModeEtcBackslashZen = (ZenHanEtcYenMode)v, null);
         /// <summary>円記号から半角 の変換モードの定義。</summary>
         public static readonly ModePropDef EtcYenHan = new(c => c.ConvertModeEtcYenHan, (c, v) => c.ConvertModeEtcYenHan = (ZenHanEtcYenMode)v, null);
         /// <summary>円記号から全角 の変換モードの定義。</summary>
@@ -155,7 +155,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
         /// <summary>全モードプロパティの定義集合。コピー・比較・全角設定の一括適用に使用します。</summary>
         internal static readonly ModePropDef[] All =
         [
-            IsEnabledZenHan,
+            IsZenHanEnabled,
             Number, Alphabet,
             SymbolParenthesis, SymbolSquareBracket, SymbolCurlyBracket, SymbolDoubleQuote, SymbolSingleQuote,
             SymbolComma, SymbolPeriod, SymbolColon, SymbolSemicolon, SymbolLessThan, SymbolEqual, SymbolGreaterThan,
@@ -165,7 +165,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
             KanaHan, KanaZenKata, KanaZenHira,
             EtcKanaVoice, EtcKanaSemiVoice, EtcKanaMiddleDot, EtcKanaLeftCornerBracket, EtcKanaRightCornerBracket,
             EtcKanaProlong, EtcKanaPeriod, EtcKanaComma,
-            EtcBSlashHan, EtcBSlashZen, EtcYenHan, EtcYenZen,
+            EtcBackslashHan, EtcBackslashZen, EtcYenHan, EtcYenZen,
             EtcTabSpace, EtcNewline, EtcMultiSpace,
         ];
     }
@@ -199,7 +199,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
     /// <remarks>変換を実行するか否かは呼び出し側（画面側）のポリシーであり、変換エンジンはこの値を参照しません。<br/>
     /// 画面側がこの値で変換の実行可否を切り替えます。</remarks>
     [ObservableProperty]
-    public partial bool IsEnabledZenHan { get; set; }
+    public partial bool IsZenHanEnabled { get; set; }
 
     /// <summary>数字（0-9）の変換モードを取得または設定します。</summary>
     /// <remarks>全角数字「１２３」と半角数字「123」の相互変換方向を指定します。CharConverter の SymbolMap で参照されます。</remarks>
@@ -379,11 +379,11 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
 
     /// <summary>バックスラッシュ半角\の変換モードを取得または設定します。</summary>
     [ObservableProperty]
-    public partial ZenHanEtcYenMode ConvertModeEtcBSlashHan { get; set; } = ZenHanEtcYenMode.None;
+    public partial ZenHanEtcYenMode ConvertModeEtcBackslashHan { get; set; } = ZenHanEtcYenMode.None;
 
     /// <summary>バックスラッシュ全角＼の変換モードを取得または設定します。</summary>
     [ObservableProperty]
-    public partial ZenHanEtcYenMode ConvertModeEtcBSlashZen { get; set; } = ZenHanEtcYenMode.None;
+    public partial ZenHanEtcYenMode ConvertModeEtcBackslashZen { get; set; } = ZenHanEtcYenMode.None;
 
     /// <summary>円記号半角¥の変換モードを取得または設定します。</summary>
     [ObservableProperty]
@@ -456,7 +456,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
     /// 改行は変換しません。</remarks>
     private static void ApplyAlphanumericHanKanaZenPreset(ConvertConfig c)
     {
-        c.IsEnabledZenHan = true;
+        c.IsZenHanEnabled = true;
         c.ConvertModeNumber = ZenHanMode.ToHan;
         c.ConvertModeAlphabet = ZenHanMode.ToHan;
         // 英数記号 → 全て半角
@@ -504,8 +504,8 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
         c.ConvertModeEtcKanaPeriod = ZenHanEtcZenHanAsciiMode.ToZen;
         c.ConvertModeEtcKanaComma = ZenHanEtcZenHanAsciiMode.ToZen;
         // バックスラッシュ/円記号 → 半角円記号
-        c.ConvertModeEtcBSlashHan = ZenHanEtcYenMode.ToHanYen;
-        c.ConvertModeEtcBSlashZen = ZenHanEtcYenMode.ToHanYen;
+        c.ConvertModeEtcBackslashHan = ZenHanEtcYenMode.ToHanYen;
+        c.ConvertModeEtcBackslashZen = ZenHanEtcYenMode.ToHanYen;
         c.ConvertModeEtcYenHan = ZenHanEtcYenMode.None;
         c.ConvertModeEtcYenZen = ZenHanEtcYenMode.ToHanYen;
         // 特殊文字: タブを半角スペース、改行は変換なし、連続スペースを統合
@@ -520,7 +520,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
     /// <remarks>数字/英字/一部記号を半角、その他記号/かなを全角にする会計帳票向け設定です。</remarks>
     private static void ApplyAccountingPowerPreset(ConvertConfig c)
     {
-        c.IsEnabledZenHan = true;
+        c.IsZenHanEnabled = true;
         c.ConvertModeNumber = ZenHanMode.ToHan;
         c.ConvertModeAlphabet = ZenHanMode.ToHan;
         c.ConvertModeSymbolParenthesis = ZenHanMode.ToHan;
@@ -542,8 +542,8 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
         c.ConvertModeEtcKanaProlong = ZenHanEtcZenHanAsciiMode.ToAscii;
         c.ConvertModeEtcKanaPeriod = ZenHanEtcZenHanAsciiMode.ToHan;
         c.ConvertModeEtcKanaComma = ZenHanEtcZenHanAsciiMode.ToHan;
-        c.ConvertModeEtcBSlashHan = ZenHanEtcYenMode.ToHanYen;
-        c.ConvertModeEtcBSlashZen = ZenHanEtcYenMode.None;
+        c.ConvertModeEtcBackslashHan = ZenHanEtcYenMode.ToHanYen;
+        c.ConvertModeEtcBackslashZen = ZenHanEtcYenMode.None;
         c.ConvertModeEtcYenHan = ZenHanEtcYenMode.None;
         c.ConvertModeEtcYenZen = ZenHanEtcYenMode.ToHanYen;
         c.ConvertModeEtcTabSpace = ZenHanEtcSpecial.ToHanSpace;
