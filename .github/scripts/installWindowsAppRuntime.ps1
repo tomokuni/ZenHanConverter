@@ -52,26 +52,32 @@ $required = [version]($versionParts -join '.')
 # パッケージ名は 1.x が `Microsoft.WindowsAppRuntime.<major>.<minor>`、2.x が `Microsoft.WindowsAppRuntime.<major>` である
 # （実測 2026-11-07: `Microsoft.WindowsAppRuntime.2.6*` では 2.6 を検出できない）。
 # 要求版以上なら足りる（2.x は名前を共有し、2.7 のランタイムで 2.6 向けの AOT 版が起動できることを実測で確認している）。
-function Get-InstalledRuntimeVersions {
+function Get-AllRuntimePackages {
     $packages = @(Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime.*')
     if ($packages.Count -eq 0) {
+        # 現在のユーザーに登録が無い場合（別のユーザー向けにだけ入っている場合）も見る
         $packages = @(Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime.*' -AllUsers -ErrorAction SilentlyContinue)
     }
 
-    return @($packages | Where-Object {
+    return $packages
+}
+
+function Get-InstalledRuntimeVersions {
+    return @(Get-AllRuntimePackages | Where-Object {
             $_.Name -eq "Microsoft.WindowsAppRuntime.$majorMinor" -or $_.Name -eq "Microsoft.WindowsAppRuntime.$major"
         } | Where-Object { $_.Version -ge $required } | ForEach-Object { $_.Version })
 }
 
 function Show-InstalledRuntimes([string]$label) {
-    $all = @(Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime.*')
-    $list = if ($all.Count -eq 0) { '（なし）' } else { ($all | ForEach-Object { "$($_.Name) $($_.Version)" } | Sort-Object) -join ', ' }
+    $all = @(Get-AllRuntimePackages)
+    $list = if ($all.Count -eq 0) { '（なし）' } else { ($all | ForEach-Object { "$($_.Name) $($_.Version)" } | Sort-Object -Unique) -join ', ' }
     Write-Host "$label : $list"
 }
 
 $versions = @(Get-InstalledRuntimeVersions)
 if ($versions.Count -gt 0) {
     Write-Host "Windows App Runtime $majorMinor 系の $required 以上が導入済みです（導入しません）"
+    ($versions | Sort-Object -Unique | ForEach-Object { "Microsoft.WindowsAppRuntime.$major $($_)" }) | Write-Host
     return
 }
 
