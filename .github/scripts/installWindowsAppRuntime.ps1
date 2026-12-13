@@ -15,11 +15,10 @@ WinUI 3 版は Windows App Runtime へフレームワーク依存で動く（Win
 配布物の起動検証で案内 UI を出さずに済ませるためである。
 
 導入する版は `Directory.Packages.props` の `Microsoft.WindowsAppSDK` の版から導く（`2.6.5` なら `2.6`）。
-**系列（major.minor）が一致する要求版以上が既に入っていれば導入しません**（WinUI 3 は同じ系列の
-ネイティブ ランタイムを要求するため、新しい系列が入っているだけでは足りない）。
-**インストーラーは版を明示した URL から取得します**（`.../<系列>/latest/...` は、ある時点で別の系列の
-インストーラーを返すことがあった。 実測 2026-12-13: `2.6/latest` を実行したランナーへ 2.7.0.0 が入り、
-AOT 版が起動時に異常終了した）。
+**要求版以上が既に入っていれば導入しません**（2.x は名前を共有し、2.7 のランタイムで 2.6 向けの AOT 版が
+起動できることを実測で確認している）。 **インストーラーは版を明示した URL から取得します**
+（`.../<系列>/latest/...` は、ある時点で別の系列のインストーラーを返すことがあった。 実測 2026-12-13:
+`2.6/latest` を実行したランナーへ 2.7.0.0 が入った）。
 
 .PARAMETER RepoRoot
 リポジトリのルート。 既定は本スクリプトの 1 つ上の階層。
@@ -52,8 +51,7 @@ $required = [version]($versionParts -join '.')
 
 # パッケージ名は 1.x が `Microsoft.WindowsAppRuntime.<major>.<minor>`、2.x が `Microsoft.WindowsAppRuntime.<major>` である
 # （実測 2026-11-07: `Microsoft.WindowsAppRuntime.2.6*` では 2.6 を検出できない）。
-# **系列（major.minor）を跨いでは満たさない**: WinUI 3 は同じ系列のネイティブ ランタイムを要求するため、
-# 新しい系列（2.7 等）があるだけでは足りない。
+# 要求版以上なら足りる（2.x は名前を共有し、2.7 のランタイムで 2.6 向けの AOT 版が起動できることを実測で確認している）。
 function Get-InstalledRuntimeVersions {
     $packages = @(Get-AppxPackage -Name 'Microsoft.WindowsAppRuntime.*')
     if ($packages.Count -eq 0) {
