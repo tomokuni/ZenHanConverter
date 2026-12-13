@@ -126,6 +126,8 @@ public partial class HomeViewModel : ObservableObject, IDisposable
     /// <returns>処理の完了を表すタスク。</returns>
     private async Task RunClipboardChangeAsync()
     {
+        if (_disposed) return;
+
         try
         {
             await HandleClipboardChangeAsync();
@@ -153,12 +155,14 @@ public partial class HomeViewModel : ObservableObject, IDisposable
     /// </remarks>
     private async Task HandleClipboardChangeAsync()
     {
+        if (_disposed) return;
+
         if (!await _clipboardSemaphore.WaitAsync(0))
             return;
 
         try
         {
-            if (_isUpdatingClipboard || !_appSetting.IsClipboardConvertEnabled)
+            if (_disposed || _isUpdatingClipboard || !_appSetting.IsClipboardConvertEnabled)
             {
                 s_logger.LogClipboardConversionSkipped("変換が無効、または書き戻し中");
                 return;
@@ -194,6 +198,9 @@ public partial class HomeViewModel : ObservableObject, IDisposable
                 return;
             }
 
+            // 読み取り中に破棄された場合は、結果を破棄してクリップボードに触れない。
+            if (_disposed) return;
+
             try
             {
                 _isUpdatingClipboard = true;
@@ -208,7 +215,14 @@ public partial class HomeViewModel : ObservableObject, IDisposable
         }
         finally
         {
-            _clipboardSemaphore.Release();
+            try
+            {
+                _clipboardSemaphore.Release();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Dispose と競合した場合は解放しない（すべての処理は UI スレッド上で直列に進む）
+            }
         }
     }
 }
