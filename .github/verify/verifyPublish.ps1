@@ -102,6 +102,13 @@ function Invoke-AppRoundTrip([string]$ExePath, [int]$WindowTimeout, [int]$Settle
 
     $process = Start-Process -FilePath $ExePath -PassThru
 
+    # 起動できなかった経路も、アプリのログ（未処理の例外）と起動トレースを同じ形で添える
+    $fail = {
+        param([string]$Reason)
+        $detail = Get-CrashDiagnostics ([IO.Path]::GetFileName($ExePath)) + (Get-StartupTrace $startupLog) + (Get-AppLogTail $ExePath)
+        return [pscustomobject]@{ Closed = $false; Reason = "$Reason$detail" }
+    }
+
     $handle = [IntPtr]::Zero
     $deadline = (Get-Date).AddSeconds($WindowTimeout)
     while ((Get-Date) -lt $deadline) {
@@ -114,7 +121,7 @@ function Invoke-AppRoundTrip([string]$ExePath, [int]$WindowTimeout, [int]$Settle
 
     if ($handle -eq [IntPtr]::Zero) {
         if (-not $process.HasExited) { $process.Kill() }
-        return [pscustomobject]@{ Closed = $false; Reason = "メイン ウィンドウが $WindowTimeout 秒以内に現れませんでした" }
+        return (& $fail "メイン ウィンドウが $WindowTimeout 秒以内に現れませんでした")
     }
 
     # ウィンドウ ハンドルは XAML の初期化が終わる前に作られる。 直後に閉じると初期化の途中で
@@ -123,19 +130,18 @@ function Invoke-AppRoundTrip([string]$ExePath, [int]$WindowTimeout, [int]$Settle
     # 立ち上がりきるのを待ってから閉じる（待つだけで、判定は弱めない）。
     Start-Sleep -Seconds $Settle
     if ($process.HasExited) {
-        return [pscustomobject]@{ Closed = $false; Reason = "ウィンドウが現れた後に終了しました（終了コード $($process.ExitCode)）" }
+        return (& $fail "ウィンドウが現れた後に終了しました（終了コード $($process.ExitCode)）")
     }
 
     [void][SeVerifyPublish.Native]::PostMessage($handle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)   # WM_CLOSE
     if (-not $process.WaitForExit($ExitTimeout * 1000)) {
         $process.Kill()
-        return [pscustomobject]@{ Closed = $false; Reason = "WM_CLOSE 後 $ExitTimeout 秒以内に終了しませんでした" }
+        return (& $fail "WM_CLOSE 後 $ExitTimeout 秒以内に終了しませんでした")
     }
 
     # 終了できただけでは合格にしない（ウィンドウが出ても異常終了していれば不具合である）
     if ($process.ExitCode -ne 0) {
-        $detail = Get-CrashDiagnostics ([IO.Path]::GetFileName($ExePath)) + Get-StartupTrace $startupLog
-        return [pscustomobject]@{ Closed = $false; Reason = "終了コード $($process.ExitCode) で終了しました（異常終了）$detail" }
+        return (& $fail "終了コード $($process.ExitCode) で終了しました（異常終了）")
     }
 
     # 成功時もトレースと環境変数を片付ける（失敗時は上の分岐で片付く）
@@ -158,6 +164,34 @@ function Get-StartupTrace([string]$Path) {
     finally {
         # 成否に関わらず環境変数は残さない（後続の UI の検証へ持ち越さない）
         Remove-Item Env:\ZENHANCONVERTER_STARTUP_LOG -ErrorAction SilentlyContinue
+    }
+}
+
+# アプリ自身のログ（.github/ログ規約.md の出力先）から警告以上を拾う。 アプリは未処理の例外を
+# Critical で残すため、起動時の異常終了はここに理由が残る。 取得できなくても検証は止めない。
+function Get-AppLogTail([string]$ExePath) {
+    try {
+        $root = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) $verifyConfig.product
+        $logDir = Join-Path $root 'logs'
+        if (-not (Test-Path -LiteralPath $logDir)) { return '（アプリのログなし）' }
+
+        # 命名は AppLog（.github/ログ規約.md）が単一所有する。 実際のファイル名は
+        # `<アセンブリ名>.<yyyyMMdd>.log`（例: ZenHanConverter.WinUI3.20261213.log）。
+        # 区切りが変わっても拾えるよう、日付の区切りは要求しない。
+        $stem = [IO.Path]::GetFileNameWithoutExtension($ExePath)
+        $log = Get-ChildItem -LiteralPath $logDir -Filter "$stem*.log" -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($null -eq $log) { return '（アプリのログなし）' }
+
+        # 警告以上を先に絞ってから最後の 12 件にする（スタックトレースで埋もれさせない）
+        $lines = @(Get-Content -LiteralPath $log.FullName -ErrorAction Stop |
+                Where-Object { $_ -match '\[(WRN|ERR|CRT)\]' } |
+                Select-Object -Last 12)
+        if ($lines.Count -eq 0) { return "（アプリのログ: $($log.Name) に警告以上なし）" }
+        return "（アプリのログ: " + (($lines | ForEach-Object { $_.Trim() }) -join ' | ') + "）"
+    }
+    catch {
+        return '（アプリのログを読めませんでした）'
     }
 }
 
