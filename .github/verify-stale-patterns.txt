@@ -14,7 +14,8 @@ app_WinForms
 app_\*
 core_presentation
 # 2026-12-13 の改名（.NET の慣例へ揃えた）
-IsEnabledZenHan
+# 注: 設定 JSON の名前（`IsEnabledZenHan` / `ConvertModeEtcBSlash*`）は互換のため意図的に残しているので、
+#     陳腐化として扱わない（`[JsonPropertyName]` が所有する）。
 RecommendedPollIntervalMs
 ToHanBSlash
 ToZenBSlash

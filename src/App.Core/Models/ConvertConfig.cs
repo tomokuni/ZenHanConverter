@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace EsUtil.ZenHanConverter.App.Core.Models;
 
@@ -197,7 +198,9 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
 
     /// <summary>全角/半角変換の有効/無効を取得または設定します。</summary>
     /// <remarks>変換を実行するか否かは呼び出し側（画面側）のポリシーであり、変換エンジンはこの値を参照しません。<br/>
-    /// 画面側がこの値で変換の実行可否を切り替えます。</remarks>
+    /// 画面側がこの値で変換の実行可否を切り替えます。<br/>
+    /// <b>JSON の名前は改名前のまま</b>にします（既存の <c>Settings.json</c> とプリセットを読めなくしないため）。</remarks>
+    [JsonPropertyName("IsEnabledZenHan")]
     [ObservableProperty]
     public partial bool IsZenHanEnabled { get; set; }
 
@@ -378,10 +381,14 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
     public partial ZenHanEtcZenHanAsciiMode ConvertModeEtcKanaComma { get; set; } = ZenHanEtcZenHanAsciiMode.None;
 
     /// <summary>バックスラッシュ半角\の変換モードを取得または設定します。</summary>
+    /// <remarks><b>JSON の名前は改名前のまま</b>にします（既存の設定ファイルを読めなくしないため）。</remarks>
+    [JsonPropertyName("ConvertModeEtcBSlashHan")]
     [ObservableProperty]
     public partial ZenHanEtcYenMode ConvertModeEtcBackslashHan { get; set; } = ZenHanEtcYenMode.None;
 
     /// <summary>バックスラッシュ全角＼の変換モードを取得または設定します。</summary>
+    /// <remarks><b>JSON の名前は改名前のまま</b>にします（既存の設定ファイルを読めなくしないため）。</remarks>
+    [JsonPropertyName("ConvertModeEtcBSlashZen")]
     [ObservableProperty]
     public partial ZenHanEtcYenMode ConvertModeEtcBackslashZen { get; set; } = ZenHanEtcYenMode.None;
 

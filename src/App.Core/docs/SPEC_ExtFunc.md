@@ -104,7 +104,7 @@
 
 主要な公開メンバー:
 
-- `bool IsZenHanEnabled` — 全角/半角変換の有効/無効（既定 `false`）。MewUI 版・WinUI 3 版とも参照せず、全角/半角変換は常に有効です（設定ファイル上の値として保持し、プリセット適用時に `true` になります）
+- `bool IsZenHanEnabled` — 全角/半角変換の有効/無効（既定 `false`）。4 つの UI 版とも参照せず、全角/半角変換は常に有効です（設定ファイル上の値として保持し、プリセット適用時に `true` になります）
 - 各種 `ConvertMode*` プロパティ — 文字カテゴリごとの変換モード
 - `List<ReplacePair> ReplacePairs` — ユーザー定義の置換ルール一覧
 - `string[] GetPresetNames()` — 利用可能なプリセット名一覧
@@ -222,7 +222,7 @@ UI スレッドへ処理を委譲する抽象です。 共有の提示層（`App
 - `string Convert(string text)` — 設定に基づく全角/半角変換とユーザー定義置換
 - `ConvertPairs GetConvertPairs()` — 現在の設定に基づく変換ペア生成（キャッシュ）
 
-変換の実行可否（`ConvertConfig.IsZenHanEnabled`）は**参照しません**。変換をスキップするか否かは呼び出し側（画面側）のポリシーです。現在の両アプリ（MewUI 版・WinUI 3 版）は全角/半角変換を常に有効として扱います。
+変換の実行可否（`ConvertConfig.IsZenHanEnabled`）は**参照しません**。変換をスキップするか否かは呼び出し側（画面側）のポリシーです。現在の 4 つの UI 版（Avalonia UI・MewUI・WinUI 3・WinForms）は全角/半角変換を常に有効として扱います。
 
 ### 1.5 ウィンドウ位置補正（`EsUtil.ZenHanConverter.App.Core.Helpers`）
 
