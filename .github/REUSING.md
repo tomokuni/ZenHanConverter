@@ -24,6 +24,8 @@
 | `buildScript/publish_*.bat` | **新規作成** | UI ごとの publish 手順 |
 | `.github/verify/`（`verify.ps1` ほか） | **そのまま** | 合否を出すスクリプト一式（配置は `release-config.json` の `layout` が持つ。 入口は `verify.ps1`） |
 | `buildScript/BannedSymbols.txt` | **コピーして調整** | 使用を禁止する API（アナライザーが読む） |
+| `.github/standards/`（汎用規約） | **そのまま（正本から同期する）** | 複数のリポジトリで同じ内容を使う規範。 手で編集せず `pwsh -NoProfile -File .github/verify/syncStandards.ps1 -Target <コピー先>` で配り、`-Check` でドリフトを検出する（規則は `standards/README.md`） |
+| `.github/skills/`（手順） | **コピーして調整** | 作業の順序だけを持つスキル。 規則は `standards/` と各規約が持つ |
 | 本ドキュメント・`RELEASE.md` | コピーして調整 | |
 
 ## 手順
