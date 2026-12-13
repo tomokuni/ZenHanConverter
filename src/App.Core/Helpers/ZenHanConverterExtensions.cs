@@ -8,7 +8,7 @@ namespace EsUtil.ZenHanConverter.App.Core.Helpers;
 /// <remarks>CharConverter.ResolvePairs から呼び出され、モード種別ごとに適切な変換ペアを生成します。<br/>
 /// 拡張メソッドとして実装することで、switch 式での型パターンマッチングと組み合わせて<br/>
 /// 宣言的かつDRYなコードを実現しています。</remarks>
-public static class ZenHanConverterExtension
+public static class ZenHanConverterExtensions
 {
     /// <summary>ZenHanMode に基づいて IZenHanConverterToHanToZen の変換ペアを解決します。</summary>
     /// <param name="mode">変換モード（ToHan / ToZen / None）</param>

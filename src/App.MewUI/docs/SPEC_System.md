@@ -46,15 +46,12 @@ UI フレームワークとして MewUI（コードファースト・NativeAOT �
 src/App.MewUI
 ├── Program.cs              エントリポイント（DI 構築・MewUI 起動）
 ├── Services/               クリップボード・ナビゲーション
+│   ├── MewUiDispatcher.cs
 │   ├── ClipboardService.cs
 │   ├── INavigationService.cs
 │   ├── NavigationService.cs
 │   └── DependencyInjectionExtensions.cs
-├── ViewModels/             MVVM 状態層
-│   ├── HomeViewModel.cs
-│   ├── SettingsViewModel.cs
-│   ├── ZenHanConvertItem.cs
-│   └── ReplacePairItem.cs
+├── ViewModels/             （共有層の ViewModel を参照。本アプリ固有の ViewModel はありません）
 ├── Views/                  コードファースト View 層
 │   ├── MainWindow.cs
 │   ├── HomeView.cs
@@ -89,10 +86,11 @@ flowchart LR
 | --- | --- |
 | `ClipboardService` | クリップボード読み書き・変更監視（ポーリング）。Win32 P/Invoke は `EsUtil.Platform.Core` の `WinClipboard`、変更検出は Core.Logic の ClipboardChangeDetector へ委譲 |
 | `WinClipboard` / `WinVirtualScreen`（`EsUtil.Platform.Core`） | クリップボードの読み書き・シーケンス番号取得・仮想画面取得。Win32 P/Invoke は EsUtil が単一所有 |
+| `MewUiDispatcher` | `Application.Dispatcher` を用いた `IUiDispatcher` の実装（共有の `HomeViewModel` が UI スレッドへ処理を戻すための境界） |
 | `INavigationService` | ナビゲーションの抽象（`ResolveView`） |
 | `NavigationService` | NavigationView のコンテンツ解決・ビューキャッシュ |
-| `HomeViewModel` | クリップボードイベント受信→変換→書き戻し（クリップボード変換の有効/無効に従う） |
-| `SettingsViewModel` | 変換設定の編集・プリセット管理・JSON 入出力（プリセット選択の単一所有元） |
+| `HomeViewModel`（共有） | クリップボードイベント受信→変換→書き戻し（クリップボード変換の有効/無効に従う）。実装は `App.Core.Presentation` |
+| `SettingsViewModel`（共有） | 変換設定の編集・プリセット管理・JSON 入出力（プリセット選択の単一所有元） |
 | `FluentIcons` | Core のパスデータから MewUI のアイコン形状を生成（初回のみ） |
 | `MultiColumnPanel` | 子要素を縦方向の複数列へ配置するパネル（配置計算は `EsUtil.Feature.ColumnPacking.Core` の `ColumnPacker` へ委譲） |
 | `MainWindow` | ウィンドウ（カスタムタイトルバー: アプリ名 + クリップボード変換スイッチ + プリセット選択 + ウィンドウ操作ボタン）・NavigationView によるナビゲーションシェル |
@@ -228,10 +226,8 @@ UI を起動せずに実行できる範囲を対象とします。ファイル�
 | テスト | 対象 |
 | --- | --- |
 | `Helpers/FluentIconsTests` | Core のパスデータからのアイコン形状生成 |
-| `ViewModels/ZenHanConvertItemTests` | 設定との連動と選択ラベルの反映 |
-| `ViewModels/ReplacePairItemTests` | 編集値とバリデーション |
-| `ViewModels/SettingsViewModelTests` | 項目生成、設定同期、プリセット、入出力 |
-| `ViewModels/HomeViewModelTests` | 表示用変換とクリップボード連携（スタブ使用） |
+
+- ホーム画面と設定画面の ViewModel は 4 UI で共有するため、テストは `test/App.Core.Presentation` にあります。
 
 ## 17. 例外処理ポリシー
 

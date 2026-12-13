@@ -455,7 +455,7 @@ public sealed class MainWindow : Window
 
         // ペインの下端に UI 名とアプリの版を 2 行で出す（選択できない Header 行として置く。
         // 行の文字列に改行を含めるため Header にする。 書式は AppVersion が単一所有する）
-        var footerItems = new[] { new NavItem("Version", AppVersion.For("MewUI"), FluentIcons.Settings) };
+        var footerItems = new[] { new NavItem("Version", AppVersion.Format("MewUI"), FluentIcons.Settings) };
         navigationView.FooterPane.Items(
             footerItems,
             x => x.Text,

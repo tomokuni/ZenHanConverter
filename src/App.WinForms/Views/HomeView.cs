@@ -1,4 +1,4 @@
-using EsUtil.ZenHanConverter.App.WinForms.ViewModels;
+using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 using EsUtil.ZenHanConverter.App.Core.Helpers;
 using System.Drawing;
 using System.Windows.Forms;

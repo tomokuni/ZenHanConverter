@@ -7,8 +7,8 @@ using Xunit;
 
 namespace EsUtil.ZenHanConverter.Tests.App.Core.Helpers;
 
-/// <summary><see cref="ZenHanConverterExtension"/> のモード別ペア解決を検証します。</summary>
-public sealed class ZenHanConverterExtensionTests
+/// <summary><see cref="EsUtil.ZenHanConverter.App.Core.Helpers.ZenHanConverterExtensions"/> のモード別ペア解決を検証します。</summary>
+public sealed class ZenHanConverterExtensionsTests
 {
     [Theory]
     [InlineData(ZenHanMode.None)]

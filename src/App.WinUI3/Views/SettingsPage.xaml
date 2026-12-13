@@ -205,7 +205,7 @@ mc:Ignorable="d">
 					</StackPanel>
 					<StackPanel Style="{StaticResource SettingsCardStackPanelTopSpaceStyle}">
 						<cp:ColumnPackingPanel
-							ItemsSource="{x:Bind ViewModel.EtcBslashYenItems}"/>
+							ItemsSource="{x:Bind ViewModel.EtcBackslashYenItems}"/>
 						<TextBlock
 							Text="※ 半角バックスラッシュは、フォントによっては 円記号￥の表現になります。"
 							Style="{StaticResource SettingsCardRemarkStyle}"/>

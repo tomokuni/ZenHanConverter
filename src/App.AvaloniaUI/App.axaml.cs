@@ -4,10 +4,11 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using EsUtil.ZenHanConverter.App.AvaloniaUI.Services;
 using EsUtil.ZenHanConverter.App.AvaloniaUI.Views;
+using EsUtil.ZenHanConverter.App.Core.Logging;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using System;
-using System.Diagnostics;
 
 namespace EsUtil.ZenHanConverter.App.AvaloniaUI;
 
@@ -77,12 +78,11 @@ public partial class App : Application
     {
         Dispatcher.UIThread.UnhandledException += (_, e) =>
         {
-            Log($"[UI]: {e.Exception.Message}");
+            s_logger.LogUnhandledException(e.Exception, "Dispatcher.UIThread.UnhandledException");
             e.Handled = true;
         };
     }
 
-    /// <summary>ログを出力します。</summary>
-    /// <param name="message">出力するメッセージ。</param>
-    private static void Log(string message) => Debug.WriteLine(message);
+    /// <summary>ロガー（UI スレッドの未処理例外の記録に使う）。</summary>
+    private static readonly ILogger s_logger = AppLog.CreateLogger(nameof(App));
 }

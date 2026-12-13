@@ -6,6 +6,7 @@ using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
+using System;
 
 namespace EsUtil.ZenHanConverter.App.WinUI3.Services;
 
@@ -21,6 +22,9 @@ public static class DependencyInjectionExtensions
     public static IServiceCollection AddZenHanConverterServices(this IServiceCollection services)
     {
         // サービス
+        services.AddSingleton<IUiDispatcher>(_ => new DispatcherQueueUiDispatcher(
+            DispatcherQueue.GetForCurrentThread()
+                ?? throw new InvalidOperationException("UI スレッドの DispatcherQueue を取得できません。")));
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<IClipboardService, ClipboardService>();
 
@@ -33,12 +37,7 @@ public static class DependencyInjectionExtensions
 
         // ViewModels
         services.AddSingleton<MainWindowViewModel>();
-        // HomeViewModel は UI スレッドへの委譲先を受け取る（UI 層で生成して渡す）
-        services.AddSingleton(sp => new HomeViewModel(
-            sp.GetRequiredService<ITextConverter>(),
-            sp.GetRequiredService<IClipboardService>(),
-            sp.GetRequiredService<AppSetting>(),
-            CreateUiDispatcher()));
+        services.AddSingleton<HomeViewModel>();
         services.AddSingleton<SettingsViewModel>();
 
         // Views
@@ -47,14 +46,5 @@ public static class DependencyInjectionExtensions
         services.AddSingleton<SettingsPage>();
 
         return services;
-    }
-
-    /// <summary>現在のスレッドのディスパッチキューをラップした UI 委譲先を生成します。</summary>
-    /// <returns>UI 委譲先。UI スレッド以外（ディスパッチキューが取得できない場合）は null。</returns>
-    /// <remarks>DI の解決は UI スレッドで行われるため、ここで取得したキューが UI スレッドのものになります。</remarks>
-    private static IUiDispatcher? CreateUiDispatcher()
-    {
-        var dispatcherQueue = DispatcherQueue.GetForCurrentThread();
-        return dispatcherQueue is null ? null : new DispatcherQueueUiDispatcher(dispatcherQueue);
     }
 }

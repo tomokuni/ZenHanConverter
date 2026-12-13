@@ -10,7 +10,6 @@
   - [2.1 ViewModels](#21-viewmodels)
     - [2.1.1 `MainWindowViewModel : ObservableObject`](#211-mainwindowviewmodel--observableobject)
     - [2.1.2 `NavigationItem`](#212-navigationitem)
-    - [2.1.3 `HomeViewModel : IDisposable`](#213-homeviewmodel--idisposable)
   - [2.2 Views（`EsUtil.ZenHanConverter.App.AvaloniaUI.Views`）](#22-viewsesutilzenhanconverterappavaloniauiviews)
     - [2.2.1 `MainWindow : Window`](#221-mainwindow--window)
     - [2.2.2 `HomeView : UserControl`](#222-homeview--usercontrol)
@@ -22,6 +21,7 @@
     - [2.3.1 `INavigationService` interface](#231-inavigationservice-interface)
     - [2.3.2 `NavigationService : INavigationService`](#232-navigationservice--inavigationservice)
     - [2.3.3 `ClipboardService : IClipboardService`](#233-clipboardservice--iclipboardservice)
+    - [2.3.4 `AvaloniaUiDispatcher : IUiDispatcher`](#234-avaloniauidispatcher--iuidispatcher)
   - [2.4 Helpers（`EsUtil.ZenHanConverter.App.AvaloniaUI.Helpers`）](#24-helpersesutilzenhanconverterappavaloniauihelpers)
     - [2.4.1 `FluentIcons` static class](#241-fluenticons-static-class)
   - [2.5 Converters（`EsUtil.ZenHanConverter.App.AvaloniaUI.Converters`）](#25-convertersesutilzenhanconverterappavaloniauiconverters)
@@ -42,8 +42,9 @@
 本アプリ固有の ViewModel は次のとおりです。
 
 - `MainWindowViewModel` — ナビゲーションと画面解決、タイトルバーが参照する設定の公開
-- `HomeViewModel` — ホーム画面（クリップボード監視と文字変換）
 - `NavigationItem` — ナビゲーションペインの項目（アイコン形状が Avalonia の `Geometry` のため本アプリに残す）
+
+ホーム画面の `HomeViewModel` は共有プレゼンテーション層（`EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels`）が提供します。
 
 #### 2.1.1 `MainWindowViewModel : ObservableObject`
 
@@ -62,17 +63,6 @@
 - `string Tag` — ページタグ（"Home" / "Settings"）
 - `string Label` — 表示ラベル
 - `Geometry Icon` — 項目アイコンの形状
-
-#### 2.1.3 `HomeViewModel : IDisposable`
-
-ホーム画面のデータ管理、クリップボード監視と文字変換実行。
-
-- `string BeforeText` — 変換前テキスト（クリップボード取り込みまたは手動入力。変更時に自動変換）
-- `string ConvertedText` — 変換後テキスト
-- `bool TestMode` — テスト用の同期実行モード
-
-全角/半角変換は常に有効（オン/オフの切り替えはありません）。クリップボードの読み書き可否は `AppSetting.IsClipboardConvertEnabled` に従います。  
-クリップボード変換スイッチとプリセット選択はタイトルバー（`MainWindow`）が単一所有し、この ViewModel は関与しません。
 
 ### 2.2 Views（`EsUtil.ZenHanConverter.App.AvaloniaUI.Views`）
 
@@ -131,9 +121,13 @@
 
 クリップボードの読み書きと変更監視。読み書きは `EsUtil.Platform.Core` の `WinClipboard`、変更検出は Core の `ClipboardChangeDetector` へ委譲し、`DispatcherTimer` でポーリングします。
 
-- `event EventHandler<object>? ContentChanged` — 内容変更イベント（UI スレッドで発行）
+- `event EventHandler<EventArgs>? ContentChanged` — 内容変更イベント（UI スレッドで発行）
 - `Task<string?> GetTextAsync()` / `void SetText(string text)` / `void Flush()`
-- `void RaiseContentChanged()` — テスト用の発火
+- `internal void RaiseContentChanged()` — テスト用の発火（内部）
+
+#### 2.3.4 `AvaloniaUiDispatcher : IUiDispatcher`
+
+`Dispatcher.UIThread` を用いて UI スレッドへ処理を委譲します。 呼び出し元が UI スレッドの場合はその場で実行します。
 
 ### 2.4 Helpers（`EsUtil.ZenHanConverter.App.AvaloniaUI.Helpers`）
 

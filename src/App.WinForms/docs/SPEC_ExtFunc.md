@@ -11,14 +11,13 @@
     - [2.1.1 `MainWindowViewModel : ObservableObject`](#211-mainwindowviewmodel--observableobject)
     - [2.1.2 `NavigationItem`](#212-navigationitem)
     - [2.1.3 `NavigationIcon`](#213-navigationicon)
-    - [2.1.4 `HomeViewModel : IDisposable`](#214-homeviewmodel--idisposable)
   - [2.2 Services（`EsUtil.ZenHanConverter.App.WinForms.Services`）](#22-servicesesutilzenhanconverterappwinformsservices)
     - [2.2.1 `INavigationService`](#221-inavigationservice)
     - [2.2.2 `ClipboardService : IClipboardService`](#222-clipboardservice--iclipboardservice)
-    - [2.2.3 `DependencyInjectionExtensions`](#223-dependencyinjectionextensions)
+    - [2.2.3 `SynchronizationContextUiDispatcher : IUiDispatcher`](#223-synchronizationcontextuidispatcher--iuidispatcher)
+    - [2.2.4 `DependencyInjectionExtensions`](#224-dependencyinjectionextensions)
   - [2.3 Helpers（`EsUtil.ZenHanConverter.App.WinForms.Helpers`）](#23-helpersesutilzenhanconverterappwinformshelpers)
     - [2.3.1 `FluentIcons`](#231-fluenticons)
-    - [2.3.2 `SvgPathParser`（internal）](#232-svgpathparserinternal)
   - [2.4 Views（`EsUtil.ZenHanConverter.App.WinForms.Views`）](#24-viewsesutilzenhanconverterappwinformsviews)
 
 ## 1. 共有コア
@@ -36,8 +35,9 @@
 本アプリ固有の ViewModel は次のとおりです。
 
 - `MainWindowViewModel` — ナビゲーションと画面解決、タイトルバーが参照する設定の公開
-- `HomeViewModel` — ホーム画面（クリップボード監視と文字変換）
 - `NavigationItem` / `NavigationIcon` — ナビゲーションペインの項目（アイコンは `System.Drawing` に依存しないよう種別のみを保持）
+
+ホーム画面の `HomeViewModel` は共有プレゼンテーション層（`EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels`）が提供します。
 
 #### 2.1.1 `MainWindowViewModel : ObservableObject`
 
@@ -62,18 +62,6 @@
 ナビゲーション項目のアイコン種別を表す列挙型。パスデータへの対応は View 側（`Helpers.FluentIcons`）が担うため、
 この ViewModel 層は `System.Drawing` に依存しません。
 
-#### 2.1.4 `HomeViewModel : IDisposable`
-
-ホーム画面のデータ管理、クリップボード監視と文字変換実行。
-
-- `string BeforeText` — 変換前テキスト（クリップボード取り込みまたは手動入力。変更時に自動変換）
-- `string ConvertedText` — 変換後テキスト
-- `bool TestMode` — テスト用の同期実行モード
-
-全角/半角変換は常に有効（オン/オフの切り替えはありません）。クリップボードの読み書き可否は `AppSetting.IsClipboardConvertEnabled` に従います。  
-クリップボード変換スイッチとプリセット選択はタイトルバー（`MainForm`）が単一所有し、この ViewModel は関与しません。  
-UI スレッド以外から `IClipboardService.ContentChanged` が発行された場合、生成時に捕捉した `SynchronizationContext` へ処理を委譲します。
-
 ### 2.2 Services（`EsUtil.ZenHanConverter.App.WinForms.Services`）
 
 #### 2.2.1 `INavigationService`
@@ -85,9 +73,13 @@ UI スレッド以外から `IClipboardService.ContentChanged` が発行され�
 #### 2.2.2 `ClipboardService : IClipboardService`
 
 - `ClipboardService()` — 生成と同時にクリップボードの変更監視を開始
-- `void RaiseContentChanged()` — テスト用にイベントを発行
+- `internal void RaiseContentChanged()` — テスト用にイベントを発行（内部）
 
-#### 2.2.3 `DependencyInjectionExtensions`
+#### 2.2.3 `SynchronizationContextUiDispatcher : IUiDispatcher`
+
+生成時に捕捉した `SynchronizationContext` を用いて UI スレッドへ処理を委譲します。 呼び出し元が UI スレッドの場合はその場で実行します。
+
+#### 2.2.4 `DependencyInjectionExtensions`
 
 - `IServiceCollection AddZenHanConverterServices(this IServiceCollection services)` — 全サービスの登録
 
@@ -98,17 +90,7 @@ UI スレッド以外から `IClipboardService.ContentChanged` が発行され�
 - `Image ConvertRange` / `Image Settings` — アイコン画像（共有インスタンス。呼び出し側で破棄しないこと）
 - `Image Get(NavigationIcon icon)` — 種別に対応するアイコン画像の取得
 
-#### 2.3.2 `SvgPathParser`（internal）
-
-- `static GraphicsPath Parse(string pathData)` — SVG パスデータを GDI+ の図形パスへ変換
-
-M / L / H / V / C / S / Q / T / Z と各相対コマンドに対応し、円弧（A / a）には対応しません。
-
-| 例外 | 発生条件 |
-| --- | --- |
-| `ArgumentException` | パスデータが null または空 |
-| `FormatException` | 数値またはコマンドの並びが不正 |
-| `NotSupportedException` | 円弧（A / a）コマンドが含まれる |
+SVG パスデータの解析と GDI+ の `GraphicsPath` への変換は、共有ライブラリの `SvgPathInterop`（`EsUtil.Ui.WinForms.Interop`）が担います。
 
 ### 2.4 Views（`EsUtil.ZenHanConverter.App.WinForms.Views`）
 

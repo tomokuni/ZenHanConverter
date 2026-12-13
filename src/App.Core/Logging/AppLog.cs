@@ -209,6 +209,18 @@ public static partial class AppLog
     public static void LogClipboardAccessFailed(this ILogger logger, Exception ex, string operation)
         => logger.LogClipboardAccessFailedCore(Prefix, ex, operation);
 
+    /// <summary>想定外の失敗でクリップボード変換を中止したことを記録します。</summary>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="ex">発生した例外。</param>
+    /// <param name="source">失敗した処理。</param>
+    /// <remarks>
+    /// LogLevel: Error / 出力書式: <c>クリップボード変換に失敗しました: {Source}</c><br/>
+    /// アクセス拒否（想定内）は <see cref="LogClipboardAccessFailed"/> が記録します。 こちらは
+    /// コードの不具合など、回復の見込みがない失敗です（「変換されない」報告の切り分けに使います）。
+    /// </remarks>
+    public static void LogClipboardConversionFailed(this ILogger logger, Exception ex, string source)
+        => logger.LogClipboardConversionFailedCore(Prefix, ex, source);
+
     /// <summary>未処理の例外を記録します。</summary>
     /// <param name="logger">ロガー。</param>
     /// <param name="ex">例外。</param>
@@ -363,6 +375,19 @@ public static partial class AppLog
     /// </remarks>
     [LoggerMessage(LogLevel.Warning, "{Prefix} クリップボードへアクセスできませんでした: {Operation}")]
     private static partial void LogClipboardAccessFailedCore(this ILogger logger, string prefix, Exception ex, string operation);
+
+    /// <summary>想定外の失敗でクリップボード変換を中止したことを記録します。</summary>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="prefix">接頭辞。</param>
+    /// <param name="ex">発生した例外。</param>
+    /// <param name="source">失敗した処理。</param>
+    /// <remarks>
+    /// LogLevel: Error <br/>
+    /// 出力書式: <c>{Prefix} クリップボード変換に失敗しました: {Source}</c>（例外はスタックトレース込み）
+    /// </remarks>
+    [LoggerMessage(LogLevel.Error, "{Prefix} クリップボード変換に失敗しました: {Source}")]
+    private static partial void LogClipboardConversionFailedCore(
+        this ILogger logger, string prefix, Exception ex, string source);
 
     /// <summary>未処理の例外を記録します。</summary>
     /// <param name="logger">ロガー。</param>

@@ -37,7 +37,7 @@ public sealed class ConvertConfigTests : IDisposable
     {
         var config = TestHelper.CreateDefaultConfig();
 
-        Assert.False(config.IsEnabledZenHan);
+        Assert.False(config.IsZenHanEnabled);
         Assert.Equal(ZenHanMode.None, config.ConvertModeNumber);
         Assert.Equal(ZenHanMode.None, config.ConvertModeAlphabet);
         Assert.Equal(ZenHanKanaMode.None, config.ConvertModeKanaHan);
@@ -52,10 +52,10 @@ public sealed class ConvertConfigTests : IDisposable
     {
         var config = TestHelper.CreateDefaultConfig();
 
-        ConvertConfig.Mode.IsEnabledZenHan.Set(config, value);
+        ConvertConfig.Mode.IsZenHanEnabled.Set(config, value);
 
-        Assert.Equal(value, config.IsEnabledZenHan);
-        Assert.Equal(value, ConvertConfig.Mode.IsEnabledZenHan.Get(config));
+        Assert.Equal(value, config.IsZenHanEnabled);
+        Assert.Equal(value, ConvertConfig.Mode.IsZenHanEnabled.Get(config));
     }
 
     [Fact]
@@ -170,6 +170,47 @@ public sealed class ConvertConfigTests : IDisposable
     }
 
     [Fact]
+    internal void ImportFromFile_改名前のJSONの名前を読み込める()
+    {
+        // プロパティ名を .NET の慣例へ改名した後も、既存の Settings.json とプリセットを読めること。
+        var config = CreateConfig();
+        var file = Path.Combine(_tempDirectory, "legacy.json");
+        File.WriteAllText(file, """
+            {
+              "IsEnabledZenHan": true,
+              "ConvertModeEtcBSlashHan": 1,
+              "ConvertModeEtcBSlashZen": 2,
+              "ConvertModeNumber": 2
+            }
+            """);
+
+        var result = config.ImportFromFile(file);
+
+        Assert.True(result);
+        Assert.True(config.IsZenHanEnabled);
+        Assert.Equal(ZenHanEtcYenMode.ToHanBackslash, config.ConvertModeEtcBackslashHan);
+        Assert.Equal(ZenHanEtcYenMode.ToZenBackslash, config.ConvertModeEtcBackslashZen);
+        Assert.Equal(ZenHanMode.ToZen, config.ConvertModeNumber);
+    }
+
+    [Fact]
+    internal void ExportToFile_改名前のJSONの名前で書き出す()
+    {
+        // 既存の版が読めるよう、保存する名前は改名しない。
+        var config = CreateConfig();
+        config.IsZenHanEnabled = true;
+        config.ConvertModeEtcBackslashHan = ZenHanEtcYenMode.ToHanBackslash;
+        var file = Path.Combine(_tempDirectory, "export.json");
+
+        config.ExportToFile(file);
+
+        var json = File.ReadAllText(file);
+        Assert.Contains("\"IsEnabledZenHan\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"ConvertModeEtcBSlashHan\"", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"IsZenHanEnabled\"", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
     internal void IsBuiltInPreset_組み込みプリセットを判定する()
     {
         Assert.True(ConvertConfig.IsBuiltInPreset(ConvertConfig.BuiltInPresetAccountingPower));
@@ -251,7 +292,7 @@ public sealed class ConvertConfigTests : IDisposable
 
         config.LoadPreset(presetName);
 
-        Assert.True(config.IsEnabledZenHan);
+        Assert.True(config.IsZenHanEnabled);
     }
 
     [Fact]

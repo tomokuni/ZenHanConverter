@@ -46,7 +46,7 @@ public partial class SettingsViewModel : ObservableObject
     public IList<ZenHanConvertItem> EtcZenHanAsciiItems { get; }
 
     /// <summary>バックスラッシュ/円記号変換のセグメントアイテム一覧。</summary>
-    public IList<ZenHanConvertItem> EtcBslashYenItems { get; }
+    public IList<ZenHanConvertItem> EtcBackslashYenItems { get; }
 
     /// <summary>特殊文字(タブ/改行)変換のセグメントアイテム一覧。</summary>
     public IList<ZenHanConvertItem> EtcSpecialItems { get; }
@@ -80,7 +80,7 @@ public partial class SettingsViewModel : ObservableObject
         KanaItems = CreateItems(convertConfig, SegmentDefinitions.KanaDefs);
         SymbolItems = CreateItems(convertConfig, SegmentDefinitions.SymbolDefs);
         EtcZenHanAsciiItems = CreateItems(convertConfig, SegmentDefinitions.EtcZenHanAsciiDefs);
-        EtcBslashYenItems = CreateItems(convertConfig, SegmentDefinitions.EtcBslashYenDefs);
+        EtcBackslashYenItems = CreateItems(convertConfig, SegmentDefinitions.EtcBackslashYenDefs);
         EtcSpecialItems = CreateItems(convertConfig, SegmentDefinitions.EtcSpecialDefs);
         EtcMultiSpaceItems = CreateItems(convertConfig, SegmentDefinitions.EtcMultiSpaceDefs);
 

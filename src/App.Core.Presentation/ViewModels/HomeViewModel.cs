@@ -1,37 +1,33 @@
-using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
 using EsUtil.ZenHanConverter.App.Core.Interfaces;
 using EsUtil.ZenHanConverter.App.Core.Logging;
 using EsUtil.ZenHanConverter.App.Core.Models;
-using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
-using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace EsUtil.ZenHanConverter.App.AvaloniaUI.ViewModels;
+namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 
 /// <summary>ホーム画面のデータを管理し、クリップボード監視と文字変換を実行します。</summary>
 /// <remarks>
 /// 提供機能: <br/>
 /// - クリップボードの内容変更監視と自動文字変換<br/>
 /// - 変換結果のクリップボードへの書き戻し<br/>
-/// - 変換中の再帰的イベント防止（_isUpdatingClipboard フラグ + SemaphoreSlim）<br/><br/>
+/// - 変換中の再帰的イベント防止（<c>_isUpdatingClipboard</c> フラグ + <see cref="SemaphoreSlim"/>）<br/><br/>
 /// 特徴: <br/>
-/// - IClipboardService / ITextConverter インターフェースに依存（DIP）<br/>
-/// - テスト時は各インターフェースのモック実装で差し替え可能<br/>
-/// - SemaphoreSlim による排他制御でクリップボード変更イベントの重複処理を防止<br/>
-/// - クリップボード変換が無効（AppSetting.IsClipboardConvertEnabled が false）の場合は読み書きを一切行わない<br/>
-/// - 全角/半角変換は常に有効。切り替えできるのはクリップボード連携（コピー検知・書き戻し）のみ<br/>
-/// - プリセット選択はタイトルバーが単一所有し、この ViewModel は関与しない<br/><br/>
+/// - 4 つの UI で共有する唯一の実装です（UI ごとの複製を持ちません）<br/>
+/// - <see cref="IClipboardService"/> / <see cref="ITextConverter"/> / <see cref="IUiDispatcher"/> に依存します（DIP）<br/>
+/// - 排他制御によりクリップボード変更イベントの重複処理を防ぎます<br/>
+/// - クリップボード変換が無効（<see cref="AppSetting.IsClipboardConvertEnabled"/> が false）の場合は読み書きを一切行いません<br/>
+/// - 全角/半角変換は常に有効です（切り替えできるのはクリップボード連携だけです）<br/><br/>
 /// 処理フロー: <br/>
-/// 1. クリップボード変更イベント受信<br/>
-/// 2. 排他制御（SemaphoreSlim.WaitAsync(0)）<br/>
-/// 3. BeforeText 更新<br/>
-/// 4. ITextConverter.Convert で変換実行<br/>
-/// 5. 変換結果が元のテキストと異なる場合のみクリップボードに書き戻し<br/>
-/// 6. _isUpdatingClipboard フラグで書き戻し中の再帰イベントを防止
+/// 1. クリップボード変更イベントを受信し、UI スレッドへ委譲<br/>
+/// 2. 排他制御（<see cref="SemaphoreSlim.WaitAsync(int)"/>）<br/>
+/// 3. 変換前テキストを更新<br/>
+/// 4. <see cref="ITextConverter.Convert"/> で変換<br/>
+/// 5. 変換結果が元のテキストと異なる場合だけクリップボードへ書き戻し
 /// </remarks>
 public partial class HomeViewModel : ObservableObject, IDisposable
 {
@@ -47,6 +43,9 @@ public partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>アプリ設定。クリップボード変換の有効/無効を参照します。</summary>
     private readonly AppSetting _appSetting;
 
+    /// <summary>UI スレッドへの委譲先。</summary>
+    private readonly IUiDispatcher _uiDispatcher;
+
     /// <summary>クリップボード変更イベントの排他制御用セマフォ。</summary>
     private readonly SemaphoreSlim _clipboardSemaphore = new(1, 1);
 
@@ -56,10 +55,9 @@ public partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>Dispose 済みフラグ。</summary>
     private bool _disposed;
 
-    /// <summary>テスト用: true に設定すると同期実行します。</summary>
-    public bool IsTestMode { get; set; }
-
     /// <summary>変換前のテキストを取得または設定します。</summary>
+    /// <remarks>クリップボードからの取り込み、または変換前テキストの編集で更新されます。<br/>
+    /// 変更時は自動的に変換され、<see cref="ConvertedText"/> へ反映されます。</remarks>
     [ObservableProperty]
     public partial string BeforeText { get; set; } = "";
 
@@ -71,12 +69,17 @@ public partial class HomeViewModel : ObservableObject, IDisposable
     /// <param name="converter">テキスト変換器。</param>
     /// <param name="clipboardService">クリップボードサービス。</param>
     /// <param name="appSetting">アプリ設定。クリップボード変換の有効/無効を参照します。</param>
-    public HomeViewModel(ITextConverter converter,
-        IClipboardService clipboardService, AppSetting appSetting)
+    /// <param name="uiDispatcher">UI スレッドへの委譲先。</param>
+    public HomeViewModel(
+        ITextConverter converter,
+        IClipboardService clipboardService,
+        AppSetting appSetting,
+        IUiDispatcher uiDispatcher)
     {
         _converter = converter;
         _clipboardService = clipboardService;
         _appSetting = appSetting;
+        _uiDispatcher = uiDispatcher;
         _clipboardService.ContentChanged += Clipboard_ContentChanged;
     }
 
@@ -103,7 +106,6 @@ public partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>変換前テキストを表示用の変換後テキストへ変換します。</summary>
     /// <param name="text">変換前テキスト。</param>
     /// <returns>変換後テキスト。変化がない場合は「変換不要」の文言。</returns>
-    /// <remarks>全角/半角変換は常に有効です（オン/オフの切り替えはありません）。</remarks>
     private string ConvertForDisplay(string text)
     {
         if (string.IsNullOrEmpty(text))
@@ -113,47 +115,54 @@ public partial class HomeViewModel : ObservableObject, IDisposable
         return string.Equals(text, converted, StringComparison.Ordinal) ? HomeDisplayText.NoChange : converted;
     }
 
-    /// <summary>クリップボードの内容変更時に呼び出されます。UI スレッドまたはバックグラウンドで変換処理を開始します。</summary>
+    /// <summary>クリップボードの内容変更時に呼び出されます。</summary>
     /// <param name="sender">イベントソース。</param>
     /// <param name="e">イベントデータ。</param>
+    /// <remarks>バインド済みプロパティを更新するため、処理は UI スレッドへ委譲します。</remarks>
     private void Clipboard_ContentChanged(object? sender, EventArgs e)
-    {
-        if (IsTestMode)
-        {
-            _ = HandleClipboardChangeAsync();
-            return;
-        }
+        => _uiDispatcher.Post(() => _ = RunClipboardChangeAsync());
 
-        if (Dispatcher.UIThread.CheckAccess())
+    /// <summary>クリップボード変更の処理を実行し、想定内の失敗を握ります。</summary>
+    /// <returns>処理の完了を表すタスク。</returns>
+    private async Task RunClipboardChangeAsync()
+    {
+        if (_disposed) return;
+
+        try
         {
-            _ = HandleClipboardChangeAsync();
+            await HandleClipboardChangeAsync();
         }
-        else
+        catch (UnauthorizedAccessException ex)
         {
-            Dispatcher.UIThread.Post(() => _ = HandleClipboardChangeAsync());
+            // バックグラウンド時のアクセス拒否は想定内だが、握りつぶさず記録する（「変換されない」を追えるようにする）
+            s_logger.LogClipboardAccessFailed(ex, "読み取りまたは書き戻し");
+        }
+        catch (COMException ex)
+        {
+            s_logger.LogClipboardAccessFailed(ex, "読み取りまたは書き戻し");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // 想定外の失敗は変換を中止する（イベント ハンドラーから起動しているため、未観測にしない）
+            s_logger.LogClipboardConversionFailed(ex, "クリップボード変更の処理");
         }
     }
 
     /// <summary>クリップボード変更を非同期に処理します。</summary>
     /// <remarks>
-    /// SemaphoreSlim で排他制御を行い、複数のイベントが同時に処理されるのを防ぎます。<br/>
-    /// 処理フロー: <br/>
-    /// 1. SemaphoreSlim で排他ロック取得（即時利用不可の場合はスキップ）<br/>
-    /// 2. クリップボード変換が無効、または書き戻し中の場合はスキップ<br/>
-    /// 3. クリップボードからテキスト取得<br/>
-    /// 4. 変換結果が空または元と同じならスキップ<br/>
-    /// 5. 変換結果をクリップボードに書き戻し<br/><br/>
-    /// 注意点: <br/>
-    /// - クリップボード変換が無効な場合、読み取りも書き戻しも行いません
+    /// <see cref="SemaphoreSlim"/> で排他制御を行い、複数のイベントが同時に処理されるのを防ぎます。<br/>
+    /// 注意点: クリップボード変換が無効な場合、読み取りも書き戻しも行いません。
     /// </remarks>
     private async Task HandleClipboardChangeAsync()
     {
+        if (_disposed) return;
+
         if (!await _clipboardSemaphore.WaitAsync(0))
             return;
 
         try
         {
-            if (_isUpdatingClipboard || !_appSetting.IsClipboardConvertEnabled)
+            if (_disposed || _isUpdatingClipboard || !_appSetting.IsClipboardConvertEnabled)
             {
                 s_logger.LogClipboardConversionSkipped("変換が無効、または書き戻し中");
                 return;
@@ -189,6 +198,9 @@ public partial class HomeViewModel : ObservableObject, IDisposable
                 return;
             }
 
+            // 読み取り中に破棄された場合は、結果を破棄してクリップボードに触れない。
+            if (_disposed) return;
+
             try
             {
                 _isUpdatingClipboard = true;
@@ -201,18 +213,16 @@ public partial class HomeViewModel : ObservableObject, IDisposable
                 _isUpdatingClipboard = false;
             }
         }
-        catch (UnauthorizedAccessException ex)
-        {
-            // バックグラウンド時のアクセス拒否は想定内だが、握りつぶさず記録する（「変換されない」を追えるようにする）
-            s_logger.LogClipboardAccessFailed(ex, "読み取りまたは書き戻し");
-        }
-        catch (COMException ex)
-        {
-            s_logger.LogClipboardAccessFailed(ex, "読み取りまたは書き戻し");
-        }
         finally
         {
-            _clipboardSemaphore.Release();
+            try
+            {
+                _clipboardSemaphore.Release();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Dispose と競合した場合は解放しない（すべての処理は UI スレッド上で直列に進む）
+            }
         }
     }
 }

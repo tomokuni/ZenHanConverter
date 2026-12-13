@@ -7,7 +7,6 @@
 
 - [1. 公開型一覧](#1-公開型一覧)
   - [1.1 ViewModels](#11-viewmodels)
-    - [1.1.1 `HomeViewModel : IDisposable`](#111-homeviewmodel--idisposable)
   - [1.2 Views（`EsUtil.ZenHanConverter.App.MewUI.Views`）](#12-viewsesutilzenhanconverterappmewuiviews)
     - [1.2.1 `MainWindow : Window`](#121-mainwindow--window)
   - [1.3 Helpers（`EsUtil.ZenHanConverter.App.MewUI.Helpers`）](#13-helpersesutilzenhanconverterappmewuihelpers)
@@ -19,24 +18,15 @@
     - [1.4.1 `ClipboardService : IClipboardService`](#141-clipboardservice--iclipboardservice)
     - [1.4.2 `INavigationService`](#142-inavigationservice)
     - [1.4.3 `NavigationService : INavigationService`](#143-navigationservice--inavigationservice)
+    - [1.4.4 `MewUiDispatcher : IUiDispatcher`](#144-mewuidispatcher--iuidispatcher)
 - [2. エントリポイント](#2-エントリポイント)
 
 ## 1. 公開型一覧
 
 ### 1.1 ViewModels
 
-設定画面の ViewModel は **共有プレゼンテーション層（`src/App.Core.Presentation`）** が提供します。
-公開 API は `../../App.Core.Presentation/docs/SPEC_ExtFunc.md` を参照してください。
-
-本アプリ固有の ViewModel は `HomeViewModel`（ホーム画面）です。
-
-#### 1.1.1 `HomeViewModel : IDisposable`
-
-ホーム画面のデータ管理、クリップボード監視と文字変換実行。
-
-- `string BeforeText` — 変換前テキスト（クリップボード取り込みまたは手動入力。変更時に自動変換）
-- `string ConvertedText` — 変換後テキスト
-- 全角/半角変換は常に有効（オン/オフの切り替えはありません）。クリップボード変換（コピー検知・書き戻し）の有効/無効は `AppSetting.IsClipboardConvertEnabled` に従います。
+ViewModel は **共有プレゼンテーション層（`src/App.Core.Presentation`）** が提供します（ホーム画面の `HomeViewModel` を含む）。
+公開 API は `../../App.Core.Presentation/docs/SPEC_ExtFunc.md` を参照してください。 本アプリ固有の ViewModel はありません。
 
 ### 1.2 Views（`EsUtil.ZenHanConverter.App.MewUI.Views`）
 
@@ -96,7 +86,8 @@
 Win32 API の呼び出しは `EsUtil.Platform.Core` の `WinClipboard`、変更検出は `EsUtil.ZenHanConverter.App.Core.Logic.ClipboardChangeDetector` へ委譲します。
 ポーリングは `DispatcherTimer` で行い、`ContentChanged` を UI スレッドで発行します（購読側がバインド済みプロパティを更新するため）。
 
-- `event EventHandler<object>? ContentChanged`
+- `event EventHandler<EventArgs>? ContentChanged`
+- `internal void RaiseContentChanged()` — テスト用の発火（内部）
 
 #### 1.4.2 `INavigationService`
 
@@ -109,6 +100,10 @@ Win32 API の呼び出しは `EsUtil.Platform.Core` の `WinClipboard`、変更�
 NavigationView.ContentSelector からのビュー解決を実装し、HomeView / SettingsView をキャッシュします。
 
 - `Element ResolveView(string tag)` — タグからビューを解決
+
+#### 1.4.4 `MewUiDispatcher : IUiDispatcher`
+
+MewUI の `Application.Dispatcher` を用いて UI スレッドへ処理を委譲します。 呼び出し元が UI スレッドの場合はその場で実行します。
 
 ## 2. エントリポイント
 

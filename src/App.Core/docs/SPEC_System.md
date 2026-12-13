@@ -66,7 +66,7 @@ classDiagram
         +GetConvertPairs() ConvertPairs
     }
     class ConvertConfig {
-        +IsEnabledZenHan bool
+        +IsZenHanEnabled bool
         +ReplacePairs List~ReplacePair~
         +GetPresetNames() string[]
         +SavePreset(string) void
@@ -151,7 +151,7 @@ flowchart TD
 
 ユーザー定義置換のうち正規表現の規則は、**パターンごとに 1 回だけ組み立てた `Regex` を使い回します**（`Regex.Replace(string, string, string, …)` は呼び出しのたびにパターンを解析します。 クリップボードの変換は 1 文字ごとに走るため、規則の数だけ解析が積み上がります）。 不正なパターンは初回に判定して「置換しない」で固定します（毎回例外を投げ直しません）。
 
-変換を実行するか否かは呼び出し側（画面側）のポリシーです。`ConvertConfig.IsEnabledZenHan` は現在の両アプリ（MewUI 版・WinUI 3 版）とも参照せず、変換エンジンも参照しません。
+変換を実行するか否かは呼び出し側（画面側）のポリシーです。`ConvertConfig.IsZenHanEnabled` は 4 つの UI 版（Avalonia UI・MewUI・WinUI 3・WinForms）とも参照せず、変換エンジンも参照しません。
 
 ## 6. 設定の自動保存
 
@@ -172,7 +172,7 @@ flowchart TD
 | `Models/AppSettingTests` | 既定値と JSON からの復元 |
 | `Models/SettingsPersistenceBaseTests` | JSON 入出力とリソース解放 |
 | `Models/SegmentDefinitionsTests` | セグメント定義の項目・ラベル・モード接続 |
-| `Helpers/ZenHanConverterExtensionTests` | モード別の変換ペア解決 |
+| `Helpers/ZenHanConverterExtensionsTests` | モード別の変換ペア解決 |
 | `Helpers/WindowPlacementTests` | 表示領域内への位置補正（純粋ロジック） |
 | `Helpers/SplitLayoutTests` | 上下分割比率の換算と上下限の補正（純粋ロジック） |
 | `Logic/ClipboardChangeDetectorTests` | シーケンス番号による変更検出 |

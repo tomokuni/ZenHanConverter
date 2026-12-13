@@ -243,7 +243,7 @@ public sealed class SettingsView : UserControl
         stack.AddSection(new CategorySection(
             null,
             null,
-            ViewModel.EtcBslashYenItems,
+            ViewModel.EtcBackslashYenItems,
             "※ 半角バックスラッシュは、フォントによっては 円記号￥の表現になります。"));
 
         stack.AddSection(new CategorySection(null, null, ViewModel.EtcSpecialItems));

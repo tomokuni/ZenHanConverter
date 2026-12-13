@@ -20,7 +20,7 @@
 
 ## 1. システム概要
 
-設定画面の ViewModel を 4 つの UI 実装（MewUI 版 / WinUI 3 版 / Avalonia UI 版 / WinForms 版）で共有するためのライブラリです。
+設定画面とホーム画面の ViewModel を 4 つの UI 実装（MewUI 版 / WinUI 3 版 / Avalonia UI 版 / WinForms 版）で共有するためのライブラリです。
 UI フレームワークの型を一切参照せず、`src/App.Core` と `CommunityToolkit.Mvvm` のみに依存します。
 
 ## 2. 技術スタック
@@ -36,12 +36,13 @@ UI フレームワークの型を一切参照せず、`src/App.Core` と `Commun
 │ App 層（UI フレームワーク依存）                               │
 │   App.MewUI / App.WinUI3 / App.AvaloniaUI / App.WinForms      │
 │   ・View（画面の構築）                                        │
-│   ・HomeViewModel（UI スレッド委譲がフレームワーク固有）      │
+│   ・IUiDispatcher の実装（UI スレッドへの委譲）               │
 │   ・Services（クリップボード監視・ナビゲーション）            │
 └───────────────────────────┬──────────────────────────────────┘
                             │ 一方向依存（参照のみ）
 ┌───────────────────────────▼──────────────────────────────────┐
 │ Presentation 層（本プロジェクト・UI フレームワーク非依存）    │
+│   HomeViewModel（IUiDispatcher 経由で UI スレッドへ委譲）     │
 │   SettingsViewModel / ZenHanConvertItem / SegmentOption       │
 │   ReplacePairItem / PresetEditDialogViewModel                 │
 │   HomeDisplayText（共有する表示文言）                         │
@@ -69,7 +70,7 @@ classDiagram
         +IList~ZenHanConvertItem~ KanaItems
         +IList~ZenHanConvertItem~ SymbolItems
         +IList~ZenHanConvertItem~ EtcZenHanAsciiItems
-        +IList~ZenHanConvertItem~ EtcBslashYenItems
+        +IList~ZenHanConvertItem~ EtcBackslashYenItems
         +IList~ZenHanConvertItem~ EtcSpecialItems
         +IList~ZenHanConvertItem~ EtcMultiSpaceItems
         +ObservableCollection~string~ PresetNames
@@ -119,6 +120,7 @@ classDiagram
 
 | コンポーネント | 責務 |
 | --- | --- |
+| `HomeViewModel` | ホーム画面のクリップボード監視・自動変換・書き戻しを担い、UI スレッドへの委譲だけを `IUiDispatcher` に任せる |
 | `SettingsViewModel` | 8 カテゴリの変換設定、置換ルール、プリセット、JSON 入出力の状態を保持し、`ConvertConfig` と同期する |
 | `ZenHanConvertItem` | 1 つの変換設定に対応する表示項目。排他選択の確定を単一所有する |
 | `SegmentOption` | 排他選択の表示状態のみを持つ（設定値は持たない） |
@@ -239,6 +241,6 @@ test/App.Core.Presentation
 | --- | --- |
 | 参照方法 | 各アプリの ViewModel・View が `using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;` を宣言する |
 | XAML からの参照 | `xmlns:vm="using:EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels"` |
-| `HomeViewModel` | 本プロジェクトに含めない（UI スレッドへの委譲方法がフレームワークごとに異なるため） |
+| `HomeViewModel` | **本プロジェクトに含める**（UI スレッドへの委譲は `IUiDispatcher` に抽象化し、各 UI が実装する） |
 | `MainWindowViewModel` | 本プロジェクトに含めない（画面解決が UI の型に依存するため） |
 | ナビゲーション項目 | アイコン表現が UI の型（`Geometry` / `NavigationIcon` 等）に依存するため各アプリに残す |

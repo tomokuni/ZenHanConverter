@@ -127,7 +127,7 @@ public sealed partial class MainWindow : Window
 
     /// <summary>ペイン下端の UI 名とアプリの版を設定します。</summary>
     /// <remarks>書式（2 行・<c>v</c> の付け方）は AppVersion が単一所有します。</remarks>
-    private void UpdateVersionText() => VersionText.Text = AppVersion.For("WinUI3");
+    private void UpdateVersionText() => VersionText.Text = AppVersion.Format("WinUI3");
 
     /// <summary>ウィンドウアクティブ化時に AppSetting からサイズと位置を復元します。</summary>
     /// <remarks>処理フロー: <br/>

@@ -14,7 +14,7 @@ public sealed class ClipboardChangeDetector(Func<uint> readSequence)
     /// <summary>推奨するポーリング間隔（ミリ秒）。</summary>
     /// <value>250 ミリ秒。人の操作に対する追従性と CPU 負荷のバランスからこの値とします。</value>
     /// <remarks>各 UI のクリップボード監視タイマーが共有する単一所有元です。</remarks>
-    public const int RecommendedPollIntervalMs = 250;
+    public const int RecommendedPollIntervalMilliseconds = 250;
 
     /// <summary>現在のクリップボードシーケンス番号を取得する関数。</summary>
     private readonly Func<uint> _readSequence = readSequence;

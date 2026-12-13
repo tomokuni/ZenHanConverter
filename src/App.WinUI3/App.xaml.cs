@@ -4,6 +4,7 @@ using EsUtil.ZenHanConverter.App.WinUI3.Services;
 using EsUtil.ZenHanConverter.App.WinUI3.Views;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using System;
 using System.Diagnostics;
@@ -70,7 +71,7 @@ public partial class App : Application
     /// <summary>UIスレッドの未処理例外を処理します。ログ出力後、Handled = true でアプリのクラッシュを防止します。</summary>
     private static void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
     {
-        Debug.WriteLine($"[集約ログ(UI)]: {e.Exception.Message}");
+        s_logger.LogUnhandledException(e.Exception, "UnhandledException");
         e.Handled = true;
     }
 
@@ -78,15 +79,18 @@ public partial class App : Application
     private static void OnUnhandledExceptionRaised(object sender, System.UnhandledExceptionEventArgs e)
     {
         if (e.ExceptionObject is Exception ex)
-            Debug.WriteLine($"[集約ログ(致命的)]: {ex.Message}");
+            s_logger.LogUnhandledException(ex, "AppDomain.UnhandledException");
     }
 
     /// <summary>待機されなかったタスクの未処理例外を処理します。例外を観測済みとしてマークし、アプリのクラッシュを防止します。</summary>
     private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
     {
-        Debug.WriteLine($"[集約ログ(Task)]: {e.Exception.Message}");
+        s_logger.LogUnhandledException(e.Exception, "TaskScheduler.UnobservedTaskException");
         e.SetObserved();
     }
+
+    /// <summary>ロガー（UI スレッドとバックグラウンドの未処理例外の記録に使う）。</summary>
+    private static readonly ILogger s_logger = AppLog.CreateLogger(nameof(App));
 
     /// <summary>実行環境を 1 行だけ記録します。</summary>
     /// <param name="window">表示したメイン ウィンドウ（表示倍率の取得元）。</param>

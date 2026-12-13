@@ -6,20 +6,22 @@
 
 | 主題 | 所有者 |
 | --- | --- |
-| コーディング（設計原則・記述スタイル・型設計・性能・非同期/UI・コメント・文章作法） | [`.github/コーディング規約.md`](コーディング規約.md) |
+| コーディング（設計原則・記述スタイル・型設計・性能・非同期/UI・コメント・文章作法） | 汎用: [`.github/standards/coding.md`](standards/coding.md) / 固有: [`.github/コーディング規約.md`](コーディング規約.md) |
 | 命名（名前空間・フォルダ・ファイル・型・メンバー・ログ名・テスト名・用語） | [`.github/命名規約.md`](命名規約.md) |
-| テスト（xUnit v3・構造・網羅・ヘルパー・実行） | [`.github/テスト規約.md`](テスト規約.md) |
+| テスト（xUnit v3・構造・網羅・ヘルパー・実行） | 汎用: [`.github/standards/testing.md`](standards/testing.md) / 固有: [`.github/テスト規約.md`](テスト規約.md) |
 | ログ（レベル・接頭辞・所有者・書式・定義） | [`.github/ログ規約.md`](ログ規約.md) |
-| ドキュメント（README / SPEC_ExtFunc / SPEC_System の役割・配置・更新・記載範囲） | [`.github/ドキュメント規約.md`](ドキュメント規約.md) |
+| ドキュメント（README / SPEC_ExtFunc / SPEC_System の役割・配置・更新・記載範囲） | 汎用: [`.github/standards/documentation.md`](standards/documentation.md) / 固有: [`.github/ドキュメント規約.md`](ドキュメント規約.md) |
 | 依存関係（プロジェクト参照の許可範囲） | [`.github/依存関係.md`](依存関係.md) |
 | ビルド設定（MSBuild プロパティ・TFM・抑止の一覧） | [`.github/ビルド設定規約.md`](ビルド設定規約.md) |
-| 例外処理（送出・捕捉・翻訳） | [`.github/例外処理規約.md`](例外処理規約.md) |
+| 例外処理（送出・捕捉・翻訳） | 汎用: [`.github/standards/exceptions.md`](standards/exceptions.md) / 固有: [`.github/例外処理規約.md`](例外処理規約.md) |
 | 検証（ビルド・テスト・lint の手順と合否基準） | [`.github/検証手順.md`](検証手順.md) |
 | コミット（メッセージ・ブランチ・タグ・版の上げ方） | [`.github/コミット規約.md`](コミット規約.md) |
-| リファクタリングの指針（よくある指摘） | [`.github/リファクタリング指針.md`](リファクタリング指針.md) |
+| リファクタリングの指針（よくある指摘） | 汎用: [`.github/standards/refactoring.md`](standards/refactoring.md) / 固有: [`.github/リファクタリング指針.md`](リファクタリング指針.md) |
 | リリース（CI・バージョン・配布物） | [`.github/RELEASE.md`](RELEASE.md) |
 | 他のリポジトリへの流用 | [`.github/REUSING.md`](REUSING.md) |
 | プロジェクト構成と層の帰属 | [`../README.md`](../README.md) |
+
+**汎用の規則（複数のリポジトリで同じ内容を使う規範）は `.github/standards/` が所有者である**（正本は隣の共有リポジトリ。 規則は [`standards/README.md`](standards/README.md)）。 **スキル（手順だけを持つ。 規則は上表が持つ）**: `.github/skills/dotnet-app-verify` など。
 
 ## 2. GitHub Copilot の動作に関する指示
 
@@ -32,6 +34,7 @@
 - **作業の前に、対象の規約（上表）を読む**。 規約と実装が食い違う場合は、**規約を先に更新してから**実装を直す。
 - **実測してから書く**（推測でドキュメント・規約を書かない）。
 - **検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行する**（合否基準は [`.github/検証手順.md`](検証手順.md) が所有する。 手順を手作業で書き起こさない）。
+- **GitHub の Pull Request レビューと、差分のコード レビューには `MAI Code 2 Flash` を使う**（[`リファクタリング指針.md`](リファクタリング指針.md) §2。 レビュー用のエージェント定義はリポジトリへ置かない）。
 
 ## 3. このワークスペース/ソリューションに固有の事項
 
@@ -60,7 +63,7 @@ ZenHanConverter は Windows デスクトップの全角/半角変換アプリで
 ### 3.2 このリポジトリ固有の事実
 
 - **リポジトリは 2 つで、ワークスペースへ両方を載せる**（[`../ZenHanConverter.code-workspace`](../ZenHanConverter.code-workspace) が `../EsUtil` を含む）。 ライブラリ側の規約は [EsUtil の作業指示](../../EsUtil/.github/copilot-instructions.md) が所有する。
-- **実行ファイルの名前は `<製品名>.<UI名>` とする**（`App.MewUI` → `ZenHanConverter.MewUI.exe`。 `<AssemblyName>` で指定する。 配布物の zip も同名の `ZenHanConverter.MewUI.zip` にし、exe と揃える）。 ライブラリはプロジェクト名と一致させる（`App.Core` → `ZenHanConverter.App.Core`）。
+- **実行ファイルの名前は `<製品名>.<UI名>` とする**（`App.MewUI` → `ZenHanConverter.MewUI.exe`。 `<AssemblyName>` で指定する）。 配布物の zip は **`<製品名>.<UI名>.<版>.zip`**（例: `ZenHanConverter.MewUI.0.7.1.zip`。 `release-config.json` の `asset` が `{version}` を持つ）にし、exe の stem と揃える。 ライブラリはプロジェクト名と一致させる（`App.Core` → `ZenHanConverter.App.Core`）。
 - **文字コードは UTF-8（BOM なし）**で統一する（[`.editorconfig`](../.editorconfig) の `charset = utf-8`）。
 - **作業ツリーの改行コードは CRLF**（[`.editorconfig`](../.editorconfig) の `end_of_line = crlf`）。
 - **設定の保存先は `%LOCALAPPDATA%\ZenHanConverter`** である（`App.Core` の `AppPaths` が単一所有する。 旧名のフォルダーからは初回起動時に移行する）。

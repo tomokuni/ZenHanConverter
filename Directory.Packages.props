@@ -13,6 +13,7 @@
     <PackageVersion Include="EsUtil.Feature.ColumnPacking.Core" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Feature.ZenHan.Core" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Platform.Core" Version="$(EsUtilVersion)" />
+    <PackageVersion Include="EsUtil.Ui.WinForms.Interop" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.WinUI3.ColumnPacking" Version="$(EsUtilVersion)" />
     <PackageVersion Include="EsUtil.Ui.WinUI3.Interop" Version="$(EsUtilVersion)" />
   </ItemGroup>

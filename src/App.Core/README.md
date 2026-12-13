@@ -25,9 +25,9 @@ var converted = converter.Convert("ＡＢＣ１２３");
 
 - `Enums/` — 変換モード列挙型（`ZenHanMode` ほか）
 - `Models/` — `ConvertConfig`, `ReplacePair`, `SegmentItem`, `SegmentDefinitions`, `AppSetting`, `SettingsPersistenceBase`
-- `Interfaces/` — `IClipboardService`, `ITextConverter`
+- `Interfaces/` — `IClipboardService`, `ITextConverter`, `IUiDispatcher`（UI スレッドへの委譲。 実装は各 UI）
 - `Logic/` — `CharConverter`（変換ロジック）, `ClipboardChangeDetector`（クリップボード変更検出）
-- `Helpers/` — `ZenHanConverterExtension`（変換ペア解決拡張）, `WindowPlacement`（ウィンドウ位置補正）, `SplitLayout`（上下 2 分割の比率）
+- `Helpers/` — `ZenHanConverterExtensions`（変換ペア解決拡張）, `WindowPlacement`（ウィンドウ位置補正）, `SplitLayout`（上下 2 分割の比率）
 - `Native/` — 仮想画面と DIP ⇔ 物理ピクセルの換算（`ScreenVisibleArea`）
 - `Icons/` — Fluent Icons の SVG アセットとパスデータ提供（`FluentIconData`）
 

@@ -109,37 +109,37 @@ public static class SegmentDefinitions
     ];
 
     /// <summary>バックスラッシュ/円記号変換モードのセグメント定義配列。</summary>
-    public static readonly SegmentDefine[] EtcBslashYenDefs =
+    public static readonly SegmentDefine[] EtcBackslashYenDefs =
     [
-        new("バックスラッシュ 半角", ConvertConfig.Mode.EtcBSlashHan, Segments:
+        new("バックスラッシュ 半角", ConvertConfig.Mode.EtcBackslashHan, Segments:
         [
             new("なし", ZenHanEtcYenMode.None),
-            new("半角 \\", ZenHanEtcYenMode.ToHanBSlash, IsEnabled: false),
-            new("全角 ＼", ZenHanEtcYenMode.ToZenBSlash),
+            new("半角 \\", ZenHanEtcYenMode.ToHanBackslash, IsEnabled: false),
+            new("全角 ＼", ZenHanEtcYenMode.ToZenBackslash),
             new("半角 ¥", ZenHanEtcYenMode.ToHanYen),
             new("全角 ￥", ZenHanEtcYenMode.ToZenYen),
         ]),
-        new("バックスラッシュ 全角", ConvertConfig.Mode.EtcBSlashZen, Segments:
+        new("バックスラッシュ 全角", ConvertConfig.Mode.EtcBackslashZen, Segments:
         [
             new("なし", ZenHanEtcYenMode.None),
-            new("半角 \\", ZenHanEtcYenMode.ToHanBSlash),
-            new("全角 ＼", ZenHanEtcYenMode.ToZenBSlash, IsEnabled: false),
+            new("半角 \\", ZenHanEtcYenMode.ToHanBackslash),
+            new("全角 ＼", ZenHanEtcYenMode.ToZenBackslash, IsEnabled: false),
             new("半角 ¥", ZenHanEtcYenMode.ToHanYen),
             new("全角 ￥", ZenHanEtcYenMode.ToZenYen),
         ]),
         new("円記号 半角", ConvertConfig.Mode.EtcYenHan, Segments:
         [
             new("なし", ZenHanEtcYenMode.None),
-            new("半角 \\", ZenHanEtcYenMode.ToHanBSlash),
-            new("全角 ＼", ZenHanEtcYenMode.ToZenBSlash),
+            new("半角 \\", ZenHanEtcYenMode.ToHanBackslash),
+            new("全角 ＼", ZenHanEtcYenMode.ToZenBackslash),
             new("半角 ¥", ZenHanEtcYenMode.ToHanYen, IsEnabled: false),
             new("全角 ￥", ZenHanEtcYenMode.ToZenYen),
         ]),
         new("円記号 全角", ConvertConfig.Mode.EtcYenZen, Segments:
         [
             new("なし", ZenHanEtcYenMode.None),
-            new("半角 \\", ZenHanEtcYenMode.ToHanBSlash),
-            new("全角 ＼", ZenHanEtcYenMode.ToZenBSlash),
+            new("半角 \\", ZenHanEtcYenMode.ToHanBackslash),
+            new("全角 ＼", ZenHanEtcYenMode.ToZenBackslash),
             new("半角 ¥", ZenHanEtcYenMode.ToHanYen),
             new("全角 ￥", ZenHanEtcYenMode.ToZenYen, IsEnabled: false),
         ]),

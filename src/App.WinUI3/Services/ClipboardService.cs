@@ -22,7 +22,7 @@ public partial class ClipboardService : IClipboardService
     }
 
     /// <summary>ContentChanged イベントを発行します。テスト用に public 公開。</summary>
-    public void RaiseContentChanged() => ContentChanged?.Invoke(this, EventArgs.Empty);
+    internal void RaiseContentChanged() => ContentChanged?.Invoke(this, EventArgs.Empty);
 
     /// <summary>システム クリップボードの内容変更（Windows の <see cref="object"/> のイベント）を受けます。</summary>
     /// <param name="sender">イベント ソース。</param>

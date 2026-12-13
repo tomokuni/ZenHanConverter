@@ -56,7 +56,7 @@ public sealed class SettingsViewModelTests : IDisposable
         Assert.Equal(SegmentDefinitions.KanaDefs.Length, _viewModel.KanaItems.Count);
         Assert.Equal(SegmentDefinitions.SymbolDefs.Length, _viewModel.SymbolItems.Count);
         Assert.Equal(SegmentDefinitions.EtcZenHanAsciiDefs.Length, _viewModel.EtcZenHanAsciiItems.Count);
-        Assert.Equal(SegmentDefinitions.EtcBslashYenDefs.Length, _viewModel.EtcBslashYenItems.Count);
+        Assert.Equal(SegmentDefinitions.EtcBackslashYenDefs.Length, _viewModel.EtcBackslashYenItems.Count);
         Assert.Equal(SegmentDefinitions.EtcSpecialDefs.Length, _viewModel.EtcSpecialItems.Count);
         Assert.Equal(SegmentDefinitions.EtcMultiSpaceDefs.Length, _viewModel.EtcMultiSpaceItems.Count);
     }
@@ -70,7 +70,7 @@ public sealed class SettingsViewModelTests : IDisposable
         AssertGroup(_viewModel.KanaItems, SegmentDefinitions.KanaDefs);
         AssertGroup(_viewModel.SymbolItems, SegmentDefinitions.SymbolDefs);
         AssertGroup(_viewModel.EtcZenHanAsciiItems, SegmentDefinitions.EtcZenHanAsciiDefs);
-        AssertGroup(_viewModel.EtcBslashYenItems, SegmentDefinitions.EtcBslashYenDefs);
+        AssertGroup(_viewModel.EtcBackslashYenItems, SegmentDefinitions.EtcBackslashYenDefs);
         AssertGroup(_viewModel.EtcSpecialItems, SegmentDefinitions.EtcSpecialDefs);
         AssertGroup(_viewModel.EtcMultiSpaceItems, SegmentDefinitions.EtcMultiSpaceDefs);
     }
