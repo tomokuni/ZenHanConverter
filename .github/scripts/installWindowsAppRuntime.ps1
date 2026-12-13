@@ -17,6 +17,9 @@ WinUI 3 版は Windows App Runtime へフレームワーク依存で動く（Win
 導入する版は `Directory.Packages.props` の `Microsoft.WindowsAppSDK` の版から導く（`2.6.5` なら `2.6`）。
 **系列（major.minor）が一致する要求版以上が既に入っていれば導入しません**（WinUI 3 は同じ系列の
 ネイティブ ランタイムを要求するため、新しい系列が入っているだけでは足りない）。
+**インストーラーは版を明示した URL から取得します**（`.../<系列>/latest/...` は、ある時点で別の系列の
+インストーラーを返すことがあった。 実測 2026-12-13: `2.6/latest` を実行したランナーへ 2.7.0.0 が入り、
+AOT 版が起動時に異常終了した）。
 
 .PARAMETER RepoRoot
 リポジトリのルート。 既定は本スクリプトの 1 つ上の階層。
@@ -77,7 +80,7 @@ if ($versions.Count -gt 0) {
 Show-InstalledRuntimes '導入前の Windows App Runtime'
 
 $installer = Join-Path ([IO.Path]::GetTempPath()) "windowsappruntimeinstall-$([guid]::NewGuid().ToString('N')).exe"
-$uri = "https://aka.ms/windowsappsdk/$majorMinor/latest/windowsappruntimeinstall-x64.exe"
+$uri = "https://aka.ms/windowsappsdk/$majorMinor/$sdkVersion/windowsappruntimeinstall-x64.exe"
 Write-Host "Windows App Runtime $majorMinor 系を導入します: $uri"
 Invoke-WebRequest $uri -OutFile $installer
 try {
