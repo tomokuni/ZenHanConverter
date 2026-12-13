@@ -134,7 +134,7 @@ function Invoke-AppRoundTrip([string]$ExePath, [int]$WindowTimeout, [int]$Settle
 
     # 終了できただけでは合格にしない（ウィンドウが出ても異常終了していれば不具合である）
     if ($process.ExitCode -ne 0) {
-        $detail = Get-CrashDiagnostics ([IO.Path]::GetFileName($ExePath)) + Get-StartupTrace $startupLog
+        $detail = Get-CrashDiagnostics ([IO.Path]::GetFileName($ExePath)) + Get-StartupTrace $startupLog + (Get-AppLogTail $ExePath)
         return [pscustomobject]@{ Closed = $false; Reason = "終了コード $($process.ExitCode) で終了しました（異常終了）$detail" }
     }
 
@@ -158,6 +158,29 @@ function Get-StartupTrace([string]$Path) {
     finally {
         # 成否に関わらず環境変数は残さない（後続の UI の検証へ持ち越さない）
         Remove-Item Env:\ZENHANCONVERTER_STARTUP_LOG -ErrorAction SilentlyContinue
+    }
+}
+
+# アプリ自身のログ（.github/ログ規約.md の出力先）から警告以上を拾う。 アプリは未処理の例外を
+# Critical で残すため、起動時の異常終了はここに理由が残る。 取得できなくても検証は止めない。
+function Get-AppLogTail([string]$ExePath) {
+    try {
+        $root = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) $verifyConfig.product
+        $logDir = Join-Path $root 'logs'
+        if (-not (Test-Path -LiteralPath $logDir)) { return '（アプリのログなし）' }
+
+        $stem = [IO.Path]::GetFileNameWithoutExtension($ExePath)
+        $log = Get-ChildItem -LiteralPath $logDir -Filter "$stem.*.log" -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($null -eq $log) { return '（アプリのログなし）' }
+
+        $lines = @(Get-Content -LiteralPath $log.FullName -Tail 12 -ErrorAction Stop |
+                Where-Object { $_ -match '\[(WRN|ERR|CRT)\]' })
+        if ($lines.Count -eq 0) { return "（アプリのログ: $($log.Name) に警告以上なし）" }
+        return "（アプリのログ: " + (($lines | ForEach-Object { $_.Trim() }) -join ' | ') + "）"
+    }
+    catch {
+        return '（アプリのログを読めませんでした）'
     }
 }
 
