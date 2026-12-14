@@ -84,7 +84,9 @@ ZenHanConverter は、クリップボードの文字列を監視し、**数字�
 ```powershell
 git clone https://github.com/tomokuni/ZenHanConverter.git
 cd ZenHanConverter
-# UI ごとの配布物を作る（方式は可能なものが自動で選ばれる）
+# 4 UI の配布物を順に作る（方式は可能なものが自動で選ばれる）
+cmd /c buildScript\publish_All.bat
+# 1 UI だけ作る場合は個別のバッチを使う
 cmd /c buildScript\publish_AvaloniaUI.bat
 cmd /c buildScript\publish_MewUI.bat
 cmd /c buildScript\publish_WinUI3.bat
