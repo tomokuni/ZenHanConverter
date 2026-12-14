@@ -12,9 +12,14 @@ rem  this file were partly executed as commands, while chcp did not remove the g
 rem  chcp below is safe for an ASCII file and keeps the UTF-8 log of dotnet readable.
 rem
 rem  Modes: try in order and keep the first one that succeeds.
-rem    1. aot     PublishAot + PublishSingleFile (managed code compiled to native)
+rem    1. aot     PublishAot (managed code compiled to native)
 rem    2. single  PublishSingleFile (self-contained runtime bundled into one exe)
 rem    3. exe     plain publish (exe + DLLs in a folder)
+rem
+rem  AOT ignores PublishSingleFile when it is also passed: the output stays a native
+rem  exe plus the native libraries of the packages (measured 2026-12-14: Avalonia UI
+rem  produced 4 files with no warning or error).  Native AOT cannot bundle native
+rem  libraries, so WinUI3 passes PublishSingleFile=false for the AOT shape.
 rem
 rem  Usage:
 rem    call publish_ui.bat <ui> <project path> [rid]

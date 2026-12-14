@@ -63,7 +63,7 @@ ZenHanConverter は、クリップボードの文字列を監視し、**数字�
 | --- | --- |
 | **OS** | Windows 10 バージョン 1809（ビルド 17763）以降（**WinUI 3 版だけ Windows 10 バージョン 2004（ビルド 19041）以降**。 第三者パッケージの制約） |
 | **.NET ランタイム** | .NET 11.0 以降（自己完結の配布物は同梱のため不要） |
-| **WinUI 3 版の追加要件** | Windows App Runtime 2.6.5 以降（無い場合は起動時に導入できます） |
+| **WinUI 3 版の追加要件** | Windows App Runtime 2.7.2 以降（無い場合は起動時に導入できます） |
 | **アーキテクチャ** | x64 |
 
 ## 4. インストール方法
@@ -84,7 +84,9 @@ ZenHanConverter は、クリップボードの文字列を監視し、**数字�
 ```powershell
 git clone https://github.com/tomokuni/ZenHanConverter.git
 cd ZenHanConverter
-# UI ごとの配布物を作る（方式は可能なものが自動で選ばれる）
+# 4 UI の配布物を順に作る（方式は可能なものが自動で選ばれる）
+cmd /c buildScript\publish_All.bat
+# 1 UI だけ作る場合は個別のバッチを使う
 cmd /c buildScript\publish_AvaloniaUI.bat
 cmd /c buildScript\publish_MewUI.bat
 cmd /c buildScript\publish_WinUI3.bat

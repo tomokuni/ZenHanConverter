@@ -74,7 +74,7 @@
 - .NET 11 SDK（ビルド時）
 - Windows 10 バージョン 2004（ビルド 19041）以降（対象フレームワーク `net11.0-windows10.0.19041.0`。 第三者パッケージの制約）
 - x64
-- Windows App Runtime **2.6.5 以降（x64）** が必要です（版は [`Directory.Packages.props`](../../Directory.Packages.props) の `Microsoft.WindowsAppSDK` が単一所有します）。 AOT 版は同梱せず、起動時に有無を確認して無ければ `EsUtil.Ui.WinUI3.Interop` の `WindowsAppRuntimeBootstrap` が導入します（.NET ランタイムは自己完結）。 同梱した Single 版は導入不要です
+- Windows App Runtime **2.7.2 以降（x64）** が必要です（版は [`Directory.Packages.props`](../../Directory.Packages.props) の `Microsoft.WindowsAppSDK` が単一所有します）。 AOT 版は同梱せず、起動時に有無を確認して無ければ `EsUtil.Ui.WinUI3.Interop` の `WindowsAppRuntimeBootstrap` が導入します（.NET ランタイムは自己完結）。 同梱した Single 版は導入不要です
 
 クリップボードの監視に Win32 API を使うため、本アプリは Windows 専用です。
 
@@ -91,7 +91,7 @@ dotnet run --project src/App.WinUI3/App.WinUI3.csproj
 dotnet test --project test/App.WinUI3/App.WinUI3.Tests.csproj
 ```
 
-- .NET ランタイムは自己完結です。Windows App Runtime は **AOT 版では同梱せず**、起動時に有無を確認して無ければ `EsUtil.Ui.WinUI3.Interop` の `WindowsAppRuntimeBootstrap` が導入します（**下限 2.6.5**）。 **Single 版は同梱しているため導入不要です**。
+- .NET ランタイムは自己完結です。Windows App Runtime は **AOT 版では同梱せず**、起動時に有無を確認して無ければ `EsUtil.Ui.WinUI3.Interop` の `WindowsAppRuntimeBootstrap` が導入します（**下限 2.7.2**）。 **Single 版は同梱しているため導入不要です**。
 
 ### 4.1 配布ビルド（AOT 版と Single 版）
 
@@ -101,7 +101,7 @@ dotnet test --project test/App.WinUI3/App.WinUI3.Tests.csproj
 ```
 
 - 出力は **2 つの形**です（どちらもリリースへ添付します）。 容量は publish の出力と `.github/verify/verifyPublish.ps1` の表示で確認します。
-  - `publish/winui3-win-x64-aot` … `ZenHanConverter.WinUI3.exe`（Native AOT）と `resources.pri`、ネイティブ DLL 3 個。 **Windows App Runtime 2.6.5 以降（x64）が必要**です。
+  - `publish/winui3-win-x64-aot` … `ZenHanConverter.WinUI3.exe`（Native AOT）と `resources.pri`、ネイティブ DLL 3 個。 **Windows App Runtime 2.7.2 以降（x64）が必要**です。
   - `publish/winui3-win-x64-single` … **Windows App Runtime を同梱した単一 exe**。 何も導入できない環境（Windows Sandbox・まっさらな VM）でもそのまま動きます。
 - **exe だけを取り出しても動作しません。** 出力フォルダーごと配布します（XAML リソースと、ランタイムを起動するための DLL が必要です）。
 - スクリプトはリポジトリ ルートを基準に動作するため、どこから実行しても同じ結果になります。
@@ -118,7 +118,7 @@ Windows App SDK 2.6 では Native AOT で発行できます。次の 3 点が条
 
 #### 4.1.2 配布物の大きさ
 
-- 配布物は Windows App Runtime を同梱しないため、AI / ML / Search / Widgets / WebView2 のペイロードを含みません。
+- 配布物は Windows App Runtime を同梱しないため、AI / ML / Search / Widgets / WebView2 のペイロードを含みません（`WebView2Loader.dll` を除外します）。
 - 発行は警告をエラーとして扱います。 `CommunityToolkit.WinUI.UI.Controls.DataGrid`（第三者）の `IL2104` だけは
   例外として許可しています（理由は [`.github/ビルド設定規約.md`](../../.github/ビルド設定規約.md) の付録 A）。
 

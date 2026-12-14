@@ -268,7 +268,7 @@ public sealed class SettingsView(SettingsViewModel viewModel) : UserControl
     /// <param name="item">変換項目。</param>
     /// <param name="segmentTextWidth">グループ内のセグメントテキスト最大幅。</param>
     /// <returns>セグメントコントロールの全体幅。</returns>
-    /// <remarks>全てのセグメントを同一幅（最大テキスト幅）に揃えるため、SegmentSizing.Uniform を前提に算出します。<br/>
+    /// <remarks>セグメントは同じ幅で並ぶため、グループ内の最大テキスト幅から全体の幅を算出します。<br/>
     /// セグメント個数とテキスト幅の他に、内部パディング・区切りの余白を加算します。</remarks>
     private static double CalcSegmentWidth(ZenHanConvertItem item, double segmentTextWidth)
     {
@@ -333,7 +333,6 @@ public sealed class SettingsView(SettingsViewModel viewModel) : UserControl
         var selectedIndex = new ObservableValue<int>(SegmentItems.GetSelectedIndex(item), v => v);
 
         segmented
-            .Sizing(SegmentSizing.Uniform)
             .BindSelectedIndex(selectedIndex)
             .OnSelectionChanged(_ =>
             {

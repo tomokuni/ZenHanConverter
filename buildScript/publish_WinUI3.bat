@@ -11,8 +11,10 @@ rem  execute fragments of the file as commands.  The chcp below keeps the UTF-8 
 rem  dotnet readable (safe because this file is ASCII).  Rules: .github/RELEASE.md.
 rem
 rem  The only mode is `aot`.  WinUI 3 ships as a Native AOT exe.
-rem    - PublishSingleFile must be false: the AOT compiler writes one native exe
-rem      itself, and PublishSingleFile=true is rejected with it (measured 2026-11-07).
+rem    - PublishSingleFile is ignored together with the AOT compiler (it writes one native
+rem      exe itself), so this script passes PublishSingleFile=false for the AOT shape.
+rem      Measured 2026-12-14: passing true does not fail, the native libraries simply stay
+rem      next to the exe (AOT cannot bundle native libraries).
 rem    - Do not fall back to another mode here.  A fallback would exit 0 with an output
 rem      folder that does not match uis[].output in .github/release-config.json, so the
 rem      release job would either fail on a clean machine or package a stale AOT folder.

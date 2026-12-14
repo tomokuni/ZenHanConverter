@@ -330,6 +330,17 @@ try {
         $distDlls = @($distFiles | Where-Object { $_.Extension -eq '.dll' })
         Write-Output ("      構成: exe 1 個（{0:N1} MB）+ ネイティブ DLL {1} 個 / 合計 {2:N1} MB / {3} ファイル" -f ($exe.Length / 1MB), $distDlls.Count, ($distBytes / 1MB), $distFiles.Count)
 
+        # WebView2 は本アプリが使用しないため、配布物へ残さない（発行ターゲットと実ファイルが一致することを確認）。
+        if ($target.name -eq 'WinUI3') {
+            $webView2Loader = @($distFiles | Where-Object { $_.Name -ieq 'WebView2Loader.dll' })
+            $reason = if ($webView2Loader.Count -eq 0) {
+                'WebView2Loader.dll 0 個'
+            } else {
+                "WebView2Loader.dll が残っています: $($webView2Loader.Count) 個"
+            }
+            Add-Result "$($target.name) WebView2除外" ($webView2Loader.Count -eq 0) $reason
+        }
+
         # 2. 起動中のプロセスがあると設定ファイルが競合する（検証結果が不定になる）
         $running = @(Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($exe.Name)) -ErrorAction SilentlyContinue)
         if ($running.Count -gt 0) {
