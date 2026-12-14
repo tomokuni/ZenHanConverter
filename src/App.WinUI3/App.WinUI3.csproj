@@ -101,6 +101,7 @@
 
   <!--
     Windows App SDK の自己完結ペイロードから、本アプリが使わない AI / ML / Search / Widgets / WebView2 を除外する。
+    その一部として、実際には本アプリが使わない <c>WebView2Loader.dll</c> も配布物から除外する。
     これらは Microsoft.WindowsAppSDK.Runtime の MSIX に含まれるため、パッケージ参照では削れない。
     （onnxruntime.dll 20.7MB / DirectML.dll 17.8MB など、単一 exe で 約 55MB の削減）
     動作確認済み: 除外後も起動・描画・クリップボード変換がすべて正常に動作する。
@@ -110,7 +111,7 @@
           BeforeTargets="PrepareForBundle;CopyFilesToPublishDirectory">
     <ItemGroup>
       <_UnusedWindowsAppSdkPayload Include="@(ResolvedFileToPublish)"
-          Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)%(Extension)', '^(onnxruntime|DirectML|PerceptiveStreaming|NPUDetect|msquic|Microsoft\.Windows\.(AI|ML|Search|Widgets|Workloads)|Microsoft\.ML\.OnnxRuntime|Microsoft\.Web\.WebView2).*'))" />
+          Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)%(Extension)', '^(onnxruntime|DirectML|PerceptiveStreaming|NPUDetect|msquic|WebView2Loader|Microsoft\.Windows\.(AI|ML|Search|Widgets|Workloads)|Microsoft\.ML\.OnnxRuntime|Microsoft\.Web\.WebView2).*'))" />
       <ResolvedFileToPublish Remove="@(_UnusedWindowsAppSdkPayload)" />
     </ItemGroup>
     <Message Importance="high" Text="WindowsAppSDK の未使用ペイロードを除外: @(_UnusedWindowsAppSdkPayload->Count()) ファイル" />

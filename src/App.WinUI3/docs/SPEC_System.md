@@ -138,7 +138,7 @@ AOT 発行に必要なプロパティは次のとおりです。
 ペイロードは出力へ複製されません。「自己完結の発行（`-p:WindowsAppSDKSelfContained=true`）へ切り替えた場合」に
 備えて、`App.WinUI3.csproj` の `RemoveUnusedWindowsAppSdkPayload` ターゲットが `ResolvedFileToPublish` から
 未使用ファイル（`onnxruntime.dll` / `DirectML.dll` / `Microsoft.Windows.AI*` / `Microsoft.Windows.ML*` /
-`Microsoft.Windows.Search*` / `Microsoft.Windows.Widgets*` / `Microsoft.Web.WebView2*` / `NPUDetect.dll` /
+`Microsoft.Windows.Search*` / `Microsoft.Windows.Widgets*` / `Microsoft.Web.WebView2*` / `WebView2Loader.dll` / `NPUDetect.dll` /
 `PerceptiveStreaming.dll` / `msquic.dll`）を除去します。
 
 本アプリは AI / ML / Search / Widgets / WebView2 を使用しないため、除外による機能低下はありません。

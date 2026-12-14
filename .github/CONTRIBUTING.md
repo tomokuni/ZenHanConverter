@@ -172,7 +172,7 @@ dotnet run --project src/App.WinForms/App.WinForms.csproj
 
 - 第 1 引数に RID を渡すと対象を変更できます（既定: `win-x64`）。
 - MewUI 版は Native AOT のため完全な単一バイナリです。
-- WinUI 3 版は発行時に Windows App SDK の未使用ペイロード（AI / ML / Search / Widgets / WebView2）を自動除外します（削減量は `.github/verify/verifyPublish.ps1` が実測して表示します。詳細は `src/App.WinUI3/docs/SPEC_System.md`）。
+- WinUI 3 版は発行時に Windows App SDK の未使用ペイロード（AI / ML / Search / Widgets / WebView2、`WebView2Loader.dll` を含む）を自動除外します（削減量は `.github/verify/verifyPublish.ps1` が実測して表示します。詳細は `src/App.WinUI3/docs/SPEC_System.md`）。
 - WinUI 3 版は Native AOT で発行します（Windows App Runtime は同梱しないため、exe 単体ではなくフォルダー単位で配布します。詳細は `src/App.WinUI3/docs/SPEC_System.md`）。
 - Avalonia UI 版は Native AOT ですが、描画に使う SkiaSharp のネイティブ DLL を exe へ同梱できないため、**exe 単体ではなくフォルダー単位で配布**します（`libSkiaSharp.dll` / `av_libglesv2.dll` / `libHarfBuzzSharp.dll` を同じフォルダーに置きます。詳細は `src/App.AvaloniaUI/docs/SPEC_System.md`）。
 - WinForms 版は Native AOT に対応せず、トリミングもサポートされないため（`NETSDK1175`）、単一ファイル化のみを行います（詳細は `src/App.WinForms/docs/SPEC_System.md`）。
