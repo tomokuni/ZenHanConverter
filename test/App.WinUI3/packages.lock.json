@@ -439,8 +439,8 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.ZenHan.Core": "[0.13.0, )",
-          "EsUtil.Platform.Core": "[0.13.0, )",
+          "EsUtil.Feature.ZenHan.Core": "[0.13.2, )",
+          "EsUtil.Platform.Core": "[0.13.2, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
@@ -451,7 +451,7 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "ZenHanConverter.App.Core": "[0.7.3, )"
+          "ZenHanConverter.App.Core": "[0.7.4, )"
         }
       },
       "ZenHanConverter.WinUI3": {
@@ -462,14 +462,14 @@
           "CommunityToolkit.WinUI.Controls.Segmented": "[8.3.261208, )",
           "CommunityToolkit.WinUI.Controls.SettingsControls": "[8.3.261208, )",
           "CommunityToolkit.WinUI.UI.Controls.DataGrid": "[7.1.2, )",
-          "EsUtil.Ui.WinUI3.ColumnPacking": "[0.13.0, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.13.0, )",
+          "EsUtil.Ui.WinUI3.ColumnPacking": "[0.13.2, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.13.2, )",
           "Microsoft.Extensions.Hosting": "[11.0.1, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.3231, )",
           "Microsoft.WindowsAppSDK": "[2.7.2, )",
           "Microsoft.Xaml.Behaviors.WinUI.Managed": "[3.0.1, )",
-          "ZenHanConverter.App.Core": "[0.7.3, )",
-          "ZenHanConverter.App.Core.Presentation": "[0.7.3, )"
+          "ZenHanConverter.App.Core": "[0.7.4, )",
+          "ZenHanConverter.App.Core.Presentation": "[0.7.4, )"
         }
       },
       "CommunityToolkit.Mvvm": {
@@ -519,40 +519,40 @@
       },
       "EsUtil.Feature.ColumnPacking.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.0, )",
-        "resolved": "0.13.0",
-        "contentHash": "0ITS3I40ZcE3g9yZk97wdfpxlVOpAfq6hJTNSAYdUuqp9DY/BxpHj6DiHOp9HRJdWGLN/N9M6LSFwsxBYzwc1A=="
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "KODT4WQFIxXD83RHrYjR/ndscOIyzi52RW2BTuxGIZqXnsrcV6zWBEfS4Bi2YWnYLaqmvrXNIu6Z/Q6BtaZo5w=="
       },
       "EsUtil.Feature.ZenHan.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.0, )",
-        "resolved": "0.13.0",
-        "contentHash": "lOm2OvsRoz4/U9kh5pKNK03wN1/AHHYpe3xxi3nZuqT1LemWIWkQM76+7XfRxUVt3nDixVvWPZKuGLzI9kRVuw=="
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "ctgNW3vvxHOHJEIf73QDovO7nvwgrDM43pYUmvx71VOGM6bKKIBezT/JpcPxcPfVG6027hdgjv2/D1xb8MX2kQ=="
       },
       "EsUtil.Platform.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.0, )",
-        "resolved": "0.13.0",
-        "contentHash": "JOJZeAK8Iir3obrlTSJeMsnF8lDhYcjgEd4fN10demVcuwUf3ZeEG3hAjE/05hD+3zzBst4kB7BYOgl1zVliNw=="
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "XzftynOjJKz6TbD0T/4mfAl6fFY+HeaCzw2X+JU2DuQlZ9TKAhPrvKzJBH63982oFXVepmYGg7KABf3z9lBPhQ=="
       },
       "EsUtil.Ui.WinUI3.ColumnPacking": {
         "type": "CentralTransitive",
-        "requested": "[0.13.0, )",
-        "resolved": "0.13.0",
-        "contentHash": "2JpwsjjmQBklPvpehva97WE3+MvmYLW9Cq+oQ3X5WJLMh+4cNOugLxE/RjfTQIOnldhe97HWRBOkczTRXkpckQ==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "7qD3iGUPmaxgFnikTqXDlfNGMwworFNbC50cCwp27+N9RA/HxJMtluvx8Vx6v/vHnTrGK0cnT6C0LG2j50gfJQ==",
         "dependencies": {
-          "EsUtil.Feature.ColumnPacking.Core": "0.13.0",
+          "EsUtil.Feature.ColumnPacking.Core": "0.13.2",
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
           "Microsoft.WindowsAppSDK": "2.0.1"
         }
       },
       "EsUtil.Ui.WinUI3.Interop": {
         "type": "CentralTransitive",
-        "requested": "[0.13.0, )",
-        "resolved": "0.13.0",
-        "contentHash": "iOFoU+3rjmpyACgv2SpEl4FfOFR0V4HSlZOY/MLdI/5zHxbOIKwTIbbLF6Fj1FS78gXf/qbv7/nqAkE4DIy46w==",
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "aC6jqdTsLW8uSRjadjab9iLgp41HhtOIu/7QMUsYHe2OFCaWCXjPuy6nTkNCl1hlhK3ZLa14We0O3/FFLWZs4w==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.13.0",
+          "EsUtil.Platform.Core": "0.13.2",
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
           "Microsoft.WindowsAppSDK": "2.0.1"
         }

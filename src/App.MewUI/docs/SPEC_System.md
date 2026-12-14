@@ -220,7 +220,7 @@ MewUI 側の `FluentIcons` がそのパスデータを `PathGeometry.Parse` で�
 
 ## 16. テスト
 
-`test/App.MewUI` 配下にソースファイル每の単体テストを置きます（xUnit v3）。
+`test/App.MewUI` 配下にソースファイル每の単体テストを置きます（xUnit v4 / Microsoft Testing Platform）。
 UI を起動せずに実行できる範囲を対象とします。ファイルを書き込むテストでは `AutoSaveFileName` を一時ディレクトリへ差し替えます。
 
 | テスト | 対象 |

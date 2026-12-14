@@ -10,15 +10,15 @@
       },
       "EsUtil.Feature.ZenHan.Core": {
         "type": "Direct",
-        "requested": "[0.13.0, )",
-        "resolved": "0.13.0",
-        "contentHash": "lOm2OvsRoz4/U9kh5pKNK03wN1/AHHYpe3xxi3nZuqT1LemWIWkQM76+7XfRxUVt3nDixVvWPZKuGLzI9kRVuw=="
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "ctgNW3vvxHOHJEIf73QDovO7nvwgrDM43pYUmvx71VOGM6bKKIBezT/JpcPxcPfVG6027hdgjv2/D1xb8MX2kQ=="
       },
       "EsUtil.Platform.Core": {
         "type": "Direct",
-        "requested": "[0.13.0, )",
-        "resolved": "0.13.0",
-        "contentHash": "JOJZeAK8Iir3obrlTSJeMsnF8lDhYcjgEd4fN10demVcuwUf3ZeEG3hAjE/05hD+3zzBst4kB7BYOgl1zVliNw=="
+        "requested": "[0.13.2, )",
+        "resolved": "0.13.2",
+        "contentHash": "XzftynOjJKz6TbD0T/4mfAl6fFY+HeaCzw2X+JU2DuQlZ9TKAhPrvKzJBH63982oFXVepmYGg7KABf3z9lBPhQ=="
       },
       "Meziantou.Analyzer": {
         "type": "Direct",

@@ -7,17 +7,17 @@
 | 主題 | 所有者 |
 | --- | --- |
 | コーディング（設計原則・記述スタイル・型設計・性能・非同期/UI・コメント・文章作法） | 汎用: [`.github/standards/coding.md`](standards/coding.md) / 固有: [`.github/コーディング規約.md`](コーディング規約.md) |
-| 命名（名前空間・フォルダ・ファイル・型・メンバー・ログ名・テスト名・用語） | [`.github/命名規約.md`](命名規約.md) |
-| テスト（xUnit v3・構造・網羅・ヘルパー・実行） | 汎用: [`.github/standards/testing.md`](standards/testing.md) / 固有: [`.github/テスト規約.md`](テスト規約.md) |
-| ログ（レベル・接頭辞・所有者・書式・定義） | [`.github/ログ規約.md`](ログ規約.md) |
+| 命名（名前空間・フォルダ・ファイル・型・メンバー・ログ名・テスト名・用語） | 汎用: [`.github/standards/naming.md`](standards/naming.md) / 固有: [`.github/命名規約.md`](命名規約.md) |
+| テスト（xUnit v4・Microsoft Testing Platform・構造・網羅・ヘルパー・実行） | 汎用: [`.github/standards/testing.md`](standards/testing.md) / 固有: [`.github/テスト規約.md`](テスト規約.md) |
+| ログ（レベル・接頭辞・所有者・書式・定義） | 汎用: [`.github/standards/logging.md`](standards/logging.md) / 固有: [`.github/ログ規約.md`](ログ規約.md) |
 | ドキュメント（README / SPEC_ExtFunc / SPEC_System の役割・配置・更新・記載範囲） | 汎用: [`.github/standards/documentation.md`](standards/documentation.md) / 固有: [`.github/ドキュメント規約.md`](ドキュメント規約.md) |
 | 依存関係（プロジェクト参照の許可範囲） | [`.github/依存関係.md`](依存関係.md) |
-| ビルド設定（MSBuild プロパティ・TFM・抑止の一覧） | [`.github/ビルド設定規約.md`](ビルド設定規約.md) |
+| ビルド設定（MSBuild プロパティ・TFM・抑止の一覧） | 汎用: [`.github/standards/build.md`](standards/build.md) / 固有: [`.github/ビルド設定規約.md`](ビルド設定規約.md) |
 | 例外処理（送出・捕捉・翻訳） | 汎用: [`.github/standards/exceptions.md`](standards/exceptions.md) / 固有: [`.github/例外処理規約.md`](例外処理規約.md) |
-| 検証（ビルド・テスト・lint の手順と合否基準） | [`.github/検証手順.md`](検証手順.md) |
-| コミット（メッセージ・ブランチ・タグ・版の上げ方） | [`.github/コミット規約.md`](コミット規約.md) |
+| 検証（ビルド・テスト・lint の手順と合否基準） | 汎用: [`.github/standards/verification.md`](standards/verification.md) / 固有: [`.github/検証手順.md`](検証手順.md) |
+| コミット（メッセージ・ブランチ・タグ・版の上げ方） | 汎用: [`.github/standards/commits.md`](standards/commits.md) / 固有: [`.github/コミット規約.md`](コミット規約.md) |
 | リファクタリングの指針（よくある指摘） | 汎用: [`.github/standards/refactoring.md`](standards/refactoring.md) / 固有: [`.github/リファクタリング指針.md`](リファクタリング指針.md) |
-| リリース（CI・バージョン・配布物） | [`.github/RELEASE.md`](RELEASE.md) |
+| リリース（CI・バージョン・配布物） | 汎用: [`.github/standards/release.md`](standards/release.md) / 固有: [`.github/RELEASE.md`](RELEASE.md) |
 | 他のリポジトリへの流用 | [`.github/REUSING.md`](REUSING.md) |
 | プロジェクト構成と層の帰属 | [`../README.md`](../README.md) |
 
