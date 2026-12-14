@@ -230,11 +230,17 @@ semver 形式で入力します。数値部分の**先頭 0 は使用できま�
 
 | UI | 添付ファイル | 方式 | zip の中身 |
 | --- | --- | --- | --- |
-| MewUI 版 | `ZenHanConverter.MewUI.<版数>.zip` | Single + AOT | exe 1 個 |
-| Avalonia UI 版 | `ZenHanConverter.AvaloniaUI.<版数>.zip` | Single + AOT | exe 1 個 + ネイティブ DLL |
+| MewUI 版 | `ZenHanConverter.MewUI.<版数>.zip` | AOT | exe 1 個 |
+| Avalonia UI 版 | `ZenHanConverter.AvaloniaUI.<版数>.zip` | AOT | exe 1 個 + ネイティブ DLL（SkiaSharp / HarfBuzz / ANGLE） |
 | WinForms 版 | `ZenHanConverter.WinForms.<版数>.zip` | Single | exe 1 個（自己完結ランタイムを同梱） |
 | WinUI 3 版（AOT） | `ZenHanConverter.WinUI3.<版数>.zip` | AOT（フォルダー配布。 Windows App SDK はフレームワーク依存） | exe 1 個 + ネイティブ DLL + `resources.pri` |
 | WinUI 3 版（Single） | `ZenHanConverter.WinUI3.Single.<版数>.zip` | 自己完結 + 単一ファイル（Windows App Runtime を同梱） | exe 1 個 |
+
+**AOT の配布物を 1 個の exe にまとめることはできません**（実測 2026-12-14）。
+
+- **Native AOT は `PublishSingleFile` を無視します**（警告もエラーも出ません）。 出力はネイティブな exe と、パッケージが配布する**ネイティブ DLL**（Avalonia UI 版の SkiaSharp / HarfBuzz / ANGLE）です。 AOT はネイティブ DLL を束ねられません。
+- **WinUI 3 はさらに制約があります**。 `PublishSingleFile` は Windows App SDK が「自己完結のときだけ」許可し、単一ファイルにするには Windows App Runtime の同梱（`ZenHanConverterSelfContained`）が要ります。 同梱 + AOT はフォルダー配布になり、`resources.pri` は起動前に実ファイルとして必要です（埋め込みでは間に合いません）。 そのため **1 個の exe は Single 版（AOT なし）だけ**です。
+- **1 個の exe を優先する場合**は AOT をやめる選択になります（実測: Avalonia UI 版は managed 単一ファイル + 圧縮で 1 個 57 MB・起動約 1.3 秒。 AOT は 4 ファイル 45 MB・起動約 0.35 秒）。
 
 **すべて zip で配布します。** `uis[].zip` が `true` の UI は、publish 後に配布物を zip 化してから保管します
 （出力が単一ファイル（exe）でもフォルダでも同じ指定で扱えます）。
