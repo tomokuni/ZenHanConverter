@@ -46,7 +46,7 @@
 │   │   ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
 │   └── App.Core.Presentation/   # 共有プレゼンテーション層（設定画面の ViewModel。UI 非依存）
 │       ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
-└── test/                    # 単体テスト（xUnit v4 / Microsoft Testing Platform）
+└── test/                    # 単体テスト（xUnit v3 の 4 系 / Microsoft Testing Platform）
     ├── App.MewUI/           # App.MewUI のテスト
     ├── App.WinUI3/          # App.WinUI3 のテスト
     ├── App.AvaloniaUI/      # App.AvaloniaUI のテスト
