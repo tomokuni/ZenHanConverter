@@ -172,9 +172,9 @@ flowchart TD
 | `Models/AppSettingTests` | 既定値と JSON からの復元 |
 | `Models/SettingsPersistenceBaseTests` | JSON 入出力とリソース解放 |
 | `Models/SegmentDefinitionsTests` | セグメント定義の項目・ラベル・モード接続 |
-| `Helpers/ZenHanConverterExtensionsTests` | モード別の変換ペア解決 |
-| `Helpers/WindowPlacementTests` | 表示領域内への位置補正（純粋ロジック） |
-| `Helpers/SplitLayoutTests` | 上下分割比率の換算と上下限の補正（純粋ロジック） |
+| `test/App.Core/Helpers/ZenHanConverterExtensionsTests.cs` | モード別の変換ペア解決 |
+| `test/App.Core/Helpers/WindowPlacementTests.cs` | 表示領域内への位置補正（純粋ロジック） |
+| `test/App.Core/Helpers/SplitLayoutTests.cs` | 上下分割比率の換算と上下限の補正（純粋ロジック） |
 | `Logic/ClipboardChangeDetectorTests` | シーケンス番号による変更検出 |
 | `Icons/FluentIconDataTests` | SVG パスデータの抽出とキャッシュ |
 

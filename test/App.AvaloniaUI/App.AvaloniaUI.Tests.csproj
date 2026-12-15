@@ -21,7 +21,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- テスト共通ヘルパーは test 直下に単一所有し、各テストプロジェクトへリンクして共有する -->
     <Compile Include="..\TestHelper.cs" Link="TestHelper.cs" />
   </ItemGroup>
 

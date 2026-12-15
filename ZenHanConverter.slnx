@@ -8,11 +8,11 @@
     <Project Path="src/App.Core.Presentation/App.Core.Presentation.csproj" />
   </Folder>
   <Folder Name="/test/">
+    <Project Path="test/App.Core/App.Core.Tests.csproj" />
+    <Project Path="test/App.Core.Presentation/App.Core.Presentation.Tests.csproj" />
     <Project Path="test/App.AvaloniaUI/App.AvaloniaUI.Tests.csproj" />
     <Project Path="test/App.MewUI/App.MewUI.Tests.csproj" />
     <Project Path="test/App.WinForms/App.WinForms.Tests.csproj" />
     <Project Path="test/App.WinUI3/App.WinUI3.Tests.csproj" />
-    <Project Path="test/App.Core/App.Core.Tests.csproj" />
-    <Project Path="test/App.Core.Presentation/App.Core.Presentation.Tests.csproj" />
   </Folder>
 </Solution>

@@ -27,6 +27,9 @@
   </ItemGroup>
 
   <ItemGroup>
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- 検証ロジック（internal static）をテストから参照するため -->
     <InternalsVisibleTo Include="ZenHanConverter.Tests.App.AvaloniaUI" />
   </ItemGroup>

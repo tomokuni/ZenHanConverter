@@ -17,6 +17,9 @@
   </ItemGroup>
 
   <ItemGroup>
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Aprillz.MewUI.Windows" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <!-- マルチカラム配置の計算は UI 非依存の EsUtil.Feature.ColumnPacking.Core へ委譲する -->

@@ -132,7 +132,8 @@ UI 非依存のコアと提示層（Presentation）を 4 つの UI が共有し�
 | `src/App.Core` | 変換ロジック・モデル・カテゴリ定義・Win32 API・アイコン | [`README.md`](src/App.Core/README.md) |
 | `src/App.Core.Presentation` | UI 非依存の ViewModel（設定画面）と共有表示文言 | [`README.md`](src/App.Core.Presentation/README.md) |
 | `src/App.AvaloniaUI` / `App.MewUI` / `App.WinUI3` / `App.WinForms` | 各 UI 版アプリ | 各プロジェクトの `README.md` |
-| `test/App.*` | 単体テスト（ホーム画面の ViewModel は 4 UI で共有するため、挙動の一致は実装の共有で保証される） | 各プロジェクトの `README.md` |
+| `test/App.*` | UnitTest（Core の共有仕様を含む） | 各プロジェクトの `README.md` |
+| `src/App.*\uitests` | UIUnitTest（UI変更時・影響確認時・リリース前） | 各プロジェクトの `README.md` |
 
 ## 8. 旧版の設定の引き継ぎ
 

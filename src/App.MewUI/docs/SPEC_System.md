@@ -220,12 +220,12 @@ MewUI 側の `FluentIcons` がそのパスデータを `PathGeometry.Parse` で�
 
 ## 16. テスト
 
-`test/App.MewUI` 配下にソースファイル每の単体テストを置きます（xUnit v3 の 4 系 / Microsoft Testing Platform）。
+`src/App.MewUI/uitests` 配下にソースファイル每の単体テストを置きます（xUnit v3 の 4 系 / Microsoft Testing Platform）。
 UI を起動せずに実行できる範囲を対象とします。ファイルを書き込むテストでは `AutoSaveFileName` を一時ディレクトリへ差し替えます。
 
 | テスト | 対象 |
 | --- | --- |
-| `Helpers/FluentIconsTests` | Core のパスデータからのアイコン形状生成 |
+| `test/App.MewUI/Helpers/FluentIconsTests.cs` | Core のパスデータからのアイコン形状生成 |
 
 - ホーム画面と設定画面の ViewModel は 4 UI で共有するため、テストは `test/App.Core.Presentation` にあります。
 

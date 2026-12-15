@@ -80,6 +80,9 @@
   </ItemGroup>
 
   <ItemGroup>
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="ZenHanConverter.Tests.App.WinUI3" />
   </ItemGroup>
 
