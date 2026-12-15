@@ -461,7 +461,7 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "ZenHanConverter.App.Core": "[0.7.4, )"
+          "ZenHanConverter.App.Core": "[0.7.5, )"
         }
       },
       "ZenHanConverter.AvaloniaUI": {
@@ -474,8 +474,8 @@
           "AvaloniaUI.DiagnosticsSupport": "[2.2.3, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "Microsoft.Extensions.Hosting": "[11.0.1, )",
-          "ZenHanConverter.App.Core": "[0.7.4, )",
-          "ZenHanConverter.App.Core.Presentation": "[0.7.4, )"
+          "ZenHanConverter.App.Core": "[0.7.5, )",
+          "ZenHanConverter.App.Core.Presentation": "[0.7.5, )"
         }
       },
       "Avalonia": {

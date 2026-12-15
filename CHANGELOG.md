@@ -3,6 +3,12 @@
 本プロジェクトの**利用者に影響する変更**を時系列で記録します。 版は人が決めます（自動採番しません）。
 リリースの手順は [`.github/RELEASE.md`](.github/RELEASE.md) を参照してください。
 
+## 0.7.5（2026-12-15）
+
+### 修正
+
+- **WinUI 3 版の配布物から使用しないバックグラウンド タスク DLL を除外しました**。 `Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll` が AOT / Single のどちらにも含まれず、配布物の検査で 0 件を確認しています。
+
 ## 0.7.4（2026-12-14）
 
 ### 変更
