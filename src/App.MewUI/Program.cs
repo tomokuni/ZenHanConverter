@@ -26,7 +26,10 @@ public static class Program
     /// <summary>アプリケーションのエントリポイントです。</summary>
     public static void Main()
     {
-        // ログを最初に用意する（以降の失敗を残せる。 出力先とファイル名は .github/ログ規約.md）
+        // 旧フォルダーの移行をログのフォルダー作成より前に行う（ログだけで移行を抑止しない）
+        AppPaths.Migrate();
+
+        // ログを用意する（以降の失敗を残せる。 出力先とファイル名は .github/ログ規約.md）
         s_logger = AppLog
             .Initialize(typeof(Program).Assembly.GetName().Name ?? "ZenHanConverter.MewUI", "[App.MewUI]")
             .CreateLogger(nameof(Program));
@@ -39,8 +42,6 @@ public static class Program
         var host = builder.Build();
 
         // 設定を読み込み、自動保存を開始
-        // 旧名のフォルダー（%LOCALAPPDATA%\ClipboardZenHanConverter）から初回だけ移行する
-        AppPaths.Migrate();
         host.Services.GetRequiredService<AppSetting>().Initialize();
         host.Services.GetRequiredService<ConvertConfig>().Initialize();
 

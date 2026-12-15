@@ -1,8 +1,8 @@
 using EsUtil.Ui.WinUI3.Interop.Bootstrapping;
 using EsUtil.ZenHanConverter.App.Core.Logging;
+using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.WinUI3.Services;
 using EsUtil.ZenHanConverter.App.WinUI3.Views;
-using EsUtil.ZenHanConverter.App.Core.Models;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
@@ -54,8 +54,6 @@ public partial class App : Application
         var host = builder.Build();
 
         Services = host.Services;
-        // 旧名のフォルダー（%LOCALAPPDATA%\ClipboardZenHanConverter）から初回だけ移行する
-        AppPaths.Migrate();
         GetService<AppSetting>().Initialize();
         GetService<ConvertConfig>().Initialize();
     }

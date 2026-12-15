@@ -3,7 +3,7 @@
 文書とコードの走査（引用の実在・体裁・命名・抑止の一覧・改行コード・フォルダなど）を実行し、合否を出す。
 
 .DESCRIPTION
-ビルドとテストを必要としない検査だけを持つ。 所有者は .github/検証手順.md であり、入口は
+ビルドとテストを必要としない検査だけを持つ。 所有者は .github/検証規約.md であり、入口は
 .github/verify/verify.ps1 である（単独で実行せず、入口から起動される）。 入口は本スクリプトを
 背景で起動し、ビルド・テストと重ねる（走査は 1 ファイルずつ読む独立した作業のため）。
 `-Fix` のときは入口が直列で起動する（修正と判定の順序が決まっているため）。
@@ -292,7 +292,7 @@ foreach ($f in (Get-GitList @('ls-files'))) {
 }
 $projectNames = @(Get-ChildItem -Path $rootPaths -Directory | Select-Object -ExpandProperty Name)
 # プロジェクト内のフォルダ（部分的な構成図のルートとして許可する）
-$intraFolders = @('src', 'tests', 'sample', 'docs')
+$intraFolders = @('src', 'tests', 'uitests', 'sample', 'docs')
 
 # 8a) 文書の裸の相対パス（プロジェクト名から始まっていないもの）
 $rxQuotedPath = [regex]'(?<![\w./\\-])((?:[A-Za-z0-9_.\-]+[\\/])+[A-Za-z0-9_.\-]+\.(?:csproj|axaml|props|slnx|json|yaml|yml|ps1|bat|cs))(?![\w])'
@@ -317,7 +317,7 @@ foreach ($f in ($docs + $scriptDocs)) {
             $cands = @()
             foreach ($root in $rootNames) {
                 foreach ($p in $projectNames) {
-                    foreach ($pre in @('', 'src/', 'tests/', 'sample/')) {
+                    foreach ($pre in @('', 'src/', 'tests/', 'uitests/', 'sample/')) {
                         if ($tracked.ContainsKey("$root/$p/$pre$norm")) { $cands += "$root/$p/$pre$norm" }
                     }
                 }
@@ -620,12 +620,12 @@ $styleIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 #     リポジトリ ルートのフォルダ（`publish/` / `.work/` 等）、リンクの表示文、コードフェンス内は対象外にする。
 $innerFolders = [System.Collections.Generic.HashSet[string]]::new()
 foreach ($root in $rootNames) {
-    foreach ($p in (Get-GitList @('ls-files', "$root/*/src/*", "$root/*/tests/*", "$root/*/sample/*"))) {
+    foreach ($p in (Get-GitList @('ls-files', "$root/*/src/*", "$root/*/tests/*", "$root/*/uitests/*", "$root/*/sample/*"))) {
         $segments = $p.Split('/')
         if ($segments.Count -ge 5) { [void]$innerFolders.Add($segments[3]) }
     }
 }
-$rxAllowedRoot = [regex]("^(?:$rootRx|tests|sample|docs|buildScript|publish|artifacts|\.github|\.work|\.vscode|obj|bin)/")
+$rxAllowedRoot = [regex]("^(?:$rootRx|tests|uitests|sample|docs|buildScript|publish|artifacts|\.github|\.work|\.vscode|obj|bin)/")
 $rxPathLike = [regex]'^[A-Za-z][\w.\-]*/[\w.\-]+$'
 $rxBacktick = [regex]'`([^`]+)`'
 $pathNotation = [System.Collections.Generic.List[string]]::new()
@@ -720,7 +720,7 @@ $boolIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 #     - 可搬な層のカテゴリ フォルダは単数形（命名規約）
 #     - `async void` はイベント ハンドラーだけ（コーディング規約 §7）
 $codeIssues = [System.Collections.Generic.List[string]]::new()
-foreach ($f in @($allCs | Where-Object { $_.FullName -match '[\\/]tests[\\/]' })) {
+foreach ($f in @($allCs | Where-Object { $_.FullName -match '[\\/](tests|uitests)[\\/]' })) {
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
     $lines = Get-Lines $f.FullName
     # インターフェースを実装するクラスの行範囲（モック・スパイの public 実装を許すため）
@@ -748,7 +748,7 @@ foreach ($f in @($allCs | Where-Object { $_.FullName -match '[\\/]tests[\\/]' })
         }
     }
 }
-foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](tests|sample)[\\/]' })) {
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](tests|uitests|sample)[\\/]' })) {
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
     $lines = Get-Lines $f.FullName
     for ($i = 0; $i -lt $lines.Count; $i++) {
@@ -832,7 +832,7 @@ $namingIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 #     テストとサンプルは対象外（テスト メソッド名は日本語のタイトルを使う。 [テスト規約]）。
 $asciiIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in $allCs) {
-    if ($f.FullName -match '[\\/](tests|sample)[\\/]') { continue }
+    if ($f.FullName -match '[\\/](tests|uitests|sample)[\\/]') { continue }
     if ($f.Name -match '\.g\.cs$|AssemblyInfo\.cs$') { continue }
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
     $s = Get-Text $f.FullName
@@ -934,7 +934,7 @@ $invokeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8l) ログ定義のドキュメントコメントへレベルと出力書式を書く（ログ規約 §5）
 $logDocIssues = [System.Collections.Generic.List[string]]::new()
-foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|sample)[\\/]' })) {
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
     $lines = Get-Lines $f.FullName
     for ($i = 0; $i -lt $lines.Count; $i++) {
@@ -1247,7 +1247,7 @@ foreach ($f in @(Get-ChildItem -Path $rootPaths -Recurse -File -Filter 'SPEC_API
 Add-Result 'SPEC_API の internal 印' ($internalIssues.Count -eq 0) "$($internalIssues.Count) 件"
 $internalIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
-# 8v) ワークフローの失敗の握りつぶし（例外の記録（8p）と同じ考え方。 規則は .github/検証手順.md）
+# 8v) ワークフローの失敗の握りつぶし（例外の記録（8p）と同じ考え方。 規則は .github/検証規約.md）
 #     `run:` の中で失敗を無視すると、**検証が通ったように見える**（実測 2026-11-06: 展開済みキャッシュの
 #     削除に失敗しても続行したため、古いパッケージで検証が通った）。 失敗は隠さず、ワークフローを止める。
 $rxSuppressFailure = [regex]'(?i)-ErrorAction\s+(SilentlyContinue|Ignore)|\|\|\s*true(?=\s|$)|2>\s*\$null|continue-on-error:\s*true'

@@ -93,7 +93,7 @@ cmd /c buildScript\publish_WinUI3.bat
 cmd /c buildScript\publish_WinForms.bat
 ```
 
-出力先は `publish/<UI>-win-x64-<方式>` です（方式の選択と制約は [`.github/RELEASE.md`](.github/RELEASE.md) が単一所有します）。
+出力先は `publish/<UI>-win-x64-<方式>` です（方式の選択と制約は [`.github/リリース規約.md`](.github/リリース規約.md) が単一所有します）。
 
 ### 4.3 検証（変更をコミットする前）
 
@@ -101,7 +101,7 @@ cmd /c buildScript\publish_WinForms.bat
 pwsh -NoProfile -File .github/verify/verify.ps1
 ```
 
-ビルド・テスト・文書・配布物の起動をまとめて確かめます。  合否基準は [`.github/検証手順.md`](.github/検証手順.md) が単一所有します。
+ビルド・テスト・文書・配布物の起動をまとめて確かめます。  合否基準は [`.github/検証規約.md`](.github/検証規約.md) が単一所有します。
 
 ## 5. クイックスタート
 
@@ -132,7 +132,8 @@ UI 非依存のコアと提示層（Presentation）を 4 つの UI が共有し�
 | `src/App.Core` | 変換ロジック・モデル・カテゴリ定義・Win32 API・アイコン | [`README.md`](src/App.Core/README.md) |
 | `src/App.Core.Presentation` | UI 非依存の ViewModel（設定画面）と共有表示文言 | [`README.md`](src/App.Core.Presentation/README.md) |
 | `src/App.AvaloniaUI` / `App.MewUI` / `App.WinUI3` / `App.WinForms` | 各 UI 版アプリ | 各プロジェクトの `README.md` |
-| `test/App.*` | 単体テスト（ホーム画面の ViewModel は 4 UI で共有するため、挙動の一致は実装の共有で保証される） | 各プロジェクトの `README.md` |
+| `test/App.*` | UnitTest（Core の共有仕様を含む） | 各プロジェクトの `README.md` |
+| `src/App.*\uitests` | UIUnitTest（UI変更時・影響確認時・リリース前） | 各プロジェクトの `README.md` |
 
 ## 8. 旧版の設定の引き継ぎ
 
@@ -159,7 +160,7 @@ UI 非依存のコアと提示層（Presentation）を 4 つの UI が共有し�
 ## 11. 開発への参加
 
 - 開発は `dev` ブランチで行い、Pull Request で `main` へマージします（[`.github/コミット規約.md`](.github/コミット規約.md)）。
-- コミット前に [`.github/verify/verify.ps1`](.github/verify/verify.ps1) を通してください（[`.github/検証手順.md`](.github/検証手順.md)）。
+- コミット前に [`.github/verify/verify.ps1`](.github/verify/verify.ps1) を通してください（[`.github/検証規約.md`](.github/検証規約.md)）。
 - 貢献の手順は [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) を参照してください。
 
 ## 12. ライセンス

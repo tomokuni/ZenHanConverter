@@ -3,7 +3,7 @@
 本ドキュメントは ZenHanConverter（リポジトリ名は `ZenHanConverter`）を**ビルド・テストする開発者**向けの情報です。
 アプリの利用方法は [`../README.md`](../README.md)、各 UI の利用仕様は `../src/App.<UI>/README.md`（例: `../src/App.MewUI/README.md`）を参照してください。
 
-- リリース手順は [`RELEASE.md`](RELEASE.md)、他のリポジトリへの流用方法は [`REUSING.md`](REUSING.md) に分離しています。
+- リリース手順は [`リリース規約.md`](リリース規約.md)、他のリポジトリへの流用方法は [`REUSING.md`](REUSING.md) に分離しています。
 
 ## リポジトリ構成
 
@@ -14,7 +14,7 @@
 ├── ZenHanConverter.slnx
 ├── .github/
 │   ├── CONTRIBUTING.md            # 本ドキュメント（開発者向け）
-│   ├── RELEASE.md                 # リリース手順
+│   ├── リリース規約.md                 # リリース手順
 │   ├── REUSING.md                 # 他のリポジトリへの流用方法
 │   ├── release-config.json        # リリース設定（UI 定義・ソリューション・ブランチ等の単一ソース）
 │   ├── dependabot.yml             # GitHub Actions / NuGet の更新 PR
@@ -66,10 +66,10 @@
 | `src/App.AvaloniaUI` | Avalonia UI アプリ本体。同上。 |
 | `src/App.WinForms` | Windows Forms アプリ本体。同上。 |
 | `test/App.Core` | `src/App.Core` の単体テスト。ソースファイル 1 つにつき `{対象ソースファイル名}Tests.cs` を作成する。 |
-| `test/App.MewUI` | `src/App.MewUI` の単体テスト。同上。 |
-| `test/App.WinUI3` | `src/App.WinUI3` の単体テスト。同上。 |
-| `test/App.AvaloniaUI` | `src/App.AvaloniaUI` の単体テスト。同上。 |
-| `test/App.WinForms` | `src/App.WinForms` の単体テスト。同上。 |
+| `src/App.MewUI/uitests` | `src/App.MewUI` の手動確認項目（`SPEC_ManualTest.md`）。UIUnitTestプロジェクトはまだ持たない。 |
+| `src/App.WinUI3/uitests` | `src/App.WinUI3` の手動確認項目（`SPEC_ManualTest.md`）。UIUnitTestプロジェクトはまだ持たない。 |
+| `src/App.AvaloniaUI/uitests` | `src/App.AvaloniaUI` の手動確認項目（`SPEC_ManualTest.md`）。UIUnitTestプロジェクトはまだ持たない。 |
+| `src/App.WinForms/uitests` | `src/App.WinForms` の手動確認項目（`SPEC_ManualTest.md`）。UIUnitTestプロジェクトはまだ持たない。 |
 | `test/App.Core.Presentation` | `src/App.Core.Presentation` の単体テスト。 |
 
 ## ビルド
@@ -103,16 +103,19 @@ dotnet build ZenHanConverter.slnx
   - 参考実測（`build.yml`）: 内訳は NuGet キャッシュの復元 約 41 秒 / ビルド 45 秒 / テスト・その他 30 秒です。
     **支配的なのは NuGet キャッシュの復元**で、`Avalonia.Skia` が Linux / WebAssembly のネイティブ アセット（約 480MB）を
     無条件に要求するため、build.yml ではこれ以上減らせません（`publish.yml` は UI ごとの分割で対応済み）。
-- リリースバージョン（`<Version>`）は `Directory.Build.props` が単一所有します。自動インクリメントは行わず、リリース時にワークフローが設定します（詳細は [`RELEASE.md`](RELEASE.md)）。
+- リリースバージョン（`<Version>`）は `Directory.Build.props` が単一所有します。自動インクリメントは行わず、リリース時にワークフローが設定します（詳細は [`リリース規約.md`](リリース規約.md)）。
 - 復元結果は `project.assets.json`（`obj/` 配下）に記録されます。固定したい場合は `obj/` を削除するか `dotnet restore --force-evaluate` を実行します。
 
 ## テスト
 
-テストは UI を起動せずに実行できます。
+UnitTest は UI を起動せずに全ビルドで実行します。UIUnitTest は `-UiTests`でUI変更時・影響確認時・リリース前に実行します。SPEC_ManualTest.md はAIへ指示されたときだけ実施します。
 
 ```powershell
-# ソリューション全体（7 テストプロジェクト、434 件）
+# ソリューション全体（UnitTest を既定で実行）
 dotnet test --solution ZenHanConverter.slnx
+
+# UIUnitTest（UI の変更時・影響確認時・リリース前）
+pwsh -NoProfile -File .github/verify/verify.ps1 -UiTests
 
 # 個別に実行する場合（プロジェクトは --project で指定する）
 dotnet test --project test\App.Core\App.Core.Tests.csproj
@@ -127,7 +130,7 @@ dotnet test --project test\App.WinForms\App.WinForms.Tests.csproj
 実行され、位置引数（`dotnet test ZenHanConverter.slnx`）はテスト アプリへの引数として扱われて
 **0 件・終了コード 5** になります（実行基盤の指定は `global.json` の `test.runner` が単一所有します）。
 
-**WinUI 3 を参照するテスト（`test/App.WinUI3`）から WinRT（Windows App SDK）を起動しないでください。**
+**WinUI 3 を参照するテスト（`src/App.WinUI3/uitests`）から WinRT（Windows App SDK）を起動しないでください。**
 UI 型の実処理（`DispatcherQueue.GetForCurrentThread()` など）は Windows App SDK の初期化を伴い、`CoreMessagingXP.dll` を
 読み込みます。UI を持たない CI（非対話セッション）ではこれが**出力を出さないまま停止**します（Windows App Runtime が
 インストール済みのローカルでは再現しません）。UI スレッドへの依存は UI 層（`DependencyInjectionExtensions` が生成する
@@ -212,7 +215,7 @@ dotnet run --project src/App.WinForms/App.WinForms.csproj
   [`workflows/publish.yml`](workflows/publish.yml) を通じて**リリース時に 1 度だけ**行います。
 - GitHub Release への**登録は行いません**。
 
-この実行結果はリリースの**前提（ゲート）**です。`release.yml` は、リリース対象コミットに対する `build.yml` の成功実行が存在することを確認してから Release を作成します（[`RELEASE.md`](RELEASE.md) を参照）。
+この実行結果はリリースの**前提（ゲート）**です。`release.yml` は、リリース対象コミットに対する `build.yml` の成功実行が存在することを確認してから Release を作成します（[`リリース規約.md`](リリース規約.md) を参照）。
 `README.md` 先頭の build バッジはこのワークフローの状態を表示します。
 
 ### ワークフローの分担

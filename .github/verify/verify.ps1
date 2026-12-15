@@ -3,7 +3,7 @@
 リポジトリの検証をすべて実行し、合否を要約する。
 
 .DESCRIPTION
-`.github/検証手順.md` が定める検証を順に実行し、各項目の合否と件数を表示する（不合格があれば終了コード 1）。
+`.github/検証規約.md` が定める検証を順に実行し、各項目の合否と件数を表示する（不合格があれば終了コード 1）。
 Copilot・CI・開発者が同じ手順を 1 コマンドで再現できるようにする（手作業の再実装をなくす）。
 
 .PARAMETER Solution
@@ -17,6 +17,9 @@ Copilot・CI・開発者が同じ手順を 1 コマンドで再現できるよ�
 
 .PARAMETER SkipTests
 テストの実行を省略する（ビルドだけを素早く確かめるとき）。
+
+.PARAMETER UiTests
+UIUnitTest（`uitests/`・`Category=UI`）だけを実行する。既定では実行しない。
 
 .PARAMETER SkipBuild
 ビルドを省略し、直前にビルドした出力を使う（文書だけを直したときの往復を短くする）。
@@ -63,6 +66,7 @@ param(
     [switch]$Fix,
     [switch]$SkipBuild,
     [switch]$SkipTests,
+    [switch]$UiTests,
     [switch]$SkipFormat,
     [switch]$FullFormat,
     [switch]$SkipPackage,
@@ -209,7 +213,7 @@ if (-not $SkipBuild) {
     # 警告のエラー化は Directory.Build.props の TreatWarningsAsErrors が単一所有する（-warnaserror は付けない）。
     # これで素の `dotnet build` でも規約違反が終了コードに出る（スクリプトの引数に依存しない）。
     # 既定は増分ビルド（最新性チェックは .editorconfig / Directory.Build.props / 参照も入力に含む）。
-    # 全プロジェクトを作り直すのは -FullBuild のときだけ（規則は .github/検証手順.md §3）。
+    # 全プロジェクトを作り直すのは -FullBuild のときだけ（規則は .github/検証規約.md §3）。
     $buildArgs = @('build', $Solution, '-c', $Configuration, '-tl:off', '-v:q')
     if ($FullBuild) { $buildArgs += '--no-incremental' }
     $buildArgs += $restoreArgs
@@ -328,7 +332,7 @@ $callSiteGates | Select-Object -First 8 | ForEach-Object { "      $_" }
 #     版は Central Package Management で 1 ファイルが持つため、依存の置き場所は 1 つである。
 #     プロジェクトのフォルダを列挙すると、Dependabot がフォルダごとに依存を解決して実行が長引き、
 #     時間切れで Pull Request が作られないことがある（実測 2026-11-02: 85 フォルダで 12〜56 分）。
-#     規則の所有者は .github/検証手順.md §8。
+#     規則の所有者は .github/検証規約.md §8。
 $dependabotPath = Join-Path $repoRoot '.github/dependabot.yml'
 $packagesPropsRelative = 'Directory.Packages.props'
 # 版のフォルダ（リポジトリ ルートなら '/'。 TrimEnd で '/' が空にならないよう長さで分ける）
@@ -421,7 +425,9 @@ if (-not $archMode) { $archMode = 'anycpu' }
 $archIssues = [System.Collections.Generic.List[string]]::new()
 $archChecked = 0
 foreach ($rel in @(git ls-files --cached --others --exclude-standard -- 'src/**/App.*.csproj')) {
-    $text = [IO.File]::ReadAllText((Join-Path $repoRoot $rel), $enc)
+    $projectPath = Join-Path $repoRoot $rel
+    if (-not (Test-Path -LiteralPath $projectPath)) { continue }
+    $text = [IO.File]::ReadAllText($projectPath, $enc)
     # ライブラリとテストは対象外（アーキテクチャを固定しない）
     if ($rel -match '(\\|/)tests(\\|/)|\.Tests\.csproj$') { continue }
     if ($text -notmatch '<OutputType>(WinExe|Exe)</OutputType>') { continue }
@@ -464,6 +470,18 @@ $archIssues | ForEach-Object { "      $_" }
 # ============================================================
 if (-not $SkipTests) {
     Write-Output '== 3. テスト =='
+    $testLabel = if ($UiTests) { 'UIUnitTest' } else { 'テスト' }
+    $skipUiTest = $false
+    if ($UiTests) {
+        $solutionPath = Join-Path $repoRoot $Solution
+        $solutionText = if (Test-Path -LiteralPath $solutionPath) { Get-Text $solutionPath } else { '' }
+        if ($solutionText -notmatch 'UiTests\.csproj') {
+            $skipUiTest = $true
+            Add-Info $testLabel '対象の UIUnitTest プロジェクトがありません'
+            Add-SectionTiming $testLabel
+        }
+    }
+    if (-not $skipUiTest) {
     # テストの実行基盤は global.json の test.runner が単一所有する。
     # Microsoft.Testing.Platform のときは対象を `--solution` で渡す（位置引数を渡すとテスト アプリへの
     # 引数として扱われ、0 件・終了コード 5 になる。 実測 2026-10-26）。 VSTest は位置引数で受ける。
@@ -471,6 +489,7 @@ if (-not $SkipTests) {
     $testArgs = @('test')
     $testArgs += if ($useMtp) { @('--solution', $Solution) } else { @($Solution) }
     $testArgs += @('-c', $Configuration, '--no-build')
+    $testArgs += if ($UiTests) { @('--filter-trait', 'Category=UI') } else { @('--filter-not-trait', 'Category=UI') }
     # `-tl:off` は VSTest の用語（Microsoft.Testing.Platform は受け付けず終了コード 5 になる。 実測 2026-10-26）
     if (-not $useMtp) { $testArgs += '-tl:off' }
     $coverageDir = Join-Path ([IO.Path]::GetTempPath()) ("se_cov_" + [Guid]::NewGuid().ToString('N'))
@@ -486,8 +505,8 @@ if (-not $SkipTests) {
     $failed = 0
     foreach ($m in [regex]::Matches($testText, '(?:失敗|Failed):\s*(\d+)', 'IgnoreCase')) { $failed += [int]$m.Groups[1].Value }
     $projects = [regex]::Matches($testText, '\.dll \(net\d+\.\d+[^)]*\)').Count
-    Add-Result 'テスト' ($failed -eq 0 -and $passed -gt 0 -and $test.ExitCode -eq 0) "合格 $passed / 失敗 $failed / $projects プロジェクト / 終了コード $($test.ExitCode)"
-    Add-SectionTiming 'テスト'
+    Add-Result $testLabel ($failed -eq 0 -and $passed -gt 0 -and $test.ExitCode -eq 0) "合格 $passed / 失敗 $failed / $projects プロジェクト / 終了コード $($test.ExitCode)"
+    Add-SectionTiming $testLabel
     if ($failed -gt 0) {
         # 失敗したテスト名を出す（合計だけでは原因を特定できない）
         $testText -split "`r?`n" | Where-Object { $_ -match '^\s*(失敗|Failed)\s+\S' } | Select-Object -First 10 | ForEach-Object { "      $($_.Trim())" }
@@ -533,6 +552,7 @@ if (-not $SkipTests) {
             if ($uncovered.Count -gt 15) { "      … 他 $($uncovered.Count - 15) ファイル" }
         }
         Remove-Item -Recurse -Force $coverageDir -ErrorAction SilentlyContinue
+    }
     }
 }
 

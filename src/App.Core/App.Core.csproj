@@ -27,4 +27,9 @@
     <EmbeddedResource Include="Icons\**\*.svg" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- 内部の移行手順とパス解決は Core の単体テストからのみ参照する -->
+    <InternalsVisibleTo Include="ZenHanConverter.Tests.App.Core" />
+  </ItemGroup>
+
 </Project>

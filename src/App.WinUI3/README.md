@@ -281,7 +281,7 @@ Windows App SDK 2.6 では Native AOT で発行できます。次の 3 点が条
 | `src/App.WinUI3` | 本アプリ（WinUI 3） |
 | `src/App.Core` | UI に依存しない共有ライブラリ（モデル・変換ロジック・カテゴリ定義・Win32 API・アイコン） |
 | `src/App.Core.Presentation` | UI 非依存の ViewModel（設定画面） |
-| `test/App.WinUI3` | 本アプリの単体テスト |
+| `src/App.WinUI3/uitests` | 本アプリの単体テスト |
 
 ## 14. ドキュメント
 
@@ -291,11 +291,11 @@ Windows App SDK 2.6 では Native AOT で発行できます。次の 3 点が条
 | [SPEC_ExtFunc.md](docs/SPEC_ExtFunc.md) | 外部機能仕様書（公開 API） |
 | [SPEC_System.md](docs/SPEC_System.md) | システム仕様書（構成・動作仕様） |
 | [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md) | 開発者向け（ビルド・テスト・CI） |
-| [.github/RELEASE.md](../../.github/RELEASE.md) | リリース手順 |
+| [.github/リリース規約.md](../../.github/リリース規約.md) | リリース手順 |
 
 ## 15. テスト
 
-テストは `test/App.WinUI3` にあります。 リポジトリ ルートで次を実行します（合否基準は [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md)）。
+テストは `src/App.WinUI3/uitests` にあります。 リポジトリ ルートで次を実行します（合否基準は [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md)）。
 
 ```powershell
 dotnet test --solution ZenHanConverter.slnx -c Release

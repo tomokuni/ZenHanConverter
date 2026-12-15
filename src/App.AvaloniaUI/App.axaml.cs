@@ -60,8 +60,6 @@ public partial class App : Application
         var host = builder.Build();
 
         Services = host.Services;
-        // 旧名のフォルダー（%LOCALAPPDATA%\ClipboardZenHanConverter）から初回だけ移行する
-        AppPaths.Migrate();
         GetService<AppSetting>().Initialize();
         GetService<ConvertConfig>().Initialize();
 

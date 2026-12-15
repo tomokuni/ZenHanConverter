@@ -44,7 +44,7 @@
        `-p:ZenHanConverterSelfContained=true` を渡すと Windows App Runtime を同梱する
        （.NET は上の SelfContained=true で常に同梱している）。 用途は「ランタイムを導入できない環境
        （Windows Sandbox・毎回初期化される VM 等）で動かすこと」であり、**配布物**である
-       （`ZenHanConverter.WinUI3.Single.<版数>.zip` を Release へ添付する。 規則は .github/RELEASE.md）。
+       （`ZenHanConverter.WinUI3.Single.<版数>.zip` を Release へ添付する。 規則は .github/リリース規約.md）。
        コマンド ラインの `-p:WindowsAppSDKSelfContained=true` は参照プロジェクトへも伝播し、
        Windows App Runtime を持たないライブラリ側で失敗する（実測 2026-11-09）。そのため本プロジェクトの
        プロパティとして切り替える（`ProjectReference` へは伝播しない）。 -->
@@ -77,6 +77,9 @@
   <ItemGroup>
     <ProjectReference Include="..\App.Core\App.Core.csproj" />
     <ProjectReference Include="..\App.Core.Presentation\App.Core.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
   </ItemGroup>
 
   <ItemGroup>

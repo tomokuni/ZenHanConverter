@@ -115,7 +115,7 @@ dotnet run --project src/App.WinUI3/App.WinUI3.csproj
 `src/App.WinUI3/Program.cs` が `EsUtil.Ui.WinUI3.Interop` の `WindowsAppRuntimeBootstrap` に任せます
 （`WindowsAppSdkBootstrapInitialize=false` にして、モジュール読み込み時の自動初期化は止めています）。
 
-`test/App.WinUI3` は `WindowsAppSdkAutoInitialize=false` のため、ランタイムの無い環境でも
+`src/App.WinUI3/uitests` は `WindowsAppSdkAutoInitialize=false` のため、ランタイムの無い環境でも
 導入ダイアログを出さずに終了します。
 
 ### 4.2 Native AOT の exe
@@ -438,7 +438,7 @@ DI コンテナへのサービス登録拡張メソッド。
 
 - 上下のペインは `Grid` の行の重み（`*`）で保持し、間に `Auto` 行の分割バーを置きます。
 - 比率を重みで保持するため、**ウィンドウの高さが変化しても上下の比率が維持されます**。
-- 分割バーは `SplitterRegion`（`Views/Controls`）が担います。WinUI の `Thumb` はシール型でカーソルを設定できず、
+- 分割バーは `SplitterRegion`（`src/App.WinUI3/src/Views/Controls`）が担います。WinUI の `Thumb` はシール型でカーソルを設定できず、
   既定テンプレートも持たない（ヒットテスト可能な領域が無い）ため、ポインター操作を自前で扱います。
 - `SplitterRegion` は `PointerPressed` でポインターをキャプチャしてドラッグを開始し、`PointerMoved` の移動量を
   `DeltaChanged` で通知します。移動量はウィンドウ基準の座標（論理ピクセル）で算出し、
@@ -590,7 +590,7 @@ WinUI の `AppWindow.Position` / `Size` は物理ピクセルを扱うため、�
 
 ### 9.1 フォルダ構成
 
-テストは UI ごとのプロジェクト（`test/App.WinUI3`）に置き、共有部分（`TestHelper.cs`）は `test/TestHelper.cs` が持ちます。
+テストは UI ごとのプロジェクト（`src/App.WinUI3/uitests`）に置き、共有部分（`TestHelper.cs`）は `test/TestHelper.cs` が持ちます。
 
 | テスト | 対象 |
 | --- | --- |

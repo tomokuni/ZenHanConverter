@@ -309,7 +309,7 @@ sequenceDiagram
 
 ## 16. テストプロジェクト
 
-`test/App.WinForms` が `src/App.WinForms` の単体テストを持ちます。
+`src/App.WinForms/uitests` が `src/App.WinForms` の単体テストを持ちます。
 
 | テスト | 対象 |
 | --- | --- |

@@ -8,16 +8,8 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <RootNamespace>EsUtil.ZenHanConverter.Tests.App.WinUI3</RootNamespace>
     <AssemblyName>ZenHanConverter.Tests.App.WinUI3</AssemblyName>
-    <!-- Windows App SDK のビルド要件（リポジトリ共通の Directory.Build.props には置かない） -->
     <Platforms>x64</Platforms>
     <SelfContained>true</SelfContained>
-    <!--
-      Windows App SDK の自動初期化を無効にする。
-      有効（既定）の場合はアセンブリにモジュール初期化子が埋め込まれ、起動時に
-      ブートストラップ（OnNoMatch_ShowUI）が Windows App Runtime を探す。
-      インストールされていない環境（CI など）では導入ダイアログを出して待ち続けるため、
-      テストが結果を出さないまま停止する。テストは WinRT を使わないため初期化は不要。
-    -->
     <WindowsAppSdkAutoInitialize>false</WindowsAppSdkAutoInitialize>
   </PropertyGroup>
 
@@ -35,7 +27,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- テスト共通ヘルパーは test 直下に単一所有し、各テストプロジェクトへリンクして共有する -->
     <Compile Include="..\TestHelper.cs" Link="TestHelper.cs" />
   </ItemGroup>
 

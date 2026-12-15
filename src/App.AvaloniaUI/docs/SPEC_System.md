@@ -344,7 +344,7 @@ Avalonia 側の `FluentIcons` がそのパスデータを `Geometry.Parse` で�
 ### 18.1 フォルダ構成
 
 ```text
-test/App.AvaloniaUI/
+src/App.AvaloniaUI/uitests/
 ├── AssemblyInfo.cs                     並列実行の無効化（プリセット保存先がプロセス全体で共有されるため）
 └── Converters/
     └── StringNotEmptyToBoolConverterTests.cs
