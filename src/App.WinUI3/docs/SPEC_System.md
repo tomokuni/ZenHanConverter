@@ -134,14 +134,14 @@ AOT 発行に必要なプロパティは次のとおりです。
 
 ### 4.3 Windows App SDK 未使用ペイロードの除外
 
-配布する AOT 版は Windows App Runtime を同梱しないため、AI / ML / Search / Widgets / WebView2 の
+配布する AOT 版は Windows App Runtime を同梱しないため、AI / ML / Search / Widgets / WebView2 / UniversalBGTask の
 ペイロードは出力へ複製されません。「自己完結の発行（`-p:WindowsAppSDKSelfContained=true`）へ切り替えた場合」に
 備えて、`App.WinUI3.csproj` の `RemoveUnusedWindowsAppSdkPayload` ターゲットが `ResolvedFileToPublish` から
 未使用ファイル（`onnxruntime.dll` / `DirectML.dll` / `Microsoft.Windows.AI*` / `Microsoft.Windows.ML*` /
-`Microsoft.Windows.Search*` / `Microsoft.Windows.Widgets*` / `Microsoft.Web.WebView2*` / `WebView2Loader.dll` / `NPUDetect.dll` /
+`Microsoft.Windows.Search*` / `Microsoft.Windows.Widgets*` / `Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll` / `Microsoft.Web.WebView2*` / `WebView2Loader.dll` / `NPUDetect.dll` /
 `PerceptiveStreaming.dll` / `msquic.dll`）を除去します。
 
-本アプリは AI / ML / Search / Widgets / WebView2 を使用しないため、除外による機能低下はありません。
+本アプリは AI / ML / Search / Widgets / WebView2 / UniversalBGTask を使用しないため、除外による機能低下はありません。
 
 発行はリポジトリ外の一時領域（`%TEMP%\publish-ui-winui3-<RID>`）で行い、必要なファイルだけを出力先へ配置します。
 リポジトリ内へ直接発行するとフレームワーク配置のファイルが出力先へ混在し、プロジェクト ディレクトリ配下の

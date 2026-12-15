@@ -339,6 +339,15 @@ try {
                 "WebView2Loader.dll が残っています: $($webView2Loader.Count) 個"
             }
             Add-Result "$($target.name) WebView2除外" ($webView2Loader.Count -eq 0) $reason
+
+            $universalBgTask = @(Get-ChildItem -LiteralPath $outputDir -Recurse -File |
+                Where-Object { $_.Name -ieq 'Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll' })
+            $reason = if ($universalBgTask.Count -eq 0) {
+                'Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll 0 個'
+            } else {
+                "UniversalBGTask.dll が残っています: $($universalBgTask.Count) 個"
+            }
+            Add-Result "$($target.name) BackgroundTask除外" ($universalBgTask.Count -eq 0) $reason
         }
 
         # 2. 起動中のプロセスがあると設定ファイルが競合する（検証結果が不定になる）

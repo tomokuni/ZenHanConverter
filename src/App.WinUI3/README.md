@@ -118,7 +118,7 @@ Windows App SDK 2.6 では Native AOT で発行できます。次の 3 点が条
 
 #### 4.1.2 配布物の大きさ
 
-- 配布物は Windows App Runtime を同梱しないため、AI / ML / Search / Widgets / WebView2 のペイロードを含みません（`WebView2Loader.dll` を除外します）。
+- 配布物は Windows App Runtime を同梱しないため、AI / ML / Search / Widgets / WebView2 / UniversalBGTask のペイロードを含みません（`WebView2Loader.dll` / `Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll` を除外します）。
 - 発行は警告をエラーとして扱います。 `CommunityToolkit.WinUI.UI.Controls.DataGrid`（第三者）の `IL2104` だけは
   例外として許可しています（理由は [`.github/ビルド設定規約.md`](../../.github/ビルド設定規約.md) の付録 A）。
 
