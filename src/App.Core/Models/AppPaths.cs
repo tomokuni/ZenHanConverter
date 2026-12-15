@@ -5,7 +5,7 @@ namespace EsUtil.ZenHanConverter.App.Core.Models;
 
 /// <summary>アプリが使うフォルダーの場所を単一所有します。</summary>
 /// <remarks>保存先のルートは <c>%LOCALAPPDATA%\ZenHanConverter</c> です。<br/>
-/// 旧名（<c>ClipboardZenHanConverter</c>）のフォルダーは、<see cref="Migrate"/> が初回だけ内容を写します。</remarks>
+/// 旧名（<c>ClipboardZenHanConverter</c>）のフォルダーは、<see cref="Migrate()"/> が初回だけ内容を写します。</remarks>
 public static class AppPaths
 {
     /// <summary>現在の製品名（保存先フォルダー名にも使う）。</summary>
@@ -35,20 +35,26 @@ public static class AppPaths
     /// <remarks>新しいフォルダーにまだ何も無く、旧フォルダーがある場合だけ写します（上書きしません）。<br/>
     /// 旧フォルダーは残します（移行後に利用者が判断して削除できるようにするため）。<br/>
     /// **移行は起動を止めない best-effort** とします（読めないファイルがあっても、アプリは既定値で起動できます）。</remarks>
-    public static int Migrate()
+    public static int Migrate() => Migrate(RootFolder, OldRootFolder);
+
+    /// <summary>指定したルート フォルダー間で設定とプリセットを移行します（テスト可能な内部入口）。</summary>
+    /// <param name="rootFolder">移行先のルート フォルダー。</param>
+    /// <param name="oldRootFolder">移行元のルート フォルダー。</param>
+    /// <returns>移行したファイル数。移行不要または失敗時は 0。</returns>
+    internal static int Migrate(string rootFolder, string oldRootFolder)
     {
         try
         {
-            if (Directory.Exists(RootFolder) || !Directory.Exists(OldRootFolder))
+            if (Directory.Exists(rootFolder) || !Directory.Exists(oldRootFolder))
             {
                 return 0;
             }
 
             var migrated = 0;
-            foreach (var source in Directory.GetFiles(OldRootFolder, "*", SearchOption.AllDirectories))
+            foreach (var source in Directory.GetFiles(oldRootFolder, "*", SearchOption.AllDirectories))
             {
-                var relative = Path.GetRelativePath(OldRootFolder, source);
-                var destination = Path.Combine(RootFolder, relative);
+                var relative = Path.GetRelativePath(oldRootFolder, source);
+                var destination = Path.Combine(rootFolder, relative);
                 var directory = Path.GetDirectoryName(destination);
                 if (!string.IsNullOrEmpty(directory))
                 {
