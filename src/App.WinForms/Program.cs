@@ -34,7 +34,10 @@ public static class Program
     [STAThread]
     public static void Main()
     {
-        // ログを最初に用意する（以降の失敗を残せる。 出力先とファイル名は .github/ログ規約.md）
+        // 旧フォルダーの移行をログのフォルダー作成より前に行う（ログだけで移行を抑止しない）
+        AppPaths.Migrate();
+
+        // ログを用意する（以降の失敗を残せる。 出力先とファイル名は .github/ログ規約.md）
         s_logger = AppLog
             .Initialize(typeof(Program).Assembly.GetName().Name ?? "ZenHanConverter.WinForms", "[App.WinForms]")
             .CreateLogger(nameof(Program));
@@ -48,8 +51,6 @@ public static class Program
         var host = builder.Build();
 
         s_services = host.Services;
-        // 旧名のフォルダー（%LOCALAPPDATA%\ClipboardZenHanConverter）から初回だけ移行する
-        AppPaths.Migrate();
         GetService<AppSetting>().Initialize();
         GetService<ConvertConfig>().Initialize();
 

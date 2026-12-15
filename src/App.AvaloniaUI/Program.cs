@@ -1,5 +1,6 @@
 using Avalonia;
 using EsUtil.ZenHanConverter.App.Core.Logging;
+using EsUtil.ZenHanConverter.App.Core.Models;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Threading.Tasks;
@@ -22,7 +23,10 @@ public static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        // ログを最初に用意する（以降の失敗を残せる。 出力先とファイル名は .github/ログ規約.md）
+        // 旧フォルダーの移行をログのフォルダー作成より前に行う（ログだけで移行を抑止しない）
+        AppPaths.Migrate();
+
+        // ログを用意する（以降の失敗を残せる。 出力先とファイル名は .github/ログ規約.md）
         s_logger = AppLog
             .Initialize(typeof(Program).Assembly.GetName().Name ?? "ZenHanConverter.AvaloniaUI", "[App.AvaloniaUI]")
             .CreateLogger(nameof(Program));

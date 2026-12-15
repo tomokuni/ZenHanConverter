@@ -403,8 +403,8 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.ZenHan.Core": "[0.13.2, )",
-          "EsUtil.Platform.Core": "[0.13.2, )",
+          "EsUtil.Feature.ZenHan.Core": "[0.13.3, )",
+          "EsUtil.Platform.Core": "[0.13.3, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
@@ -415,20 +415,20 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "ZenHanConverter.App.Core": "[0.7.5, )"
+          "ZenHanConverter.App.Core": "[0.7.6, )"
         }
       },
       "EsUtil.Feature.ZenHan.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.2, )",
-        "resolved": "0.13.2",
-        "contentHash": "ctgNW3vvxHOHJEIf73QDovO7nvwgrDM43pYUmvx71VOGM6bKKIBezT/JpcPxcPfVG6027hdgjv2/D1xb8MX2kQ=="
+        "requested": "[0.13.3, )",
+        "resolved": "0.13.3",
+        "contentHash": "v1AalwAs4pPPHtYSup8Gh4m86drySPoDoGi/1eZ1Nh0HpKlD6XYrXekW4WEm33gDIu6JLML0Q6f3CJAW2pJ6Xw=="
       },
       "EsUtil.Platform.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.2, )",
-        "resolved": "0.13.2",
-        "contentHash": "XzftynOjJKz6TbD0T/4mfAl6fFY+HeaCzw2X+JU2DuQlZ9TKAhPrvKzJBH63982oFXVepmYGg7KABf3z9lBPhQ=="
+        "requested": "[0.13.3, )",
+        "resolved": "0.13.3",
+        "contentHash": "V4AZmdWFhlfL2pmX5PSy4U6Z/CJ9J3I5f25UpySLva3N0581g+ECryuQhX6dLoX5qkLZC4KVWQdxQytL3BAxIw=="
       },
       "Microsoft.Extensions.Logging": {
         "type": "CentralTransitive",
