@@ -14,10 +14,10 @@
 | 依存関係（プロジェクト参照の許可範囲） | [`.github/依存関係.md`](依存関係.md) |
 | ビルド設定（MSBuild プロパティ・TFM・抑止の一覧） | 汎用: [`.github/standards/build.md`](standards/build.md) / 固有: [`.github/ビルド設定規約.md`](ビルド設定規約.md) |
 | 例外処理（送出・捕捉・翻訳） | 汎用: [`.github/standards/exceptions.md`](standards/exceptions.md) / 固有: [`.github/例外処理規約.md`](例外処理規約.md) |
-| 検証（ビルド・テスト・lint の手順と合否基準） | 汎用: [`.github/standards/verification.md`](standards/verification.md) / 固有: [`.github/検証手順.md`](検証手順.md) |
+| 検証（ビルド・テスト・lint の手順と合否基準） | 汎用: [`.github/standards/verification.md`](standards/verification.md) / 固有: [`.github/検証規約.md`](検証規約.md) |
 | コミット（メッセージ・ブランチ・タグ・版の上げ方） | 汎用: [`.github/standards/commits.md`](standards/commits.md) / 固有: [`.github/コミット規約.md`](コミット規約.md) |
 | リファクタリングの指針（よくある指摘） | 汎用: [`.github/standards/refactoring.md`](standards/refactoring.md) / 固有: [`.github/リファクタリング指針.md`](リファクタリング指針.md) |
-| リリース（CI・バージョン・配布物） | 汎用: [`.github/standards/release.md`](standards/release.md) / 固有: [`.github/RELEASE.md`](RELEASE.md) |
+| リリース（CI・バージョン・配布物） | 汎用: [`.github/standards/release.md`](standards/release.md) / 固有: [`.github/リリース規約.md`](リリース規約.md) |
 | 他のリポジトリへの流用 | [`.github/REUSING.md`](REUSING.md) |
 | プロジェクト構成と層の帰属 | [`../README.md`](../README.md) |
 
@@ -26,14 +26,14 @@
 ## 2. GitHub Copilot の動作に関する指示
 
 - 回答は日本語で行う。
-- GitHub に Pull Request は行わない。
+- GitHub 操作の許可範囲は [`.github/コミット規約.md`](コミット規約.md) と [`.github/リリース規約.md`](リリース規約.md) が所有する。
 - ファイルや出力を生成・編集する場合、文字コードは UTF-8 を使う。
 - C# / .NET の専門家の視点で回答する。
 - **提案が複数ある場合は、おすすめ順で並べて提示する**。
 - コード変更は、Model / ViewModel / View の複数レイヤーを修正する必要がある場合でも実施する。
 - **作業の前に、対象の規約（上表）を読む**。 規約と実装が食い違う場合は、**規約を先に更新してから**実装を直す。
 - **実測してから書く**（推測でドキュメント・規約を書かない）。
-- **検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行する**（合否基準は [`.github/検証手順.md`](検証手順.md) が所有する。 手順を手作業で書き起こさない）。
+- **検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行する**（合否基準は [`.github/検証規約.md`](検証規約.md) が所有する。 手順を手作業で書き起こさない）。
 - **GitHub の Pull Request レビューと、差分のコード レビューには `MAI Code 2 Flash` を使う**（[`リファクタリング指針.md`](リファクタリング指針.md) §2。 レビュー用のエージェント定義はリポジトリへ置かない）。
 
 ## 3. このワークスペース/ソリューションに固有の事項

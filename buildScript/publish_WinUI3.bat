@@ -8,7 +8,7 @@ rem
 rem  ASCII only.  cmd.exe reads a batch file with the console code page and counts the read
 rem  position in decoded characters, so non-ASCII text garbles the output and can make cmd
 rem  execute fragments of the file as commands.  The chcp below keeps the UTF-8 log of
-rem  dotnet readable (safe because this file is ASCII).  Rules: .github/RELEASE.md.
+rem  dotnet readable (safe because this file is ASCII).  Rules: release and publish conventions.
 rem
 rem  The only mode is `aot`.  WinUI 3 ships as a Native AOT exe.
 rem    - PublishSingleFile is ignored together with the AOT compiler (it writes one native

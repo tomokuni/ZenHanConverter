@@ -93,7 +93,7 @@ cmd /c buildScript\publish_WinUI3.bat
 cmd /c buildScript\publish_WinForms.bat
 ```
 
-出力先は `publish/<UI>-win-x64-<方式>` です（方式の選択と制約は [`.github/RELEASE.md`](.github/RELEASE.md) が単一所有します）。
+出力先は `publish/<UI>-win-x64-<方式>` です（方式の選択と制約は [`.github/リリース規約.md`](.github/リリース規約.md) が単一所有します）。
 
 ### 4.3 検証（変更をコミットする前）
 
@@ -101,7 +101,7 @@ cmd /c buildScript\publish_WinForms.bat
 pwsh -NoProfile -File .github/verify/verify.ps1
 ```
 
-ビルド・テスト・文書・配布物の起動をまとめて確かめます。  合否基準は [`.github/検証手順.md`](.github/検証手順.md) が単一所有します。
+ビルド・テスト・文書・配布物の起動をまとめて確かめます。  合否基準は [`.github/検証規約.md`](.github/検証規約.md) が単一所有します。
 
 ## 5. クイックスタート
 
@@ -159,7 +159,7 @@ UI 非依存のコアと提示層（Presentation）を 4 つの UI が共有し�
 ## 11. 開発への参加
 
 - 開発は `dev` ブランチで行い、Pull Request で `main` へマージします（[`.github/コミット規約.md`](.github/コミット規約.md)）。
-- コミット前に [`.github/verify/verify.ps1`](.github/verify/verify.ps1) を通してください（[`.github/検証手順.md`](.github/検証手順.md)）。
+- コミット前に [`.github/verify/verify.ps1`](.github/verify/verify.ps1) を通してください（[`.github/検証規約.md`](.github/検証規約.md)）。
 - 貢献の手順は [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) を参照してください。
 
 ## 12. ライセンス

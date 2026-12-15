@@ -291,7 +291,7 @@ Windows App SDK 2.6 では Native AOT で発行できます。次の 3 点が条
 | [SPEC_ExtFunc.md](docs/SPEC_ExtFunc.md) | 外部機能仕様書（公開 API） |
 | [SPEC_System.md](docs/SPEC_System.md) | システム仕様書（構成・動作仕様） |
 | [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md) | 開発者向け（ビルド・テスト・CI） |
-| [.github/RELEASE.md](../../.github/RELEASE.md) | リリース手順 |
+| [.github/リリース規約.md](../../.github/リリース規約.md) | リリース手順 |
 
 ## 15. テスト
 
