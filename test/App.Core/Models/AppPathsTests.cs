@@ -95,6 +95,13 @@ public sealed class AppPathsTests : IDisposable
         Assert.Equal(1, migrated);
         Assert.True(Directory.Exists(Path.Combine(root, "Settings.json")));
         Assert.True(File.Exists(Path.Combine(root, "Presets", "preset.json")));
+
+        Directory.Delete(Path.Combine(root, "Settings.json"));
+        migrated = AppPaths.Migrate(root, oldRoot);
+
+        Assert.Equal(1, migrated);
+        Assert.Equal("old", File.ReadAllText(Path.Combine(root, "Settings.json")));
+        Assert.True(File.Exists(Path.Combine(root, "Presets", "preset.json")));
     }
 
     [Fact]

@@ -66,10 +66,10 @@
 | `src/App.AvaloniaUI` | Avalonia UI アプリ本体。同上。 |
 | `src/App.WinForms` | Windows Forms アプリ本体。同上。 |
 | `test/App.Core` | `src/App.Core` の単体テスト。ソースファイル 1 つにつき `{対象ソースファイル名}Tests.cs` を作成する。 |
-| `src/App.MewUI/uitests` | `src/App.MewUI` の単体テスト。同上。 |
-| `src/App.WinUI3/uitests` | `src/App.WinUI3` の単体テスト。同上。 |
-| `src/App.AvaloniaUI/uitests` | `src/App.AvaloniaUI` の単体テスト。同上。 |
-| `src/App.WinForms/uitests` | `src/App.WinForms` の単体テスト。同上。 |
+| `src/App.MewUI/uitests` | `src/App.MewUI` の手動確認項目（`SPEC_ManualTest.md`）。UIUnitTestプロジェクトはまだ持たない。 |
+| `src/App.WinUI3/uitests` | `src/App.WinUI3` の手動確認項目（`SPEC_ManualTest.md`）。UIUnitTestプロジェクトはまだ持たない。 |
+| `src/App.AvaloniaUI/uitests` | `src/App.AvaloniaUI` の手動確認項目（`SPEC_ManualTest.md`）。UIUnitTestプロジェクトはまだ持たない。 |
+| `src/App.WinForms/uitests` | `src/App.WinForms` の手動確認項目（`SPEC_ManualTest.md`）。UIUnitTestプロジェクトはまだ持たない。 |
 | `test/App.Core.Presentation` | `src/App.Core.Presentation` の単体テスト。 |
 
 ## ビルド
