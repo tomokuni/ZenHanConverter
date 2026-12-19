@@ -262,14 +262,15 @@ foreach ($f in $docs) {
         # ファイルへの参照だけを対象にする（`.` も `/` も含まない語は例示・用語）
         if ($path -notmatch '[./]') { continue }
         $full = [IO.Path]::GetFullPath((Join-Path $f.DirectoryName $path))
-        if (Test-Path -LiteralPath $full) { continue }
         # 隣接リポジトリ EsUtil（`../../EsUtil/...`）への参照は、そのリポジトリを取得していない環境
         # （CI の単一リポジトリ チェックアウト）では解決できない。 **隣接リポジトリ自体が無い場合は
         # 対象外**にし、ある場合はリンク切れとして報告する。
         # EsUtil 以外のリポジトリ外を指すパスは、段数を誤ったリンクとして報告する（実測: 段数が 1 つ多い
-        # パスが「隣接リポジトリが無い」として見逃されていた）。
+        # パスが「隣接リポジトリが無い」として見逃されていた）。 存在確認より先に許可を判定する
+        # （外部パスがたまたま存在しても許可にしない）。
         if (-not $full.StartsWith($repoRoot, [StringComparison]::OrdinalIgnoreCase)) {
-            if ($full.StartsWith($allowedSiblingPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+            if ($full.Equals($allowedSiblingRoot, [StringComparison]::OrdinalIgnoreCase) -or
+                $full.StartsWith($allowedSiblingPrefix, [StringComparison]::OrdinalIgnoreCase)) {
                 if (-not (Test-Path -LiteralPath $allowedSiblingRoot)) { $externalLinks++; continue }
             }
             else {
@@ -277,6 +278,7 @@ foreach ($f in $docs) {
                 continue
             }
         }
+        if (Test-Path -LiteralPath $full) { continue }
         $brokenLinks.Add("$($f.FullName.Substring($repoRoot.Length + 1)) -> $target")
     }
 }

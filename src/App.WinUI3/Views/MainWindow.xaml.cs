@@ -141,15 +141,17 @@ public sealed partial class MainWindow : Window
 
         double dpiScale = GetWindowDpiScale(this);
         AppWindow.Resize(new SizeInt32(
-                (int)(AppSetting.WindowWidth * dpiScale),
-                (int)(AppSetting.WindowHeight * dpiScale)));
+                ScreenVisibleArea.ToPhysical(AppSetting.WindowWidth, dpiScale),
+                ScreenVisibleArea.ToPhysical(AppSetting.WindowHeight, dpiScale)));
 
         if (AppSetting.WindowX is not double savedX || AppSetting.WindowY is not double savedY)
             return;
 
         var target = ScreenVisibleArea.Clamp(
             new EsPoint(savedX, savedY), new EsSize(AppSetting.WindowWidth, AppSetting.WindowHeight), dpiScale);
-        AppWindow.Move(new PointInt32((int)(target.X * dpiScale), (int)(target.Y * dpiScale)));
+        AppWindow.Move(new PointInt32(
+            ScreenVisibleArea.ToPhysical(target.X, dpiScale),
+            ScreenVisibleArea.ToPhysical(target.Y, dpiScale)));
     }
 
     /// <summary>ウィンドウクローズ時に現在のサイズと位置を AppSetting に保存します。</summary>
