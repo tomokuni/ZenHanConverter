@@ -10,11 +10,11 @@
       },
       "EsUtil.Ui.WinForms.Interop": {
         "type": "Direct",
-        "requested": "[0.13.3, )",
-        "resolved": "0.13.3",
-        "contentHash": "7XXYExZk2af9WT7nzqeEZZDCU5frZjNsV+XYmaDaYgvX2dcxaVZAOX8DN+GUSH1jDxO8W6J4biRsVVUNntXOng==",
+        "requested": "[0.14.0, )",
+        "resolved": "0.14.0",
+        "contentHash": "e4M8AaySMwNub5XjgTudJppbNgXNAlQsBda0XAOMjiPmQr6c4D8+R3xI99qzm4F5Up0L95UuJieFDUjfhmmhxQ==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.13.3"
+          "EsUtil.Platform.Core": "0.14.0"
         }
       },
       "Meziantou.Analyzer": {
@@ -199,8 +199,8 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.ZenHan.Core": "[0.13.3, )",
-          "EsUtil.Platform.Core": "[0.13.3, )",
+          "EsUtil.Feature.ZenHan.Core": "[0.14.0, )",
+          "EsUtil.Platform.Core": "[0.14.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
@@ -211,20 +211,20 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "ZenHanConverter.App.Core": "[0.7.6, )"
+          "ZenHanConverter.App.Core": "[0.7.7, )"
         }
       },
       "EsUtil.Feature.ZenHan.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.3, )",
-        "resolved": "0.13.3",
-        "contentHash": "v1AalwAs4pPPHtYSup8Gh4m86drySPoDoGi/1eZ1Nh0HpKlD6XYrXekW4WEm33gDIu6JLML0Q6f3CJAW2pJ6Xw=="
+        "requested": "[0.14.0, )",
+        "resolved": "0.14.0",
+        "contentHash": "Lv/HgxfxoMs6YN7DuhMfBOOSP7sMjdOsv4xZeCmkkqhg2ToJweHjhcz/q/mUrvzGpsAzsg3c6mXyaf7QhoQPZQ=="
       },
       "EsUtil.Platform.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.13.3, )",
-        "resolved": "0.13.3",
-        "contentHash": "V4AZmdWFhlfL2pmX5PSy4U6Z/CJ9J3I5f25UpySLva3N0581g+ECryuQhX6dLoX5qkLZC4KVWQdxQytL3BAxIw=="
+        "requested": "[0.14.0, )",
+        "resolved": "0.14.0",
+        "contentHash": "9H/s1r8WgJibIjxjS+UO5xlheF2IY/BGxmZUGYcpNSwVxO9isqdKcw214FU278degZ8zaFHC93KYVATzR6xV5w=="
       },
       "Microsoft.Extensions.Logging": {
         "type": "CentralTransitive",

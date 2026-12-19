@@ -286,7 +286,7 @@ UI フレームワークに依存しないため Core に配置しています�
 | --- | --- | --- |
 | `GetVisibleArea(double scale)` | `EsRect` | 仮想画面の外接矩形を DIP で取得。`scale` が 0 以下なら 100% とみなす |
 | `Clamp(EsPoint saved, EsSize windowSize, double scale)` | `EsPoint` | 保存されたウィンドウ位置を表示領域内へ補正して返す |
-| `ToPhysical(double dip, double scale)` | `int` | DIP を物理ピクセルへ換算（四捨五入）。丸め規則を一元管理する |
+| `ToPhysical(double dip, double scale)` | `int` | DIP を物理ピクセルへ換算（四捨五入）。丸め規則は `EsUtil.Platform.Core` の `EsPointInt.FromEsPoint` に従う |
 | `ToDip(int physical, double scale)` | `double` | 物理ピクセルを DIP へ換算 |
 
 ### 1.8 アイコンデータ（`EsUtil.ZenHanConverter.App.Core.Icons`）

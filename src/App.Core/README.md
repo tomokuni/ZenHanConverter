@@ -1,8 +1,7 @@
 # ZenHanConverter.App.Core
 
 クリップボードの全角/半角自動変換アプリのコアロジック・モデル・プラットフォーム API ライブラリです。
-**MewUI にも WinUI3 にも依存しない**ため、両方の UI 実装から共有できます。
-`src/App.MewUI`（MewUI アプリ）から参照されます。
+**UI フレームワークに依存しない**ため、4 つの UI 実装（Avalonia UI / MewUI / WinUI 3 / WinForms）から共有できます。
 
 ## 1. 概要
 
@@ -53,9 +52,9 @@ UI フレームワークには依存しません。 Win32 API の呼び出しは
 
 テストは `test/App.Core` にあります。 リポジトリ ルートで次を実行します（合否基準は [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md)）。
 
-`powershell
+```powershell
 dotnet test --solution ZenHanConverter.slnx -c Release
-`
+```
 
 ## 7. ドキュメント
 

@@ -179,9 +179,14 @@ if ($mdIssues -gt 0) { $mdText -split "`r?`n" | Where-Object { $_ -match 'error|
 # ============================================================
 Write-Output '== 6. 相対リンク =='
 $brokenLinks = [System.Collections.Generic.List[string]]::new()
+# リポジトリの外を指す相対リンク（隣接リポジトリ EsUtil 以外。 パスの段数が 1 つ多い誤り）。
+# 既定では隣接リポジトリ向けとして対象外にしてしまうため、明示的に違反として報告する。
+$escapingLinks = [System.Collections.Generic.List[string]]::new()
 # リポジトリ外（隣接リポジトリ）への参照のうち、そのリポジトリが無い環境で飛ばした件数
 $externalLinks = 0
 $repoParent = Split-Path $repoRoot -Parent
+$allowedSiblingRoot = Join-Path $repoParent 'EsUtil'
+$allowedSiblingPrefix = $allowedSiblingRoot.TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
 $rxLink = [regex]'\]\((?<t>[^)\s]+)\)'
 # `](パス)` がリンクかどうかを、左側の同じ行に釣り合う `[` があるかで判定する（入れ子は深さで数える）。
 # **`](...)` だけの並びは文書の例示であり、リンクではない**（コード片の対応が崩れた文書に残る `]` を
@@ -257,18 +262,29 @@ foreach ($f in $docs) {
         # ファイルへの参照だけを対象にする（`.` も `/` も含まない語は例示・用語）
         if ($path -notmatch '[./]') { continue }
         $full = [IO.Path]::GetFullPath((Join-Path $f.DirectoryName $path))
-        if (Test-Path -LiteralPath $full) { continue }
-        # 隣接リポジトリ（`../../EsUtil/...`）への参照は、そのリポジトリを取得していない環境
+        # 隣接リポジトリ EsUtil（`../../EsUtil/...`）への参照は、そのリポジトリを取得していない環境
         # （CI の単一リポジトリ チェックアウト）では解決できない。 **隣接リポジトリ自体が無い場合は
-        # 対象外**にし、ある場合はリンク切れとして報告する（ローカルでは従来どおり検証する。 実測 2026-10-26）。
+        # 対象外**にし、ある場合はリンク切れとして報告する。
+        # EsUtil 以外のリポジトリ外を指すパスは、段数を誤ったリンクとして報告する（実測: 段数が 1 つ多い
+        # パスが「隣接リポジトリが無い」として見逃されていた）。 存在確認より先に許可を判定する
+        # （外部パスがたまたま存在しても許可にしない）。
         if (-not $full.StartsWith($repoRoot, [StringComparison]::OrdinalIgnoreCase)) {
-            $sibling = Join-Path $repoParent ([IO.Path]::GetRelativePath($repoParent, $full).Split([IO.Path]::DirectorySeparatorChar)[0])
-            if (-not (Test-Path -LiteralPath $sibling)) { $externalLinks++; continue }
+            if ($full.Equals($allowedSiblingRoot, [StringComparison]::OrdinalIgnoreCase) -or
+                $full.StartsWith($allowedSiblingPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+                if (-not (Test-Path -LiteralPath $allowedSiblingRoot)) { $externalLinks++; continue }
+            }
+            else {
+                $escapingLinks.Add("$($f.FullName.Substring($repoRoot.Length + 1)) -> $target")
+                continue
+            }
         }
+        if (Test-Path -LiteralPath $full) { continue }
         $brokenLinks.Add("$($f.FullName.Substring($repoRoot.Length + 1)) -> $target")
     }
 }
 Add-Result '相対リンク' ($brokenLinks.Count -eq 0) "$($brokenLinks.Count) 件"
+Add-Result '文書のリポジトリ外リンク' ($escapingLinks.Count -eq 0) "$($escapingLinks.Count) 件"
+$escapingLinks | Select-Object -First 10 | ForEach-Object { "      $_" }
 if ($externalLinks -gt 0) { Add-Info '相対リンク（隣接リポジトリ）' "対象外 $externalLinks 件（隣接リポジトリを取得していないため検証しない）" }
 $brokenLinks | Select-Object -First 10 | ForEach-Object { "      $_" }
 
@@ -931,6 +947,18 @@ foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\
 }
 Add-Result 'イベントの発火' ($invokeIssues.Count -eq 0) "event への ?.Invoke $($invokeIssues.Count) 件（Raise ヘルパーへ集約する）"
 $invokeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# 8k-2) 意図的なインライン化・最適化の指定を行わない（JIT / NativeAOT に任せ、規則の単一所有を優先する。 コーディング規約 §1）
+$inlineIssues = [System.Collections.Generic.List[string]]::new()
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {
+    $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+    $lines = Get-Lines $f.FullName
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match 'MethodImplOptions\.(AggressiveInlining|AggressiveOptimization)') { $inlineIssues.Add(("{0}:{1}  {2}" -f $rel, ($i + 1), $lines[$i].Trim())) }
+    }
+}
+Add-Result '意図的なインライン化' ($inlineIssues.Count -eq 0) "MethodImpl の指定 $($inlineIssues.Count) 件（JIT / NativeAOT に任せる）"
+$inlineIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8l) ログ定義のドキュメントコメントへレベルと出力書式を書く（ログ規約 §5）
 $logDocIssues = [System.Collections.Generic.List[string]]::new()

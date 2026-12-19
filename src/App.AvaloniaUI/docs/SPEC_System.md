@@ -47,10 +47,10 @@ UI フレームワークとして Avalonia UI（クロスプラットフォー�
 ## 2. 技術スタック
 
 - .NET 11
-- Avalonia UI 12.*（`Avalonia` / `Avalonia.Desktop` / `Avalonia.Themes.Fluent` / `Avalonia.Fonts.Inter`）
-- AvaloniaUI.DiagnosticsSupport 2.*（Debug 構成のみ。廃止された `Avalonia.Diagnostics` は使用しません）
-- CommunityToolkit.Mvvm 8.*（変換設定・ViewModel）
-- Microsoft.Extensions.Hosting 10.*（DI）
+- Avalonia UI（`Avalonia` / `Avalonia.Desktop` / `Avalonia.Themes.Fluent` / `Avalonia.Fonts.Inter`）
+- AvaloniaUI.DiagnosticsSupport（Debug 構成のみ。廃止された `Avalonia.Diagnostics` は使用しません）
+- CommunityToolkit.Mvvm（変換設定・ViewModel）
+- Microsoft.Extensions.Hosting（DI）
 - EsUtil.Feature.ZenHan.Core（変換ペア。`src/App.Core` のパッケージ参照経由）
 
 ## 3. 共有コア
@@ -361,13 +361,12 @@ src/App.AvaloniaUI/uitests/
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・Win32 連携 |
+| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
-| パッケージ | `EsUtil.Feature.ZenHan.Core` | 変換ペア・記号表（変換の定義） |
-| パッケージ | `EsUtil.Platform.Core` | 画面座標・ウィンドウ配置の共通実装 |
+| パッケージ | `Avalonia` / `Avalonia.Desktop` / `Avalonia.Themes.Fluent` / `Avalonia.Fonts.Inter` | UI フレームワーク・テーマ・フォント |
+| パッケージ | `AvaloniaUI.DiagnosticsSupport` | 開発用の診断サポート（Release の配布物には含めない） |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
 | パッケージ | `Microsoft.Extensions.Hosting` | DI コンテナ |
-| パッケージ | `EsUtil.Ui.<UI>.*` | マーキー・ルーペ・列パッキングのコントロール（UI ごと） |
 
 - 依存の版は `Directory.Packages.props` が単一所有し、復元は `packages.lock.json` で固定します（`.github/CONTRIBUTING.md`）。
 

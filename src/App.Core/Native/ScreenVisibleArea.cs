@@ -1,7 +1,6 @@
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native.Win;
-using System;
 
 namespace EsUtil.ZenHanConverter.App.Core.Native;
 
@@ -48,9 +47,9 @@ public static class ScreenVisibleArea
     /// <param name="dip">DIP（論理ピクセル）の値。</param>
     /// <param name="scale">DIP から物理ピクセルへの換算に使用する DPI スケール。0 以下は 100% とみなします。</param>
     /// <returns>物理ピクセル値（四捨五入）。</returns>
-    /// <remarks>丸め規則（四捨五入）を一元管理し、ウィンドウの位置とサイズで規則がずれないようにします。</remarks>
+    /// <remarks>丸め規則は共通基盤の <see cref="EsPointInt.FromEsPoint"/> が単一所有します。</remarks>
     public static int ToPhysical(double dip, double scale)
-        => (int)Math.Round(dip * DpiScaler.NormalizeScaling(scale));
+        => EsPointInt.FromEsPoint(new EsPoint(dip * DpiScaler.NormalizeScaling(scale), 0)).X;
 
     /// <summary>物理ピクセルの値を DIP へ換算します。</summary>
     /// <param name="physical">物理ピクセルの値。</param>

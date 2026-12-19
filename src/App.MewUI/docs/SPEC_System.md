@@ -34,11 +34,11 @@ UI フレームワークとして MewUI（コードファースト・NativeAOT �
 ## 2. 技術スタック
 
 - .NET 11
-- MewUI（`Aprillz.MewUI.Windows` 0.*）
-- CommunityToolkit.Mvvm 8.*（変換設定・ViewModel）
-- Microsoft.Extensions.Hosting 10.*（DI）
+- MewUI（`Aprillz.MewUI.Windows`）
+- CommunityToolkit.Mvvm（変換設定・ViewModel）
+- Microsoft.Extensions.Hosting（DI）
 - EsUtil.Feature.ZenHan.Core（変換ペア。`src/App.Core` のパッケージ参照経由）
-- EsUtil.Feature.ColumnPacking.Core（0.1.* のパッケージ参照。マルチカラム配置の計算）
+- EsUtil.Feature.ColumnPacking.Core（パッケージ参照。マルチカラム配置の計算）
 
 ## 3. アーキテクチャ
 
@@ -67,18 +67,21 @@ src/App.MewUI
 
 ## 4. 依存関係
 
-`src/App.MewUI` は `src/App.Core` のみを参照します。`src/App.Core` は MewUI / WinUI3 に依存しません。
+`src/App.MewUI` は `src/App.Core` と `src/App.Core.Presentation` を参照し、MewUI とその依存パッケージを直接参照します。`src/App.Core` は UI フレームワークに依存しません。
 `App.MewUI` は「MewUI 固有の View」と「フレームワーク非依存のロジック/モデル/Win32 API」を明確に分離しています。
 
-```mermaid
-flowchart LR
-    App[src/App.MewUI (MewUI)] -->|参照| Core[src/App.Core (UI 非依存)]
-    AppWin[src/App.WinUI3 (WinUI 3)] -->|参照| Core
-    Core -->|PackageReference| EsUtil[EsUtil.Feature.ZenHan.Core]
-    App -->|PackageReference| MewUI[Aprillz.MewUI.Windows]
-```
+| 種別 | 参照先 | 用途 |
+| --- | --- | --- |
+| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
+| プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
+| パッケージ | `Aprillz.MewUI.Windows` | UI フレームワーク |
+| パッケージ | `EsUtil.Feature.ColumnPacking.Core` | マルチカラム配置の計算 |
+| パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
+| パッケージ | `Microsoft.Extensions.Hosting` | DI コンテナ |
 
-両アプリは同一の設定ファイル（`%LOCALAPPDATA%\ZenHanConverter`）を共有します。
+- 依存の版は `Directory.Packages.props` が単一所有し、復元は `packages.lock.json` で固定します（`.github/CONTRIBUTING.md`）。
+
+4 つの UI は同一の設定ファイル（`%LOCALAPPDATA%\ZenHanConverter`）を共有します。
 
 ## 5. コンポーネント構成
 
