@@ -97,7 +97,7 @@ dotnet build ZenHanConverter.slnx
 - .NET SDK のバージョンとテスト ランナーはリポジトリルートの `global.json` が単一所有します（ワークフローへ `dotnet-version` を書きません）。
   - **.NET SDK は `global.json` が単一所有します**（ランナー イメージに .NET 11 SDK が含まれないため、CI は `actions/setup-dotnet` で導入します）。
     イメージの SDK は `C:\Program Files\dotnet` に入り PATH も通っているため、そのまま `dotnet` を実行できます。
-    `global.json` は `rollForward: latestFeature` のため、イメージの 10.0 SDK で要件を満たします。
+    `global.json` は `rollForward: latestFeature` のため、イメージにより新しい機能帯の SDK があれば要件を満たします。
   - キャッシュは NuGet の復元のみを対象にします（最も時間を使う工程）。**`build.yml` は共通の 1 つ**（全 13 プロジェクトをビルドするため約 1.9GB が必要）、
     **`publish.yml` は UI ごと**（4 ジョブが同時に走るため共通キャッシュを 4 重に復元すると競合し、不要な分まで復元することになる。MewUI は約 50MB、Avalonia UI は約 1.2GB）です。
   - 参考実測（`build.yml`）: 内訳は NuGet キャッシュの復元 約 41 秒 / ビルド 45 秒 / テスト・その他 30 秒です。
@@ -108,7 +108,7 @@ dotnet build ZenHanConverter.slnx
 
 ## テスト
 
-UnitTest は UI を起動せずに全ビルドで実行します。UIUnitTest は `-UiTests`でUI変更時・影響確認時・リリース前に実行します。SPEC_ManualTest.md はAIへ指示されたときだけ実施します。
+UnitTest は UI を起動せずに全ビルドで実行します。UIUnitTest は `-UiTests`でUI変更時・影響確認時・リリース前に実行します。SPEC_ManualTest.md は **AI モデルによる実施を基本**とし（画面キャプチャとキー・ポインターの自動入力で実施する）、AI では実施できない項目は人が実施する場合があります。 AI へ指示されたとき（または人が実施する場合）だけ実施します。
 
 ```powershell
 # ソリューション全体（UnitTest を既定で実行）

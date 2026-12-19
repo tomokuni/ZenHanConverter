@@ -110,7 +110,7 @@ dotnet test --project test/App.WinUI3/App.WinUI3.Tests.csproj
 
 #### 4.1.1 Native AOT の条件
 
-Windows App SDK 2.6 では Native AOT で発行できます。次の 3 点が条件です（実測 2026-11-07）。
+Windows App SDK では Native AOT で発行できます。次の 3 点が条件です。
 
 1. `WindowsAppSDKSelfContained=false`（Windows App Runtime を同梱しない）
 2. `EnableMsixTooling=true` で `resources.pri` を生成する（無いと起動時に `Microsoft.UI.Xaml.dll` で `0xc000027b`）
@@ -132,7 +132,7 @@ Windows App SDK 2.6 では Native AOT で発行できます。次の 3 点が条
 
 ## 6. 画面構成
 
-ナビゲーション ペイン（左側）から 2 つの画面を切り替えます。 各項目にはアイコンが表示されます（ホーム: 変換範囲 / 設定: 歯車）。 タイトルバー左端のボタンでペインを折りたたむとアイコンのみの表示になり、もう一度押すと展開します。 ペインの下端には UI 名とアプリのバージョンを 2 行（`WinUI3` / `v0.5.0`）で表示します（折りたたみ時は非表示）。
+ナビゲーション ペイン（左側）から 2 つの画面を切り替えます。 各項目にはアイコンが表示されます（ホーム: 変換範囲 / 設定: 歯車）。 タイトルバー左端のボタンでペインを折りたたむとアイコンのみの表示になり、もう一度押すと展開します。 ペインの下端には UI 名とアプリのバージョンを 2 行（例: `WinUI3` / `v<版>`）で表示します（折りたたみ時は非表示）。
 
 ### 6.1 タイトルバー
 
@@ -268,11 +268,11 @@ Windows App SDK 2.6 では Native AOT で発行できます。次の 3 点が条
 ## 12. 依存関係
 
 - WinUI 3（Windows App SDK）
-- CommunityToolkit.Mvvm 8.*（変換設定・ViewModel）
+- CommunityToolkit.Mvvm（変換設定・ViewModel）
 - CommunityToolkit.WinUI.Controls.*（Segmented / SettingsControls / Primitives）
-- Microsoft.Extensions.Hosting 10.*（DI）
+- Microsoft.Extensions.Hosting（DI）
 
-パッケージはメジャーのみを指定し（例: `8.*`）、復元時に同一メジャーの最新版を取得します。
+パッケージの版は [`Directory.Packages.props`](../../Directory.Packages.props) が単一所有し、固定の版で指定します。 復元結果は `packages.lock.json` で固定します。
 
 ## 13. プロジェクト構成
 

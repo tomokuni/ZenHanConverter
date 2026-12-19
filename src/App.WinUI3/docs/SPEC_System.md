@@ -76,13 +76,13 @@ UI フレームワークとして WinUI 3（Windows App SDK）を使用します
 ## 2. 技術スタック
 
 - .NET 11
-- WinUI 3（`Microsoft.WindowsAppSDK` 2.*）
-- CommunityToolkit.Mvvm 8.*（変換設定・ViewModel）
+- WinUI 3（`Microsoft.WindowsAppSDK`）
+- CommunityToolkit.Mvvm（変換設定・ViewModel）
 - CommunityToolkit.WinUI.Controls.*（Segmented / SettingsControls / Primitives）
-- CommunityToolkit.WinUI.UI.Controls.DataGrid 7.*
-- EsUtil.Ui.WinUI3.ColumnPacking（0.1.* のパッケージ参照。マルチカラム配置パネル `ColumnPackingPanel`）
+- CommunityToolkit.WinUI.UI.Controls.DataGrid
+- EsUtil.Ui.WinUI3.ColumnPacking（パッケージ参照。マルチカラム配置パネル `ColumnPackingPanel`）
 - EsUtil.Ui.WinUI3.Interop（Windows App Runtime の確認と導入 `WindowsAppRuntimeBootstrap`）
-- Microsoft.Extensions.Hosting 10.*（DI）
+- Microsoft.Extensions.Hosting（DI）
 
 マルチカラム配置パネルは `EsUtil.Ui.WinUI3.ColumnPacking` の `ColumnPackingPanel` を使います（同梱ソースは持ちません）。
 配置計算は UI 非依存の `EsUtil.Feature.ColumnPacking.Core` が単一所有し、パネルはその結果を要素の配置へ写します。
@@ -130,7 +130,7 @@ AOT 発行に必要なプロパティは次のとおりです。
 3. `SelfContained=true`（.NET ランタイム。プロジェクトで設定済み）
 4. `WindowsAppSDKSelfContained=false`（Windows App Runtime は導入済みのものを使う）
 5. `EnableMsixTooling=true`（`resources.pri` の生成に必須。プロジェクトで設定済み。無いと起動時に `Microsoft.UI.Xaml.dll` で `0xc000027b` になる）
-6. `AllowUnsafeBlocks=true` と `CsWinRTAotOptimizerEnabled=true`（CsWinRT が生成するコードと AOT 最適化に必要。前者はプロジェクトで設定済み、後者は Windows App SDK 2.6 が要求する）
+6. `AllowUnsafeBlocks=true` と `CsWinRTAotOptimizerEnabled=true`（CsWinRT が生成するコードと AOT 最適化に必要。前者はプロジェクトで設定済み、後者は Windows App SDK が要求する）
 
 ### 4.3 Windows App SDK 未使用ペイロードの除外
 
@@ -149,11 +149,10 @@ AOT 発行に必要なプロパティは次のとおりです。
 
 ### 4.4 Native AOT の可否
 
-Windows App SDK **2.6 では Native AOT で発行できます**（実測 2026-11-07）。成立する条件は
+Windows App SDK では Native AOT で発行できます。成立する条件は
 「Windows App Runtime を同梱しない（`WindowsAppSDKSelfContained=false`）」「`EnableMsixTooling=true` で
-`resources.pri` を生成する」「`PublishSingleFile=false`」の 3 点です。旧版（Windows App SDK 1.x、自己完結の発行）
-では発行は成功しても起動時に `Microsoft.UI.Xaml.dll` で `0xc000027b` になっていましたが、この構成では
-起動と画面表示を確認しています。
+`resources.pri` を生成する」「`PublishSingleFile=false`」の 3 点です。自己完結の発行では発行は成功しても
+起動時に `Microsoft.UI.Xaml.dll` で `0xc000027b` になっていましたが、この構成では起動と画面表示を確認しています。
 
 `CommunityToolkit.WinUI.UI.Controls.DataGrid`（第三者）は AOT / トリム解析で `IL2104` を報告するため、
 `App.WinUI3.csproj` の `NoWarn` で抑止しています（理由は
@@ -668,13 +667,14 @@ WinUI の `AppWindow.Position` / `Size` は物理ピクセルを扱うため、�
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・Win32 連携 |
+| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
-| パッケージ | `EsUtil.Feature.ZenHan.Core` | 変換ペア・記号表（変換の定義） |
-| パッケージ | `EsUtil.Platform.Core` | 画面座標・ウィンドウ配置の共通実装 |
+| パッケージ | `EsUtil.Ui.WinUI3.ColumnPacking` | マルチカラム配置パネル（配置計算は `EsUtil.Feature.ColumnPacking.Core`） |
+| パッケージ | `EsUtil.Ui.WinUI3.Interop` | Windows App Runtime の確認と導入・UI 型との相互変換 |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
+| パッケージ | `CommunityToolkit.WinUI.Controls.*` / `CommunityToolkit.WinUI.UI.Controls.DataGrid` | Segmented / SettingsControls / Primitives / DataGrid |
 | パッケージ | `Microsoft.Extensions.Hosting` | DI コンテナ |
-| パッケージ | `EsUtil.Ui.<UI>.*` | マーキー・ルーペ・列パッキングのコントロール（UI ごと） |
+| パッケージ | `Microsoft.WindowsAppSDK` / `Microsoft.Windows.SDK.BuildTools` / `Microsoft.Xaml.Behaviors.WinUI.Managed` | WinUI 3 の実行基盤・ビルド ツール・XAML ビヘイビアー |
 
 - 依存の版は `Directory.Packages.props` が単一所有し、復元は `packages.lock.json` で固定します（`.github/CONTRIBUTING.md`）。
 

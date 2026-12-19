@@ -105,7 +105,7 @@ dotnet test --project test/App.MewUI/App.MewUI.Tests.csproj
 
 ## 6. 画面構成
 
-ナビゲーション ペイン（左側）から 2 つの画面を切り替えます。 各項目にはアイコンが表示されます（ホーム: 変換範囲 / 設定: 歯車）。 左上のハンバーガー ボタンでペインを折りたたむとアイコンのみの表示になり、もう一度押すと展開します。 ペインはウィンドウ幅を狭めても表示されたままです。 ペインの下端には UI 名とアプリのバージョンを 2 行（`MewUI` / `v0.5.0`）で表示します（折りたたみ時は非表示）。
+ナビゲーション ペイン（左側）から 2 つの画面を切り替えます。 各項目にはアイコンが表示されます（ホーム: 変換範囲 / 設定: 歯車）。 左上のハンバーガー ボタンでペインを折りたたむとアイコンのみの表示になり、もう一度押すと展開します。 ペインはウィンドウ幅を狭めても表示されたままです。 ペインの下端には UI 名とアプリのバージョンを 2 行（例: `MewUI` / `v<版>`）で表示します（折りたたみ時は非表示）。
 
 ### 6.1 タイトルバー
 
@@ -170,10 +170,10 @@ dotnet test --project test/App.MewUI/App.MewUI.Tests.csproj
 ## 11. 依存関係
 
 - MewUI（コードファーストの .NET GUI フレームワーク）
-- CommunityToolkit.Mvvm 8.*（変換設定・ViewModel）
-- Microsoft.Extensions.Hosting 10.*（DI）
+- CommunityToolkit.Mvvm（変換設定・ViewModel）
+- Microsoft.Extensions.Hosting（DI）
 
-パッケージはメジャーのみを指定し（例: `8.*`）、復元時に同一メジャーの最新版を取得します。
+パッケージの版は [`Directory.Packages.props`](../../Directory.Packages.props) が単一所有し、固定の版で指定します。 復元結果は `packages.lock.json` で固定します。
 
 ## 12. プロジェクト構成
 

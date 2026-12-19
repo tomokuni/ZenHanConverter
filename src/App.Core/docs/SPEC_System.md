@@ -18,14 +18,14 @@
 ## 1. システム概要
 
 `src/App.Core` はクリップボードの全角/半角自動変換のコアロジック・データモデル・ウィンドウ復元の補正を提供するライブラリです。
-**MewUI にも WinUI3 にも依存しない**ため、WinUI 3 版・MewUI 版の双方で共有できます。
+UI フレームワークに依存しないため、4 つの UI 版（Avalonia UI / MewUI / WinUI 3 / WinForms）で共有できます。
 
 ## 2. 技術スタック
 
 - .NET 11
-- CommunityToolkit.Mvvm 8.*
-- EsUtil.Feature.ZenHan.Core（0.1.* のパッケージ参照。全角/半角変換ペア）
-- EsUtil.Platform.Core（0.2.* のパッケージ参照。幾何型・DPI 換算・Win32 のクリップボード／仮想画面）
+- CommunityToolkit.Mvvm
+- EsUtil.Feature.ZenHan.Core（パッケージ参照。全角/半角変換ペア）
+- EsUtil.Platform.Core（パッケージ参照。幾何型・DPI 換算・Win32 のクリップボード／仮想画面）
 - Win32 API（P/Invoke は EsUtil.Platform.Core が単一所有。UI フレームワーク非依存）
 - Fluent Icons の SVG アセット（埋め込みリソース。パスデータは UI フレームワーク非依存の文字列として提供）
 
@@ -43,7 +43,7 @@ src/App.Core
 ```
 
 依存方向は単一方向（Helpers → Enums/Models/EsUtil.Platform.Core、Logic → Enums/Models/Helpers/Interfaces、Native → EsUtil.Platform.Core、Icons → なし）です。
-UI（`src/App.MewUI`）は `Interfaces` と `Logic`・`Models`・`Helpers`・`Native`・`Icons` を参照します（`INavigationService` は UI 要素を返すため App 層に配置）。
+各 UI（`src/App.AvaloniaUI` / `src/App.MewUI` / `src/App.WinUI3` / `src/App.WinForms`）は `Interfaces` と `Logic`・`Models`・`Helpers`・`Native`・`Icons` を参照します（`INavigationService` は UI 要素を返すため App 層に配置）。
 
 ## 4. クラス図
 
@@ -186,13 +186,10 @@ flowchart TD
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・Win32 連携 |
-| プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
 | パッケージ | `EsUtil.Feature.ZenHan.Core` | 変換ペア・記号表（変換の定義） |
-| パッケージ | `EsUtil.Platform.Core` | 画面座標・ウィンドウ配置の共通実装 |
+| パッケージ | `EsUtil.Platform.Core` | 幾何型・DPI 換算・Win32 のクリップボード／仮想画面 |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
-| パッケージ | `Microsoft.Extensions.Hosting` | DI コンテナ |
-| パッケージ | `EsUtil.Ui.<UI>.*` | マーキー・ルーペ・列パッキングのコントロール（UI ごと） |
+| パッケージ | `Microsoft.Extensions.Logging` / `Serilog` / `Serilog.Extensions.Logging` / `Serilog.Sinks.File` | ログの出力とファイル書き込み |
 
 - 依存の版は `Directory.Packages.props` が単一所有し、復元は `packages.lock.json` で固定します（`.github/CONTRIBUTING.md`）。
 

@@ -65,7 +65,6 @@
 - .NET 11 SDK（ビルド時）
 - Windows 10 バージョン 1809（ビルド 17763）以降
 - x64
-- Avalonia 12.*
 
 クリップボードの監視に Win32 API を使うため、本アプリは Windows 専用です。
 
@@ -121,7 +120,7 @@ Avalonia の Windows 既定は `AngleEgl`（GPU）→ `Software`（CPU）の順�
 
 ## 6. 画面構成
 
-ナビゲーション ペイン（左側）から 2 つの画面を切り替えます。 各項目にはアイコンが表示されます（ホーム: 変換範囲 / 設定: 歯車）。 タイトルバー左端のボタンでペインを折りたたむとアイコンのみの表示になり、もう一度押すと展開します。 ペインはウィンドウ幅を狭めても表示されたままです。 ペインの下端には UI 名とアプリのバージョンを 2 行（`AvaloniaUI` / `v0.5.0`）で表示します（折りたたみ時は非表示）。
+ナビゲーション ペイン（左側）から 2 つの画面を切り替えます。 各項目にはアイコンが表示されます（ホーム: 変換範囲 / 設定: 歯車）。 タイトルバー左端のボタンでペインを折りたたむとアイコンのみの表示になり、もう一度押すと展開します。 ペインはウィンドウ幅を狭めても表示されたままです。 ペインの下端には UI 名とアプリのバージョンを 2 行（例: `AvaloniaUI` / `v<版>`）で表示します（折りたたみ時は非表示）。
 
 ### 6.1 タイトルバー
 
@@ -188,12 +187,12 @@ Avalonia の Windows 既定は `AngleEgl`（GPU）→ `Software`（CPU）の順�
 
 ## 11. 依存関係
 
-- Avalonia UI 12.*（Fluent テーマ / Inter フォント）
-- CommunityToolkit.Mvvm 8.*（変換設定・ViewModel）
-- Microsoft.Extensions.Hosting 10.*（DI）
-- AvaloniaUI.DiagnosticsSupport 2.*（開発用。 **Release の配布物には含めません**）
+- Avalonia UI（Fluent テーマ / Inter フォント）
+- CommunityToolkit.Mvvm（変換設定・ViewModel）
+- Microsoft.Extensions.Hosting（DI）
+- AvaloniaUI.DiagnosticsSupport（開発用。 **Release の配布物には含めません**）
 
-パッケージはメジャーのみを指定し（例: `8.*`）、復元時に同一メジャーの最新版を取得します。
+パッケージの版は [`Directory.Packages.props`](../../Directory.Packages.props) が単一所有し、固定の版で指定します。 復元結果は `packages.lock.json` で固定します。
 
 ## 12. プロジェクト構成
 
