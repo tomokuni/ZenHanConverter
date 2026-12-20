@@ -49,7 +49,7 @@ ViewModel は **共有プレゼンテーション層（`src/App.Core.Presentatio
 
 #### 1.3.1 `FluentIcons`
 
-アプリで使用する Fluent Icons のアイコン形状を提供します。パスデータは Core の `FluentIconData`（SVG の埋め込みリソース）が単一所有し、MewUI の形状への変換のみを担います。初回アクセス時に一度だけ生成します。
+アプリで使用する Fluent Icons のアイコン形状を提供します。パスデータは Core の `FluentIconData`（SVG の埋め込みリソース。読み込みは `EsUtil.Platform.Core` の `SvgIconSource`）が単一所有し、MewUI の形状への変換のみを担います。初回アクセス時に一度だけ生成します。
 
 - `PathGeometry ConvertRange` — ホーム項目用の「Convert Range」アイコン形状
 - `PathGeometry Settings` — 設定項目用の「Settings」アイコン形状
@@ -83,7 +83,7 @@ ViewModel は **共有プレゼンテーション層（`src/App.Core.Presentatio
 #### 1.4.1 `ClipboardService : IClipboardService`
 
 クリップボードの読み書きと変更監視。Win32 の `GetClipboardSequenceNumber` ポーリングで変更を検出します。
-Win32 API の呼び出しは `EsUtil.Platform.Core` の `WinClipboard`、変更検出は `EsUtil.ZenHanConverter.App.Core.Logic.ClipboardChangeDetector` へ委譲します。
+Win32 API の呼び出しは `EsUtil.Platform.Core` の `WinClipboard`、変更検出は `EsUtil.Platform.Core` の `WinClipboardChangeDetector` へ委譲します。
 ポーリングは `DispatcherTimer` で行い、`ContentChanged` を UI スレッドで発行します（購読側がバインド済みプロパティを更新するため）。
 
 - `event EventHandler<EventArgs>? ContentChanged`

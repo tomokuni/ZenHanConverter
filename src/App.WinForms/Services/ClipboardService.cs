@@ -13,7 +13,7 @@ namespace EsUtil.ZenHanConverter.App.WinForms.Services;
 /// - 書き戻し後のフラッシュ（アプリ終了後も内容を保持）<br/><br/>
 /// 特徴: <br/>
 /// - IClipboardService インターフェース実装（DIP）<br/>
-/// - 読み書きは EsUtil.Platform.Core の WinClipboard、変更検出は Core.Logic の WinClipboardChangeDetector へ委譲<br/>
+/// - 読み書きは EsUtil.Platform.Core の WinClipboard、変更検出は EsUtil.Platform.Core の WinClipboardChangeDetector へ委譲<br/>
 /// - System.Windows.Forms.Timer によるポーリングでクリップボード変更を検出<br/>
 /// - アクセス拒否時などは握り潰してアプリ動作を継続<br/><br/>
 /// 注意点: <br/>
@@ -21,7 +21,7 @@ namespace EsUtil.ZenHanConverter.App.WinForms.Services;
 /// </remarks>
 public sealed class ClipboardService : IClipboardService
 {
-    /// <summary>ポーリング間隔（ミリ秒）。Core の変更検出器が推奨値を単一所有します。</summary>
+    /// <summary>ポーリング間隔（ミリ秒）。EsUtil.Platform.Core の変更検出器が推奨値を単一所有します。</summary>
     private const int PollIntervalMilliseconds = WinClipboardChangeDetector.RecommendedPollIntervalMilliseconds;
 
     /// <summary>クリップボード内容変更イベント。</summary>

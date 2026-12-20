@@ -78,13 +78,13 @@ WinRT の `Clipboard` API によるクリップボードの読み書きと、`Cl
 
 #### 2.3.1 `FluentIcons`
 
-アプリで使用する Fluent Icons のアイコン形状を提供します。パスデータは Core の `FluentIconData`（SVG の埋め込みリソース）が単一所有し、WinUI の形状への変換のみを担います。初回アクセス時に一度だけ生成します。
+アプリで使用する Fluent Icons のアイコン画像を提供します。パスデータは Core の `FluentIconData`（SVG の埋め込みリソース）が単一所有し、解析と画素への展開は EsUtil の `SvgPathParser` / `SvgPathRasterizer` が行います。生成は初回アクセス時に一度だけ行います。
 
-- `Geometry ConvertRange` — ホーム項目用の「Convert Range」アイコン形状
-- `Geometry Settings` — 設定項目用の「Settings」アイコン形状
+- `ImageSource ConvertRange` — ホーム項目用の「Convert Range」アイコン画像
+- `ImageSource Settings` — 設定項目用の「Settings」アイコン画像
 
 MewUI 版（`EsUtil.ZenHanConverter.App.MewUI.Helpers.FluentIcons`）と同じ SVG を共有するため、両 UI のアイコンが一致します。  
-WinUI の `Geometry` には静的 `Parse` がないため、XAML の型変換（`XamlBindingHelper.ConvertValue`）でパスデータを形状化します。
+WinUI の `Geometry` には静的 `Parse` がないため、XAML の型変換は使わず、`WriteableBitmap` へ書き込んだ画像を `ImageIcon` で描画します。
 
 #### 2.3.2 `EnableStyleSelector`
 
@@ -106,7 +106,7 @@ null・空文字を `Collapsed`、それ以外を `Visible` へ変換します�
 - `MainWindow` — タイトルバー + `NavigationView` によるナビゲーションシル。
   タイトルバーにはクリップボード変換スイッチ（`AppSetting.IsClipboardConvertEnabled`）とプリセット選択の `ComboBox`
   （`SettingsViewModel.SelectedPresetName` を単一所有元として設定画面と同期）を配置します。  
-  ナビゲーション項目のアイコンは `FluentIcons`（Core の SVG パスデータ）を `PathIcon` で描画します（MewUI 版と同一形状）
+  ナビゲーション項目のアイコンは `FluentIcons`（Core の SVG パスデータ）の `ImageSource` を `ImageIcon` で描画します（MewUI 版と同一形状）
 - `HomePage` — ホーム画面（全角半角変換スイッチ、変更前/後表示）。
   クリップボード変換スイッチとプリセット選択はタイトルバー、設定画面への遷移は `NavigationView` の設定項目が提供します
 - `SettingsPage` — 設定画面（セグメント・置換ルール・プリセット管理・入出力）

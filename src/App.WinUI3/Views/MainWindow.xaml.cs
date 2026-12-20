@@ -19,7 +19,7 @@ namespace EsUtil.ZenHanConverter.App.WinUI3.Views;
 /// 特徴: <br/>
 /// - アクティブ化時に AppSetting のウィンドウサイズと位置を復元<br/>
 /// - クローズ時に現在のウィンドウサイズと位置を AppSetting に保存<br/>
-/// - 保存位置が表示領域外の場合は Core の WindowPlacement で見える位置へ補正<br/>
+/// - 保存位置が表示領域外の場合は <see cref="EsWindowPlacementMath"/> で見える位置へ補正<br/>
 /// - プリセット選択はタイトルバーが単一所有（SettingsViewModel.SelectedPresetName に同期）<br/>
 /// - MicaBackdrop による高速な背景レンダリング<br/>
 /// - タイトルバーの拡張（ExtendsContentIntoTitleBar）</remarks>

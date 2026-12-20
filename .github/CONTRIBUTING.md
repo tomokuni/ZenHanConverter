@@ -60,7 +60,7 @@
 
 | プロジェクト | 説明 |
 | --- | --- |
-| `src/App.Core` | 変換ロジック・モデル・変換カテゴリ定義・表示領域の補正・アイコンデータ（`CharConverter`, `ConvertConfig`, `SegmentDefinitions`, `ScreenVisibleArea`, `FluentIconData` など）。UI フレームワークに依存しない。Win32 実装と変換ペアは EsUtil が単一所有する。 |
+| `src/App.Core` | 変換ロジック・モデル・変換カテゴリ定義・表示領域の補正・アイコンデータ（`CharConverter`, `ConvertConfig`, `SegmentDefinitions`, `ScreenVisibleArea`, `FluentIconData` など）。UI フレームワークに依存しない。変換エンジン・変換ペア・Win32 実装は EsUtil が単一所有する。 |
 | `src/App.Core.Presentation` | 4 つの UI が共有する設定画面の ViewModel（`SettingsViewModel`, `ZenHanConvertItem`, `SegmentOption`, `ReplacePairItem`, `PresetEditDialogViewModel`）。UI フレームワークに依存しない。 |
 | `src/App.MewUI` | MewUI アプリ本体。クリップボード監視・ホーム/設定画面。 |
 | `src/App.WinUI3` | WinUI 3 アプリ本体。同上。 |

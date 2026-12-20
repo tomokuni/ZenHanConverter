@@ -314,7 +314,7 @@ public static partial class AppLog
     /// <remarks>
     /// LogLevel: Information <br/>
     /// 出力書式: <c>{Prefix} アプリケーション起動 (version={Version}, esutil={EsUtilVersion})</c><br/>
-    /// 使っている EsUtil の版も残します（パッケージ参照のため、ログだけでは版が分かりません）。
+    /// 使っている EsUtil の版も残します（通常はパッケージ参照のため、ログだけでは版が分かりません）。
     /// </remarks>
     [LoggerMessage(LogLevel.Information, "{Prefix} アプリケーション起動 (version={Version}, esutil={EsUtilVersion})")]
     private static partial void LogAppStartCore(this ILogger logger, string prefix, string version, string esUtilVersion);

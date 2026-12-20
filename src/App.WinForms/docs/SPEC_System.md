@@ -46,7 +46,7 @@ UI フレームワークに **Windows Forms**（.NET 11）を使用します。
 - Windows Forms（`UseWindowsForms` / `net11.0-windows`）
 - CommunityToolkit.Mvvm（変換設定・ViewModel）
 - Microsoft.Extensions.Hosting（DI）
-- EsUtil.Feature.ZenHan.Core（変換ペア。`src/App.Core` のパッケージ参照経由）
+- EsUtil.Feature.ZenHan.Core（変換エンジンと変換ペア。`src/App.Core` 経由）
 
 ## 3. 共有コア
 
@@ -238,7 +238,7 @@ sequenceDiagram
 
 | 操作 | 担当 | 実装 |
 | --- | --- | --- |
-| 移動 | タイトルバーの余白 | マウス押下で `WM_NCLBUTTONDOWN` を `HTCAPTION` 付きで送り、OS のドラッグ操作を開始する（`WindowChrome.BeginDrag`） |
+| 移動 | タイトルバーの余白 | マウス押下で `WM_NCLBUTTONDOWN` を `HTCAPTION` 付きで送り、OS のドラッグ操作を開始する（`WinWindowDrag.BeginDrag`。`EsUtil.Platform.Core`） |
 | 最大化/復元 | タイトルバーの余白 | ダブルクリックで `WindowState` を切り替える |
 | リサイズ | フォームが所有する外周 | `Padding` で枠の太さ分を確保し、`WM_NCHITTEST` に `HTLEFT` 等を返す |
 
@@ -283,8 +283,8 @@ sequenceDiagram
 
 ## 12. アイコンアセット
 
-- アイコン形状は Core の `FluentIconData`（SVG のパスデータ）を唯一の定義元とし、MewUI 版・WinUI 3 版・Avalonia UI 版と共有します。
-- GDI+ には SVG のパーサが無いため、解析は EsUtil の `SvgPathParser`（`EsUtil.Platform.Core`）が行い、GDI+ の `GraphicsPath` への変換は `EsUtil.Ui.WinForms.Interop` の `SvgPathInterop` が行います（本アプリは解析を複製しません）。
+- アイコン形状は Core の `FluentIconData`（SVG のパスデータ。読み込みは `EsUtil.Platform.Core` の `SvgIconSource`）を唯一の定義元とし、MewUI 版・WinUI 3 版・Avalonia UI 版と共有します。
+- GDI+ には SVG のパーサが無いため、解析と GDI+ の `GraphicsPath` への変換は `EsUtil.Ui.WinForms.Interop` の `SvgPathInterop` が行います（内部で `EsUtil.Platform.Core` の `SvgPathParser` を使用します。本アプリは解析を複製しません）。
 - 塗りつぶし規則は nonzero（`FillMode.Winding`）です。SVG の既定どおり交差の向きで抜き（歯車のリング・中央の輪）を表します。
 - 生成は初回アクセスのみで、アイコンは 2 種・サイズ固定のためキャッシュは自然に上限 2 件となります。
 
@@ -303,7 +303,7 @@ sequenceDiagram
 
 ## 15. クリップボード変換
 
-- 変更検出は `System.Windows.Forms.Timer`（250ms）で `GetClipboardSequenceNumber` をポーリングし、Core の `ClipboardChangeDetector` に判定を委譲します。
+- 変更検出は `System.Windows.Forms.Timer`（250ms）で `GetClipboardSequenceNumber` をポーリングし、`EsUtil.Platform.Core` の `WinClipboardChangeDetector` に判定を委譲します。
 - タイマーは UI スレッドで動くため `ContentChanged` は常に UI スレッドで発行されます。共有の `HomeViewModel` は `IUiDispatcher` を通じて UI スレッドへ処理を戻します（本アプリの実装は `SynchronizationContextUiDispatcher`）。
 - 読み書きは `EsUtil.Platform.Core` の `WinClipboard` へ委譲し、書き込めない場合は何もせず動作を継続します。
 
@@ -325,7 +325,7 @@ sequenceDiagram
 | --- | --- | --- |
 | プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
-| パッケージ | `EsUtil.Ui.WinForms.Interop` | SVG パスデータの解析と GDI+ への変換 |
+| プロジェクト | `EsUtil.Ui.WinForms.Interop` | SVG パスデータの解析と GDI+ への変換（EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
 | パッケージ | `Microsoft.Extensions.Hosting` | DI コンテナ |
 

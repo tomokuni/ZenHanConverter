@@ -37,8 +37,8 @@ UI フレームワークとして MewUI（コードファースト・NativeAOT �
 - MewUI（`Aprillz.MewUI.Windows`）
 - CommunityToolkit.Mvvm（変換設定・ViewModel）
 - Microsoft.Extensions.Hosting（DI）
-- EsUtil.Feature.ZenHan.Core（変換ペア。`src/App.Core` のパッケージ参照経由）
-- EsUtil.Feature.ColumnPacking.Core（パッケージ参照。マルチカラム配置の計算）
+- EsUtil.Feature.ZenHan.Core（変換エンジンと変換ペア。`src/App.Core` 経由）
+- EsUtil.Feature.ColumnPacking.Core（プロジェクト参照。マルチカラム配置の計算）
 
 ## 3. アーキテクチャ
 
@@ -62,7 +62,7 @@ src/App.MewUI
 │   └── Global.cs            メインウィンドウへのアクセサ
 ├── Helpers/
 │   └── FluentIcons.cs         Core のパスデータから MewUI のアイコン形状を生成
-└── (変換カテゴリ定義は src/App.Core/Models/SegmentDefinitions、ウィンドウ位置補正は src/App.Core/Helpers/WindowPlacement が所有)
+└── (変換カテゴリ定義は src/App.Core/Models/SegmentDefinitions、ウィンドウ位置補正は EsUtil.Platform.Core の EsWindowPlacementMath が所有)
 ```
 
 ## 4. 依存関係
@@ -75,7 +75,7 @@ src/App.MewUI
 | プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
 | パッケージ | `Aprillz.MewUI.Windows` | UI フレームワーク |
-| パッケージ | `EsUtil.Feature.ColumnPacking.Core` | マルチカラム配置の計算 |
+| プロジェクト | `EsUtil.Feature.ColumnPacking.Core` | マルチカラム配置の計算（EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
 | パッケージ | `Microsoft.Extensions.Hosting` | DI コンテナ |
 
@@ -87,7 +87,7 @@ src/App.MewUI
 
 | コンポーネント | 責務 |
 | --- | --- |
-| `ClipboardService` | クリップボード読み書き・変更監視（ポーリング）。Win32 P/Invoke は `EsUtil.Platform.Core` の `WinClipboard`、変更検出は Core.Logic の ClipboardChangeDetector へ委譲 |
+| `ClipboardService` | クリップボード読み書き・変更監視（ポーリング）。Win32 P/Invoke は `EsUtil.Platform.Core` の `WinClipboard`、変更検出は `EsUtil.Platform.Core` の `WinClipboardChangeDetector` へ委譲 |
 | `WinClipboard` / `WinVirtualScreen`（`EsUtil.Platform.Core`） | クリップボードの読み書き・シーケンス番号取得・仮想画面取得。Win32 P/Invoke は EsUtil が単一所有 |
 | `MewUiDispatcher` | `Application.Dispatcher` を用いた `IUiDispatcher` の実装（共有の `HomeViewModel` が UI スレッドへ処理を戻すための境界） |
 | `INavigationService` | ナビゲーションの抽象（`ResolveView`） |
@@ -139,7 +139,7 @@ sequenceDiagram
 ## 8. アイコンアセット
 
 使用するアイコンの形状は SVG ファイル（Fluent Icons 24px regular）を唯一の定義元とし、パスデータの二重管理を排除します。
-SVG は `src/App.Core/Icons` が埋め込みリソースとして所有し、`EsUtil.ZenHanConverter.App.Core.Icons.FluentIconData` が初回アクセス時にファイル名一致で読み込み、パスデータ（d 属性の値）を抽出して保持します。  
+SVG は `src/App.Core/Icons` が埋め込みリソースとして所有し、`EsUtil.ZenHanConverter.App.Core.Icons.FluentIconData` が `EsUtil.Platform.Core` の `SvgIconSource` を通じて初回アクセス時にパスデータ（d 属性の値）を抽出して保持します。  
 MewUI 側の `FluentIcons` がそのパスデータを `PathGeometry.Parse` でベクター形状へ変換して保持します。
 アイコンデータを Core に置くことで MewUI / WinUI3 の双方で同じアイコン形状を利用できます。
 同一形状の再取得は保持済みインスタンスの返却のみで完結します。

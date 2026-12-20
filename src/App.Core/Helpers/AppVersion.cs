@@ -9,7 +9,7 @@ namespace EsUtil.ZenHanConverter.App.Core.Helpers;
 /// <remarks>
 /// <b>版の出所</b>: アプリの版は <c>Directory.Build.props</c> の <c>&lt;Version&gt;</c>（全プロジェクト共通の単一所有者）であり、
 /// 実行時はアセンブリのバージョンから読みます。 <c>0.5.0.0</c> のように末尾が 0 の桁は表示しません（<c>0.5.0</c>）。<br/>
-/// <b>EsUtil の版</b>: 同じ製品バージョン（<c>&lt;版&gt;+esutil.&lt;EsUtil の版&gt;</c>）へ埋め込まれます。 EsUtil はパッケージ参照であり、
+/// <b>EsUtil の版</b>: 同じ製品バージョン（<c>&lt;版&gt;+esutil.&lt;EsUtil の版&gt;</c>）へ埋め込まれます。 EsUtil は通常はパッケージ参照であり、
 /// ログだけを見ても版が分からないため、起動ログへ残します。<br/>
 /// <b>UI 名を含める理由</b>: 4 つの UI 版は設定を共有するため、どの版を起動しているかを画面から判別できるようにします。
 /// </remarks>

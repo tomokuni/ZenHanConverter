@@ -27,15 +27,12 @@
     - [1.3.3 `IUiDispatcher`](#133-iuidispatcher)
   - [1.4 変換ロジック（`EsUtil.ZenHanConverter.App.Core.Logic`）](#14-変換ロジックesutilzenhanconverterappcorelogic)
     - [1.4.1 `CharConverter : ITextConverter, IDisposable`](#141-charconverter--itextconverter-idisposable)
-  - [1.5 ウィンドウ位置補正（`EsUtil.ZenHanConverter.App.Core.Helpers`）](#15-ウィンドウ位置補正esutilzenhanconverterappcorehelpers)
-    - [1.5.1 `WindowPlacement`](#151-windowplacement)
-    - [1.5.2 `SplitLayout`](#152-splitlayout)
-  - [1.6 変更検出（`EsUtil.ZenHanConverter.App.Core.Logic`）](#16-変更検出esutilzenhanconverterappcorelogic)
-    - [1.6.1 `ClipboardChangeDetector`](#161-clipboardchangedetector)
-  - [1.7 ウィンドウの復元（`EsUtil.ZenHanConverter.App.Core.Native`）](#17-ウィンドウの復元esutilzenhanconverterappcorenative)
-    - [1.7.1 `ScreenVisibleArea`](#171-screenvisiblearea)
-  - [1.8 アイコンデータ（`EsUtil.ZenHanConverter.App.Core.Icons`）](#18-アイコンデータesutilzenhanconverterappcoreicons)
-    - [1.8.1 `FluentIconData`](#181-fluenticondata)
+  - [1.5 ヘルパー（`EsUtil.ZenHanConverter.App.Core.Helpers`）](#15-ヘルパーesutilzenhanconverterappcorehelpers)
+    - [1.5.1 `SplitLayout`](#151-splitlayout)
+  - [1.6 ウィンドウの復元（`EsUtil.ZenHanConverter.App.Core.Native`）](#16-ウィンドウの復元esutilzenhanconverterappcorenative)
+    - [1.6.1 `ScreenVisibleArea`](#161-screenvisiblearea)
+  - [1.7 アイコンデータ（`EsUtil.ZenHanConverter.App.Core.Icons`）](#17-アイコンデータesutilzenhanconverterappcoreicons)
+    - [1.7.1 `FluentIconData`](#171-fluenticondata)
 
 ## 1. 公開型一覧
 
@@ -219,29 +216,16 @@ UI スレッドへ処理を委譲する抽象です。 共有の提示層（`App
 #### 1.4.1 `CharConverter : ITextConverter, IDisposable`
 
 - `ConvertConfig Config { get; }`
-- `string Convert(string text)` — 設定に基づく全角/半角変換とユーザー定義置換
+- `string Convert(string text)` — 設定に基づく全角/半角変換とユーザー定義置換（EsUtil の `ZenHanConversionEngine` へ委譲）
 - `ConvertPairs GetConvertPairs()` — 現在の設定に基づく変換ペア生成（キャッシュ）
 
 変換の実行可否（`ConvertConfig.IsZenHanEnabled`）は**参照しません**。変換をスキップするか否かは呼び出し側（画面側）のポリシーです。現在の 4 つの UI 版（Avalonia UI・MewUI・WinUI 3・WinForms）は全角/半角変換を常に有効として扱います。
 
-### 1.5 ウィンドウ位置補正（`EsUtil.ZenHanConverter.App.Core.Helpers`）
+### 1.5 ヘルパー（`EsUtil.ZenHanConverter.App.Core.Helpers`）
 
-UI フレームワークに依存しないため Core に配置しています。座標は DIP の幾何型で扱います
-（型は `EsUtil.Platform.Core.Geometry` の `EsPoint` / `EsSize` / `EsRect` を使います）。
+UI フレームワークに依存しないため Core に配置しています。
 
-#### 1.5.1 `WindowPlacement`
-
-| メンバー | 型 | 説明 |
-| --- | --- | --- |
-| `ClampToVisibleArea(EsPoint saved, EsSize windowSize, EsRect visibleArea)` | `EsPoint` | 保存されたウィンドウ位置を表示領域内へ補正して返す |
-
-補正内容は次のとおりです。
-
-- 一部が表示領域外: はみ出した辺を表示領域の内側へ詰める
-- 完全に表示領域外: 原点（プライマリモニタの左上）へ移動
-- ウィンドウが表示領域より大きい: その軸の表示領域先頭へ寄せる
-
-#### 1.5.2 `SplitLayout`
+#### 1.5.1 `SplitLayout`
 
 上下 2 分割レイアウトの分割比率を扱う純粋ロジック。MewUI 版を除く各 UI のホーム画面が共有します
 （MewUI 版はフレームワーク標準の `SplitPanel` が分割を担うため参照しません）。
@@ -259,26 +243,14 @@ UI フレームワークに依存しないため Core に配置しています�
 
 `trackHeight` は上下 2 ペインの合計高さとし、分割バーの太さは含めません。
 
-### 1.6 変更検出（`EsUtil.ZenHanConverter.App.Core.Logic`）
-
-#### 1.6.1 `ClipboardChangeDetector`
-
-クリップボードのシーケンス番号を監視し、内容の変更を検出します。UI フレームワーク・タイマーに依存しないため、ポーリング間隔は呼び出し側が決めます。
-
-| メンバー | 型 | 説明 |
-| --- | --- | --- |
-| `ClipboardChangeDetector(Func<uint> readSequence)` | コンストラクター | シーケンス番号の読み取り関数を指定。構築時の値が初期値になる |
-| `HasChanged()` | `bool` | 前回の確認から変化していれば true を返し、内部状態を更新する |
-| `RecommendedPollIntervalMilliseconds` | `int`（const） | 推奨するポーリング間隔（250 ミリ秒）。各 UI のクリップボード監視タイマーが共有する単一所有元 |
-
-### 1.7 ウィンドウの復元（`EsUtil.ZenHanConverter.App.Core.Native`）
+### 1.6 ウィンドウの復元（`EsUtil.ZenHanConverter.App.Core.Native`）
 
 UI フレームワークに依存しないため Core に配置しています。Win32 の P/Invoke は `EsUtil.Platform.Core` が単一所有します。
 
-#### 1.7.1 `ScreenVisibleArea`
+#### 1.6.1 `ScreenVisibleArea`
 
 仮想画面（全モニタの外接矩形）に基づくウィンドウ位置の補正を提供します。
-`EsUtil.Platform.Core` の `WinVirtualScreen`（物理ピクセルの取得）と `WindowPlacement`（補正ロジック）を
+`EsUtil.Platform.Core` の `WinVirtualScreen`（物理ピクセルの取得）と `EsWindowPlacementMath`（補正ロジック）を
 組み合わせ、各 UI のウィンドウ復元処理から重複を排除します。 DPI スケールの正規化は
 `EsUtil.Platform.Core.Coord.DpiScaler.NormalizeScaling` が単一所有します。
 
@@ -286,16 +258,17 @@ UI フレームワークに依存しないため Core に配置しています�
 | --- | --- | --- |
 | `GetVisibleArea(double scale)` | `EsRect` | 仮想画面の外接矩形を DIP で取得。`scale` が 0 以下なら 100% とみなす |
 | `Clamp(EsPoint saved, EsSize windowSize, double scale)` | `EsPoint` | 保存されたウィンドウ位置を表示領域内へ補正して返す |
-| `ToPhysical(double dip, double scale)` | `int` | DIP を物理ピクセルへ換算（四捨五入）。丸め規則は `EsUtil.Platform.Core` の `EsPointInt.FromEsPoint` に従う |
+| `ToPhysical(double dip, double scale)` | `int` | DIP を物理ピクセルへ換算（四捨五入）。丸め規則は `EsUtil.Platform.Core` の `EsWindowPlacementMath` に従う |
 | `ToDip(int physical, double scale)` | `double` | 物理ピクセルを DIP へ換算 |
 
-### 1.8 アイコンデータ（`EsUtil.ZenHanConverter.App.Core.Icons`）
+### 1.7 アイコンデータ（`EsUtil.ZenHanConverter.App.Core.Icons`）
 
 UI フレームワークに依存しないため Core に配置しています。SVG ファイルをアイコン形状の唯一の定義元とし、`Icons` フォルダの SVG を埋め込みリソースとして登録します。
+SVG の読み込み（埋め込みリソースの検索・XML の解釈・パスデータの抽出・キャッシュ）は `EsUtil.Platform.Core` の `SvgIconSource` が単一所有します。
 
-#### 1.8.1 `FluentIconData`
+#### 1.7.1 `FluentIconData`
 
-Fluent Icons の SVG から抽出したパスデータ（`<path>` の `d` 属性の値）を提供します。形状の生成は各 UI フレームワーク側で行います（MewUI は `PathGeometry.Parse`、WinUI3 は `Geometry.Parse` など）。
+Fluent Icons の SVG から抽出したパスデータ（`<path>` の `d` 属性の値）を提供します。形状の生成は各 UI フレームワーク側で行います（Avalonia UI は `Geometry.Parse`、MewUI は `PathGeometry.Parse`、WinUI 3 は `SvgPathParser` / `SvgPathRasterizer` で画素へ展開して `ImageIcon` に渡す、WinForms は `SvgPathInterop` で `GraphicsPath` へ変換する）。
 
 | メンバー | 型 | 説明 |
 | --- | --- | --- |

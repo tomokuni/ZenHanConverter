@@ -51,7 +51,7 @@ UI フレームワークとして Avalonia UI（クロスプラットフォー�
 - AvaloniaUI.DiagnosticsSupport（Debug 構成のみ。廃止された `Avalonia.Diagnostics` は使用しません）
 - CommunityToolkit.Mvvm（変換設定・ViewModel）
 - Microsoft.Extensions.Hosting（DI）
-- EsUtil.Feature.ZenHan.Core（変換ペア。`src/App.Core` のパッケージ参照経由）
+- EsUtil.Feature.ZenHan.Core（変換エンジンと変換ペア。`src/App.Core` 経由）
 
 ## 3. 共有コア
 
@@ -66,7 +66,7 @@ flowchart LR
     AppMewUI[src/App.MewUI (MewUI)] -->|参照| Core[src/App.Core (UI 非依存)]
     AppWinUI3[src/App.WinUI3 (WinUI 3)] -->|参照| Core
     AppAvalonia[src/App.AvaloniaUI (Avalonia UI)] -->|参照| Core
-    Core -->|PackageReference| EsUtil[EsUtil.Feature.ZenHan.Core]
+    Core -->|ProjectReference（一時的）| EsUtil[EsUtil.Feature.ZenHan.Core]
     AppAvalonia -->|PackageReference| Avalonia[Avalonia UI]
 ```
 
@@ -144,14 +144,14 @@ src/App.AvaloniaUI
 │   ├── MessageDialog.axaml(.cs)
 │   └── Controls/
 │       └── CategorySection.axaml(.cs)
-└── (変換カテゴリ定義は src/App.Core/Models/SegmentDefinitions、ウィンドウ位置補正は src/App.Core/Helpers/WindowPlacement が所有)
+└── (変換カテゴリ定義は src/App.Core/Models/SegmentDefinitions、ウィンドウ位置補正は EsUtil.Platform.Core の EsWindowPlacementMath が所有)
 ```
 
 ## 6. コンポーネント構成
 
 | コンポーネント | 責務 |
 | --- | --- |
-| `ClipboardService` | クリップボード読み書き・変更監視（ポーリング）。Win32 P/Invoke は Core.Native、変更検出は Core.Logic の ClipboardChangeDetector へ委譲 |
+| `ClipboardService` | クリップボード読み書き・変更監視（ポーリング）。Win32 P/Invoke と変更検出は `EsUtil.Platform.Core` の `WinClipboard` / `WinClipboardChangeDetector` へ委譲 |
 | `AvaloniaUiDispatcher` | `Dispatcher.UIThread` を用いた `IUiDispatcher` の実装（共有の `HomeViewModel` が UI スレッドへ処理を戻すための境界） |
 | `INavigationService` / `NavigationService` | タグからビューを解決し、キャッシュして再利用。事前生成（PreloadView）にも対応 |
 | `MainWindowViewModel` | ナビゲーション項目と選択状態の保持、選択項目に対応する画面の解決、タイトルバーが参照する設定の公開 |
@@ -268,8 +268,8 @@ sequenceDiagram
 ## 12. アイコンアセット
 
 使用するアイコンの形状は SVG ファイル（Fluent Icons 24px regular）を唯一の定義元とし、パスデータの二重管理を排除します。
-SVG は `src/App.Core/Icons` が埋め込みリソースとして所有し、`EsUtil.ZenHanConverter.App.Core.Icons.FluentIconData` が初回アクセス時に
-ファイル名一致で読み込み、パスデータ（d 属性の値）を抽出して保持します。
+SVG は `src/App.Core/Icons` が埋め込みリソースとして所有し、`EsUtil.ZenHanConverter.App.Core.Icons.FluentIconData` が `EsUtil.Platform.Core` の `SvgIconSource` を通じて
+初回アクセス時にパスデータ（d 属性の値）を抽出して保持します。
 Avalonia 側の `FluentIcons` がそのパスデータを `Geometry.Parse` でベクター形状へ変換して保持します。
 アイコンデータを Core に置くことで 3 つの UI で同じアイコン形状を利用できます。
 

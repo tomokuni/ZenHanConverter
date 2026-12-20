@@ -80,8 +80,8 @@ UI フレームワークとして WinUI 3（Windows App SDK）を使用します
 - CommunityToolkit.Mvvm（変換設定・ViewModel）
 - CommunityToolkit.WinUI.Controls.*（Segmented / SettingsControls / Primitives）
 - CommunityToolkit.WinUI.UI.Controls.DataGrid
-- EsUtil.Ui.WinUI3.ColumnPacking（パッケージ参照。マルチカラム配置パネル `ColumnPackingPanel`）
-- EsUtil.Ui.WinUI3.Interop（Windows App Runtime の確認と導入 `WindowsAppRuntimeBootstrap`）
+- EsUtil.Ui.WinUI3.ColumnPacking（プロジェクト参照。マルチカラム配置パネル `ColumnPackingPanel`）
+- EsUtil.Ui.WinUI3.Interop（プロジェクト参照。Windows App Runtime の確認と導入 `WindowsAppRuntimeBootstrap`）
 - Microsoft.Extensions.Hosting（DI）
 
 マルチカラム配置パネルは `EsUtil.Ui.WinUI3.ColumnPacking` の `ColumnPackingPanel` を使います（同梱ソースは持ちません）。
@@ -481,7 +481,7 @@ DI コンテナへのサービス登録拡張メソッド。
 ### 5.14 マルチカラム配置パネル（`EsUtil.Ui.WinUI3.ColumnPacking.ColumnPackingPanel`）
 
 子要素を縦方向の複数列へ配置し、配置に必要なサイズを算出するパネル。`ItemsControl` の `ItemsPanel` を置き換えられます。
-**同梱ソースは持たず**、EsUtil のパネルをパッケージ参照で使います（配置計算は `EsUtil.Feature.ColumnPacking.Core` が単一所有）。
+**同梱ソースは持たず**、EsUtil のパネルをプロジェクト参照で使います（EsUtil の未公開 API を使うため一時的。配置計算は `EsUtil.Feature.ColumnPacking.Core` が単一所有）。
 
 **プロパティ**:
 
@@ -502,16 +502,16 @@ DI コンテナへのサービス登録拡張メソッド。
 
 #### 5.15.1 `FluentIcons` class
 
-Core の SVG パスデータ（`FluentIconData`）から WinUI のアイコン形状（`Geometry`）を生成します。
+Core の SVG パスデータ（`FluentIconData`）から WinUI のアイコン画像（`ImageSource`）を生成します。
 
 **プロパティ**:
 
-- `Geometry ConvertRange` — ホーム項目用の「Convert Range」アイコン形状（初回アクセスのみ生成）
-- `Geometry Settings` — 設定項目用の「Settings」アイコン形状（初回アクセスのみ生成）
+- `ImageSource ConvertRange` — ホーム項目用の「Convert Range」アイコン画像（初回アクセスのみ生成）
+- `ImageSource Settings` — 設定項目用の「Settings」アイコン画像（初回アクセスのみ生成）
 
 **注意点**:
 
-- WinUI の `Geometry` には静的 `Parse` がないため、XAML の型変換（`XamlBindingHelper.ConvertValue`）でパスデータを形状化します
+- 解析は EsUtil の `SvgPathParser`、画素への展開は `SvgPathRasterizer` が行い、`WriteableBitmap` に書き込んだ画像を `ImageIcon` で描画します（XAML の型変換は使いません）
 - MewUI 版と同じ SVG を共有するため、両 UI のアイコンが一致します
 
 ---
@@ -530,7 +530,7 @@ SegmentedItem の有効/無効状態に応じたスタイルセレクター。
 
 - `SegmentDefinitions` — 変換カテゴリのセグメント定義（`Core.Models`）
 - `INavigationService` を除くコア抽象（`Core.Interfaces` の `IClipboardService` / `ITextConverter`）
-- 変換エンジン（`Core.Logic.CharConverter`）とモデル（`Core.Models`）
+- 変換ロジック（`Core.Logic.CharConverter`。 変換は EsUtil の `ZenHanConversionEngine` へ委譲）とモデル（`Core.Models`）
 
 ---
 
@@ -653,12 +653,12 @@ WinUI の `AppWindow.Position` / `Size` は物理ピクセルを扱うため、�
 
 ## 11. パフォーマンス向上施策
 
-- **変換ペアのキャッシュ**: `CharConverter._cachedPairs` により Config 変更時のみ再計算
+- **変換ペアのキャッシュ**: `CharConverter` は Config の変更時に EsUtil の変換エンジンを作り直し、`ZenHanConversionEngine` が変換ペアをキャッシュします
 - **メタデータ駆動の DRY 設計**: `ConvertConfig.Mode.All` 配列からコピー/比較/全角設定のアクション配列を動生成
 - **FrozenDictionary**: ページマップと組み込みプリセットの高速ルックアップ
 - **デバウンス保存**: 300ms のデバウンスで不要なファイル書き込みを抑制
 - **型安全なモードアクセサ**: `ConvertConfig.Mode`（`ModePropDef`）でプロパティ名文字列・リフレクションを排除
-- **GeneratedRegex**: 連続スペース検出の正規表現をコンパイル時生成
+- **GeneratedRegex**: 連続スペース検出の正規表現は EsUtil の `ZenHanConversionEngine` がコンパイル時に生成
 - **SettingsPage の事前生成**: NavigationService.Initialize で DispatcherQueue.Low 優先度で非同期にページインスタンスを事前生成
 
 ## 12. 依存関係
@@ -669,8 +669,8 @@ WinUI の `AppWindow.Position` / `Size` は物理ピクセルを扱うため、�
 | --- | --- | --- |
 | プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
-| パッケージ | `EsUtil.Ui.WinUI3.ColumnPacking` | マルチカラム配置パネル（配置計算は `EsUtil.Feature.ColumnPacking.Core`） |
-| パッケージ | `EsUtil.Ui.WinUI3.Interop` | Windows App Runtime の確認と導入・UI 型との相互変換 |
+| プロジェクト | `EsUtil.Ui.WinUI3.ColumnPacking` | マルチカラム配置パネル（配置計算は `EsUtil.Feature.ColumnPacking.Core`。 EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
+| プロジェクト | `EsUtil.Ui.WinUI3.Interop` | Windows App Runtime の確認と導入・UI 型との相互変換（同上） |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
 | パッケージ | `CommunityToolkit.WinUI.Controls.*` / `CommunityToolkit.WinUI.UI.Controls.DataGrid` | Segmented / SettingsControls / Primitives / DataGrid |
 | パッケージ | `Microsoft.Extensions.Hosting` | DI コンテナ |
@@ -688,7 +688,7 @@ flowchart TD
     V["Views（MainWindow / HomePage / SettingsPage）"] --> VM["ViewModels（Presentation）"]
     VM --> C["Core（変換ロジック・設定モデル）"]
     S["Services（Clipboard / Navigation / UiDispatcher）"] --> VM
-    E["EsUtil.Ui.WinUI3.*（パッケージ）"] --> V
+    E["EsUtil.Ui.WinUI3.*（プロジェクト参照）"] --> V
 ```
 
 ## 14. コンポーネント

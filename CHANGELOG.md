@@ -3,6 +3,14 @@
 本プロジェクトの**利用者に影響する変更**を時系列で記録します。 版は人が決めます（自動採番しません）。
 リリースの手順は [`.github/リリース規約.md`](.github/リリース規約.md) を参照してください。
 
+## 未リリース
+
+### 変更
+
+- **変換ロジックの本体を EsUtil の変換エンジンへ移しました**。 `CharConverter` は `ConvertConfig` の設定を `EsUtil.Feature.ZenHan.Core` の `ZenHanConversionOptions` へ写し、`ZenHanConversionEngine` へ委譲します。 利用者に見える変換結果の変化はありません。
+- **`ZenHanConverterExtensions` を削除しました**。 変換ペアの解決は EsUtil の `ZenHanConversionEngine` が担います。
+- **共通処理を EsUtil の API へ置き換えました**。 SVG アイコンの読み込みを `SvgIconSource` へ、WinUI 3 のアイコン描画を `SvgPathParser` / `SvgPathRasterizer` と `ImageIcon` へ、ウィンドウ位置補正を `EsWindowPlacementMath` へ、Win32 のウィンドウ操作を `WinWindowDrag` / `WinWindowDpi` へ、クリップボード変更検出を `WinClipboardChangeDetector` へ移しました。 利用者に見える動作の変化はありません。 未公開 API を使うため、EsUtil は一時的にプロジェクト参照としています。
+
 ## 0.7.7（2026-12-19）
 
 ### 変更

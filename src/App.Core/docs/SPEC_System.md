@@ -24,8 +24,8 @@ UI フレームワークに依存しないため、4 つの UI 版（Avalonia UI
 
 - .NET 11
 - CommunityToolkit.Mvvm
-- EsUtil.Feature.ZenHan.Core（パッケージ参照。全角/半角変換ペア）
-- EsUtil.Platform.Core（パッケージ参照。幾何型・DPI 換算・Win32 のクリップボード／仮想画面）
+- EsUtil.Feature.ZenHan.Core（プロジェクト参照。全角/半角変換エンジンと変換ペア）
+- EsUtil.Platform.Core（プロジェクト参照。幾何型・DPI 換算・ウィンドウ位置補正・SVG の読み込み・Win32 のクリップボード／仮想画面）
 - Win32 API（P/Invoke は EsUtil.Platform.Core が単一所有。UI フレームワーク非依存）
 - Fluent Icons の SVG アセット（埋め込みリソース。パスデータは UI フレームワーク非依存の文字列として提供）
 
@@ -36,13 +36,13 @@ src/App.Core
 ├── Enums/        変換モード列挙型（値オブジェクト）
 ├── Models/       データモデル（ConvertConfig ほか）と変換カテゴリ定義（SegmentDefinitions）
 ├── Interfaces/   抽象化（DIP 用）
-├── Logic/        変換ロジック（CharConverter）と変更検出（ClipboardChangeDetector）
-├── Helpers/      変換ペア解決拡張、ウィンドウ位置補正、上下分割比率
-├── Native/       仮想画面と DIP ⇔ 物理ピクセルの換算（Win32 の呼び出しは EsUtil.Platform.Core）
-└── Icons/        Fluent Icons の SVG アセットとパスデータ提供
+├── Logic/        変換ロジック（CharConverter。変換は EsUtil の変換エンジンへ委譲）
+├── Helpers/      版の整形、上下分割比率
+├── Native/       仮想画面と DIP ⇔ 物理ピクセルの換算（補正は EsUtil.Platform.Core に委譲）
+└── Icons/        Fluent Icons の SVG アセットとパスデータ提供（読み込みは EsUtil.Platform.Core に委譲）
 ```
 
-依存方向は単一方向（Helpers → Enums/Models/EsUtil.Platform.Core、Logic → Enums/Models/Helpers/Interfaces、Native → EsUtil.Platform.Core、Icons → なし）です。
+依存方向は単一方向（Helpers → なし、Logic → Enums/Models/Interfaces/EsUtil.Feature.ZenHan.Core、Native → EsUtil.Platform.Core、Icons → EsUtil.Platform.Core）です。
 各 UI（`src/App.AvaloniaUI` / `src/App.MewUI` / `src/App.WinUI3` / `src/App.WinForms`）は `Interfaces` と `Logic`・`Models`・`Helpers`・`Native`・`Icons` を参照します（`INavigationService` は UI 要素を返すため App 層に配置）。
 
 ## 4. クラス図
@@ -123,10 +123,16 @@ classDiagram
         +ConvertRange string
         +Settings string
     }
+    class ZenHanConversionEngine {
+        +Convert(string) string
+        +GetConvertPairs() ConvertPairs
+    }
     CharConverter ..|> ITextConverter
     ConvertConfig --|> SettingsPersistenceBase~T~
     CharConverter --> ConvertConfig
+    CharConverter --> ZenHanConversionEngine : 変換を委譲
     CharConverter ..> ReplacePair
+    ConvertConfig ..> ReplacePair
     SegmentDefinitions ..> SegmentDefine
     SegmentDefine ..> ModePropDef
     SegmentDefine ..> SegmentItem
@@ -146,10 +152,10 @@ flowchart TD
 `CharConverter.Convert` の処理順序:
 
 1. null / 空文字チェック
-2. 全角/半角変換（常に実行）
-3. ユーザー定義置換（常に適用）
+2. `ConvertConfig` のモード設定を EsUtil の `ZenHanConversionOptions` へ写し、`ZenHanConversionEngine.Convert` へ委譲する（正規化・変換ペアによる置換・連続スペースの整形・ユーザー定義の置換ルールをこの順に適用する）
+3. 上記は常に実行する（`ConvertConfig.IsZenHanEnabled` は参照しない）
 
-ユーザー定義置換のうち正規表現の規則は、**パターンごとに 1 回だけ組み立てた `Regex` を使い回します**（`Regex.Replace(string, string, string, …)` は呼び出しのたびにパターンを解析します。 クリップボードの変換は 1 文字ごとに走るため、規則の数だけ解析が積み上がります）。 不正なパターンは初回に判定して「置換しない」で固定します（毎回例外を投げ直しません）。
+ユーザー定義置換のうち正規表現の規則は、変換エンジンが**パターンごとに 1 回だけ組み立てた `Regex` を使い回します**。 一致判定のタイムアウトは `RegexSettings.MatchTimeout` を `ZenHanConversionOptions.RegexMatchTimeout` へ渡します。 不正なパターンは変換エンジンが初回に判定して「置換しない」で固定します（毎回例外を投げ直しません）。
 
 変換を実行するか否かは呼び出し側（画面側）のポリシーです。`ConvertConfig.IsZenHanEnabled` は 4 つの UI 版（Avalonia UI・MewUI・WinUI 3・WinForms）とも参照せず、変換エンジンも参照しません。
 
@@ -165,20 +171,20 @@ flowchart TD
 
 | テスト | 対象 |
 | --- | --- |
-| `Logic/CharConverterTests` | 変換モード別の変換、置換ルール、ペアのキャッシュと破棄 |
+| `Logic/CharConverterTests` | 変換モード別の変換（EsUtil の変換エンジンへの委譲）、置換ルール、ペアのキャッシュと破棄 |
 | `Models/ConvertConfigTests` | 既定値、`Mode` アクセサ、プリセット、エクスポート/インポート |
 | `Models/ReplacePairTests` | 検証ロジックと値の等価性 |
 | `Models/SegmentItemTests` | `SegmentItem` / `SegmentDefine` の値の保持 |
 | `Models/AppSettingTests` | 既定値と JSON からの復元 |
 | `Models/SettingsPersistenceBaseTests` | JSON 入出力とリソース解放 |
 | `Models/SegmentDefinitionsTests` | セグメント定義の項目・ラベル・モード接続 |
-| `test/App.Core/Helpers/ZenHanConverterExtensionsTests.cs` | モード別の変換ペア解決 |
-| `test/App.Core/Helpers/WindowPlacementTests.cs` | 表示領域内への位置補正（純粋ロジック） |
-| `test/App.Core/Helpers/SplitLayoutTests.cs` | 上下分割比率の換算と上下限の補正（純粋ロジック） |
-| `Logic/ClipboardChangeDetectorTests` | シーケンス番号による変更検出 |
+| `Helpers/AppVersionTests` | アプリの版と EsUtil の版の整形 |
+| `Helpers/SplitLayoutTests` | 上下分割比率の換算と上下限の補正（純粋ロジック） |
+| `Native/ScreenVisibleAreaTests` | DIP ⇔ 物理ピクセルの換算と丸め規則 |
 | `Icons/FluentIconDataTests` | SVG パスデータの抽出とキャッシュ |
 
-クリップボードと仮想画面の Win32 実装（`EsUtil.Platform.Core`）は、EsUtil 側の `WinClipboardTests` が検証します。
+変換の規則（モード別の変換・置換ルール・正規表現の扱い）は、EsUtil 側の `ZenHanConversionEngineTests` が検証します。
+クリップボードと仮想画面の Win32 実装（`EsUtil.Platform.Core`）は、EsUtil 側のテストが検証します。
 
 ## 8. 依存関係
 
@@ -186,8 +192,8 @@ flowchart TD
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| パッケージ | `EsUtil.Feature.ZenHan.Core` | 変換ペア・記号表（変換の定義） |
-| パッケージ | `EsUtil.Platform.Core` | 幾何型・DPI 換算・Win32 のクリップボード／仮想画面 |
+| プロジェクト | `EsUtil.Feature.ZenHan.Core` | モード変換エンジン・変換ペア・記号表（EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
+| プロジェクト | `EsUtil.Platform.Core` | 幾何型・DPI 換算・ウィンドウ位置補正・SVG の読み込み・Win32 のクリップボード／仮想画面（同上） |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
 | パッケージ | `Microsoft.Extensions.Logging` / `Serilog` / `Serilog.Extensions.Logging` / `Serilog.Sinks.File` | ログの出力とファイル書き込み |
 

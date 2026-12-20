@@ -51,7 +51,7 @@ UI フレームワークの型を一切参照せず、`src/App.Core` と `Commun
 ┌───────────────────────────▼──────────────────────────────────┐
 │ Core 層（UI フレームワーク非依存）                            │
 │   ConvertConfig / SegmentDefinitions / CharConverter          │
-│   WindowPlacement / ScreenVisibleArea / CharConverter ほか    │
+│   ScreenVisibleArea / FluentIconData ほか                     │
 └──────────────────────────────────────────────────────────────┘
 ```
 

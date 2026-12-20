@@ -46,7 +46,7 @@
 
 ZenHanConverter は Windows デスクトップの全角/半角変換アプリである（実行ファイルは Avalonia UI 版・MewUI 版・WinUI 3 版・WinForms 版の 4 つ）。
 
-**再利用可能な層（共通基盤・変換の定義・UI コントロール）は隣のリポジトリ [`EsUtil`](../../EsUtil/README.md) へ分離されている**。 本ソリューションはそれを**公開パッケージ（`PackageReference`）**で参照する（版は `EsUtilVersion` が単一所有する。 [`.github/依存関係.md`](依存関係.md) §2）。
+**再利用可能な層（共通基盤・変換の定義・UI コントロール）は隣のリポジトリ [`EsUtil`](../../EsUtil/README.md) へ分離されている**。 本ソリューションはそれを通常は**公開パッケージ（`PackageReference`）**で参照する（版は `EsUtilVersion` が単一所有する。 [`.github/依存関係.md`](依存関係.md) §2）。 現在は EsUtil の未公開 API を使うため、**一時的に `ProjectReference`** で参照している。
 
 | 区分 | プロジェクト | 所在 |
 | --- | --- | --- |

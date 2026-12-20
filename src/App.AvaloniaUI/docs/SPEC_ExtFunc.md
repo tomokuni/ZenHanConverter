@@ -119,7 +119,7 @@
 
 #### 2.3.3 `ClipboardService : IClipboardService`
 
-クリップボードの読み書きと変更監視。読み書きは `EsUtil.Platform.Core` の `WinClipboard`、変更検出は Core の `ClipboardChangeDetector` へ委譲し、`DispatcherTimer` でポーリングします。
+クリップボードの読み書きと変更監視。読み書きは `EsUtil.Platform.Core` の `WinClipboard`、変更検出は `EsUtil.Platform.Core` の `WinClipboardChangeDetector` へ委譲し、`DispatcherTimer` でポーリングします。
 
 - `event EventHandler<EventArgs>? ContentChanged` — 内容変更イベント（UI スレッドで発行）
 - `Task<string?> GetTextAsync()` / `void SetText(string text)` / `void Flush()`
@@ -133,7 +133,7 @@
 
 #### 2.4.1 `FluentIcons` static class
 
-Core のパスデータから Avalonia のアイコン形状を提供します。パスデータは Core の `FluentIconData` が単一所有し、初回アクセス時に一度だけ生成します。
+Core のパスデータから Avalonia のアイコン形状を提供します。パスデータは Core の `FluentIconData`（読み込みは `EsUtil.Platform.Core` の `SvgIconSource`）が単一所有し、初回アクセス時に一度だけ生成します。
 
 - `Geometry ConvertRange` — ホーム項目用の「Convert Range」アイコン形状
 - `Geometry Settings` — 設定項目用の「Settings」アイコン形状

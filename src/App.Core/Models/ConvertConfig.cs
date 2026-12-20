@@ -205,7 +205,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
     public partial bool IsZenHanEnabled { get; set; }
 
     /// <summary>数字（0-9）の変換モードを取得または設定します。</summary>
-    /// <remarks>全角数字「１２３」と半角数字「123」の相互変換方向を指定します。CharConverter の SymbolMap で参照されます。</remarks>
+    /// <remarks>全角数字「１２３」と半角数字「123」の相互変換方向を指定します。CharConverter が変換エンジンの設定へ写します。</remarks>
     [ObservableProperty]
     public partial ZenHanMode ConvertModeNumber { get; set; } = ZenHanMode.None;
 
@@ -215,7 +215,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
     public partial ZenHanMode ConvertModeAlphabet { get; set; } = ZenHanMode.None;
 
     /// <summary>丸括弧（）の変換モードを取得または設定します。</summary>
-    /// <remarks>全角括弧「（）」と半角括弧「()」の相互変換方向を指定します。CharConverter では IsPair=true として左右同時に処理されます。</remarks>
+    /// <remarks>全角括弧「（）」と半角括弧「()」の相互変換方向を指定します。左右の括弧をまとめて同じ方向へ変換します。</remarks>
     [ObservableProperty]
     public partial ZenHanMode ConvertModeSymbolParenthesis { get; set; } = ZenHanMode.None;
 
@@ -413,7 +413,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
     public partial ZenHanEtcSpecial ConvertModeEtcMultiSpace { get; set; } = ZenHanEtcSpecial.None;
 
     /// <summary>ユーザー定義の置換ルール一覧。</summary>
-    /// <remarks>設定画面の DataGrid で編集され、CharConverter.ApplyUserReplacements で変換時に適用されます。</remarks>
+    /// <remarks>設定画面の DataGrid で編集され、CharConverter が変換エンジンの置換ルールとして変換時に適用します。</remarks>
     [ObservableProperty]
     public partial List<ReplacePair> ReplacePairs { get; set; } = [];
 
