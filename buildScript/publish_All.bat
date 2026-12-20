@@ -6,12 +6,20 @@ rem ============================================================
 rem  ZenHanConverter (all UI) publish script
 rem
 rem  ASCII only.  The UI-specific scripts own publish behavior and output paths.
-rem  This script executes those scripts in sequence and stops at the first failure.
+rem  This script deletes all existing intermediate files (bin / obj) first, then
+rem  executes those scripts in sequence and stops at the first failure.
 rem
 rem  Usage:
 rem    call publish_All.bat [rid]
 rem  Default RID: win-x64
 rem ============================================================
+
+echo [INFO] Deleting all intermediate files (bin / obj)
+pwsh -NoProfile -File "%~dp0clean_intermediates.ps1"
+if errorlevel 1 (
+    echo [ERROR] Failed to delete intermediate files.
+    exit /b 1
+)
 
 set "RID=%~1"
 if not defined RID set "RID=win-x64"

@@ -26,8 +26,9 @@
 │   ├── verify/                    # 合否を出すスクリプト（verify.ps1 が唯一の入口。 verifyDocs / verifyPublish / verifyInfoStyle / VerifyCommon / verify-release-version / markdownlint.json）
 │   └── scripts/                   # 状態を作る操作（version.ps1（バージョン規則） / set-version.ps1 / show-current-versions.ps1 / updateLocks.ps1 / generateSbom.ps1 / installWindowsAppRuntime.ps1）
 ├── buildScript/             # 配布物を作る手順（リポジトリルートを基準に動作する）
+│   ├── clean_intermediates.ps1     # 中間ファイル（bin / obj）をすべて削除する
 │   ├── publish_ui.bat              # 発行の共通手順（UI ごとのスクリプトから呼ぶ）
-│   ├── publish_All.bat             # 4 UI の発行を順に実行する
+│   ├── publish_All.bat             # 中間ファイルを削除してから、4 UI の発行を順に実行する
 │   ├── publish_MewUI.bat           # MewUI 版（Native AOT）
 │   ├── publish_WinUI3.bat          # WinUI 3 版（Native AOT + ネイティブ DLL + XAML リソース）
 │   ├── publish_AvaloniaUI.bat      # Avalonia UI 版（Native AOT + ネイティブ DLL）
@@ -169,13 +170,15 @@ dotnet run --project src/App.WinForms/App.WinForms.csproj
 
 | スクリプト（`buildScript/` 配下） | 対象 | 方式 | 出力先 | 出力物 |
 | --- | --- | --- | --- | --- |
-| `publish_All.bat` | 4 UI | 個別スクリプトを順に実行 | 各 UI の出力先 | 各 UI の配布物 |
+| `publish_All.bat` | 4 UI | 最初に中間ファイル（`bin` / `obj`）をすべて削除し、個別スクリプトを順に実行 | 各 UI の出力先 | 各 UI の配布物 |
 | `publish_MewUI.bat` | MewUI 版 | Native AOT（`aot`） | `publish\mewui-<RID>-aot\` | exe 1 個 |
 | `publish_WinUI3.bat` | WinUI 3 版 | Native AOT（`aot`） | `publish\winui3-<RID>-aot\` | exe 1 個 + ネイティブ DLL 3 個 + XAML リソース |
 | `publish_AvaloniaUI.bat` | Avalonia UI 版 | Native AOT（`aot`） | `publish\avaloniaui-<RID>-aot\` | exe 1 個 + ネイティブ DLL |
 | `publish_WinForms.bat` | WinForms 版 | 自己完結＋単一ファイル（`single`） | `publish\winforms-<RID>-single\` | exe 1 個 |
 
 - 第 1 引数に RID を渡すと対象を変更できます（既定: `win-x64`）。 `publish_All.bat` にも同じ RID を渡し、4 UI を順に発行します。
+- `publish_All.bat` は実行の最初に全プロジェクトの中間ファイル（`bin` / `obj`）を削除します（`buildScript/clean_intermediates.ps1`）。 各 `publish_<UI>.bat` のビルドと VS Code のデバッグ実行（`.vscode/launch.json` の `preLaunchTask`）は増分ビルド（`dotnet publish` / `dotnet build` の既定）で行います。
+- 中間ファイルだけを削除したい場合は `pwsh -NoProfile -File buildScript\clean_intermediates.ps1` を実行するか、`.vscode/launch.json` の先頭にある「クリーン: 中間ファイルをすべて削除」を実行します。
 - MewUI 版は Native AOT のため完全な単一バイナリです。
 - WinUI 3 版は発行時に Windows App SDK の未使用ペイロード（AI / ML / Search / Widgets / WebView2 / `UniversalBGTask.dll`、`WebView2Loader.dll` を含む）を自動除外します（削減量は `.github/verify/verifyPublish.ps1` が実測して表示します。詳細は `src/App.WinUI3/docs/SPEC_System.md`）。
 - WinUI 3 版は Native AOT で発行します（Windows App Runtime は同梱しないため、exe 単体ではなくフォルダー単位で配布します。詳細は `src/App.WinUI3/docs/SPEC_System.md`）。

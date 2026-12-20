@@ -93,7 +93,7 @@ cmd /c buildScript\publish_WinUI3.bat
 cmd /c buildScript\publish_WinForms.bat
 ```
 
-出力先は `publish/<UI>-win-x64-<方式>` です（方式の選択と制約は [`.github/リリース規約.md`](.github/リリース規約.md) が単一所有します）。
+出力先は `publish/<UI>-win-x64-<方式>` です（方式の選択と制約は [`.github/リリース規約.md`](.github/リリース規約.md) が単一所有します）。 `publish_All.bat` は実行の最初に中間ファイル（`bin` / `obj`）をすべて削除します。個別のバッチのビルドは増分ビルドです。
 
 ### 4.3 検証（変更をコミットする前）
 
