@@ -345,12 +345,21 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
+      "esutil.feature.columnpacking.core": {
+        "type": "Project"
+      },
+      "esutil.feature.zenhan.core": {
+        "type": "Project"
+      },
+      "esutil.platform.core": {
+        "type": "Project"
+      },
       "ZenHanConverter.App.Core": {
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.ZenHan.Core": "[0.14.0, )",
-          "EsUtil.Platform.Core": "[0.14.0, )",
+          "EsUtil.Feature.ZenHan.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
@@ -369,7 +378,7 @@
         "dependencies": {
           "Aprillz.MewUI.Windows": "[0.23.0, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.ColumnPacking.Core": "[0.14.0, )",
+          "EsUtil.Feature.ColumnPacking.Core": "[0.15.0, )",
           "Microsoft.Extensions.Hosting": "[11.0.1, )",
           "ZenHanConverter.App.Core": "[0.7.7, )",
           "ZenHanConverter.App.Core.Presentation": "[0.7.7, )"
@@ -393,24 +402,6 @@
         "requested": "[8.4.2, )",
         "resolved": "8.4.2",
         "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
-      },
-      "EsUtil.Feature.ColumnPacking.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
-        "resolved": "0.14.0",
-        "contentHash": "31kU6sC76A0+qqFLtRr6RsxeH198c3VfdP33TOaiVYmaZnBrQyAgh828GQh8GrtsyWcK3B43kDRoSX8kzywfKA=="
-      },
-      "EsUtil.Feature.ZenHan.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
-        "resolved": "0.14.0",
-        "contentHash": "Lv/HgxfxoMs6YN7DuhMfBOOSP7sMjdOsv4xZeCmkkqhg2ToJweHjhcz/q/mUrvzGpsAzsg3c6mXyaf7QhoQPZQ=="
-      },
-      "EsUtil.Platform.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
-        "resolved": "0.14.0",
-        "contentHash": "9H/s1r8WgJibIjxjS+UO5xlheF2IY/BGxmZUGYcpNSwVxO9isqdKcw214FU278degZ8zaFHC93KYVATzR6xV5w=="
       },
       "Microsoft.Extensions.Hosting": {
         "type": "CentralTransitive",

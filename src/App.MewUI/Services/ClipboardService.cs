@@ -1,5 +1,4 @@
 using EsUtil.ZenHanConverter.App.Core.Interfaces;
-using EsUtil.ZenHanConverter.App.Core.Logic;
 using EsUtil.Platform.Core.Native.Win;
 using Aprillz.MewUI;
 using System;
@@ -16,7 +15,7 @@ namespace EsUtil.ZenHanConverter.App.MewUI.Services;
 /// 特徴: <br/>
 /// - IClipboardService インターフェース実装（DIP）<br/>
 /// - NativeAOT 対応（EsUtil.Platform.Core の WinClipboard へ委譲）<br/>
-/// - 変更検出は Core の ClipboardChangeDetector へ委譲<br/>
+/// - 変更検出は Core の WinClipboardChangeDetector へ委譲<br/>
 /// - DispatcherTimer によるポーリングでクリップボード変更を検出<br/>
 /// - アクセス拒否時などは握り潰してアプリ動作を継続<br/><br/>
 /// 注意点: <br/>
@@ -25,7 +24,7 @@ namespace EsUtil.ZenHanConverter.App.MewUI.Services;
 public sealed class ClipboardService : IClipboardService
 {
     /// <summary>ポーリング間隔（ミリ秒）。Core の変更検出器が推奨値を単一所有します。</summary>
-    private const int PollIntervalMilliseconds = ClipboardChangeDetector.RecommendedPollIntervalMilliseconds;
+    private const int PollIntervalMilliseconds = WinClipboardChangeDetector.RecommendedPollIntervalMilliseconds;
 
     /// <summary>クリップボード内容変更イベント。</summary>
     public event EventHandler<EventArgs>? ContentChanged;
@@ -36,7 +35,7 @@ public sealed class ClipboardService : IClipboardService
 
 
     /// <summary>クリップボード内容の変更検出器。</summary>
-    private readonly ClipboardChangeDetector _changeDetector;
+    private readonly WinClipboardChangeDetector _changeDetector;
 
     /// <summary>クリップボード変更監視のタイマー。</summary>
     private readonly DispatcherTimer _timer = new()

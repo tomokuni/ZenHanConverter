@@ -6,15 +6,15 @@
     <AssemblyName>ZenHanConverter.App.Core</AssemblyName>
     <Description>Core logic, models and platform APIs for ZenHanConverter (UI framework agnostic)</Description>
     <Copyright>Copyright (c) 2025</Copyright>
-    <!-- Win32 P/Invoke（LibraryImport ソース生成）が unsafe コードを生成するため許可する -->
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <!-- 変換ペアと Win32 実装は EsUtil の公開パッケージが単一所有する（版は Directory.Packages.props） -->
-    <PackageReference Include="EsUtil.Feature.ZenHan.Core" />
-    <PackageReference Include="EsUtil.Platform.Core" />
+    <!-- 一時的にプロジェクト参照（EsUtil の未公開 API を使うため） -->
+    <ProjectReference Include="..\..\..\EsUtil\EsUtil\Feature.ZenHan.Core\src\EsUtil.Feature.ZenHan.Core.csproj" />
+    <!-- 一時的にプロジェクト参照（EsUtil の未公開 API を使うため） -->
+    <ProjectReference Include="..\..\..\EsUtil\EsUtil\Platform.Core\src\EsUtil.Platform.Core.csproj" />
     <!-- ログ（出力先・ファイル名・レベルの表記は .github/ログ規約.md が単一所有する） -->
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Extensions.Logging" />

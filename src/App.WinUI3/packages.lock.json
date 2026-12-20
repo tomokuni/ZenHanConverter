@@ -47,29 +47,6 @@
           "Microsoft.WindowsAppSDK": "1.0.0"
         }
       },
-      "EsUtil.Ui.WinUI3.ColumnPacking": {
-        "type": "Direct",
-        "requested": "[0.14.0, )",
-        "resolved": "0.14.0",
-        "contentHash": "zH8N9/jZZalNc0+JnrPdqMZw1aZDbPzmk02ofbzOxJ5iPAOuRE5ZoE72+X8mt+ttgDgBQhrRbG7Y7bue/VamMA==",
-        "dependencies": {
-          "EsUtil.Feature.ColumnPacking.Core": "0.14.0",
-          "EsUtil.Platform.Core": "0.14.0",
-          "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
-          "Microsoft.WindowsAppSDK": "2.0.1"
-        }
-      },
-      "EsUtil.Ui.WinUI3.Interop": {
-        "type": "Direct",
-        "requested": "[0.14.0, )",
-        "resolved": "0.14.0",
-        "contentHash": "qzYo7BlkpoM8utNAKRdIQYd7qUijJSncCQjfaIwoQpZcrVugn4eV3Eshn+r/+eIwKN47AOnWlEgmHWr6vMqiZA==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.14.0",
-          "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
-          "Microsoft.WindowsAppSDK": "2.0.1"
-        }
-      },
       "Meziantou.Analyzer": {
         "type": "Direct",
         "requested": "[3.0.355, )",
@@ -438,12 +415,38 @@
         "resolved": "9.0.0",
         "contentHash": "hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A=="
       },
+      "esutil.feature.columnpacking.core": {
+        "type": "Project"
+      },
+      "esutil.feature.zenhan.core": {
+        "type": "Project"
+      },
+      "esutil.platform.core": {
+        "type": "Project"
+      },
+      "esutil.ui.winui3.columnpacking": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.ColumnPacking.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
+          "Microsoft.WindowsAppSDK": "[2.0.1, )"
+        }
+      },
+      "esutil.ui.winui3.interop": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
+          "Microsoft.WindowsAppSDK": "[2.0.1, )"
+        }
+      },
       "ZenHanConverter.App.Core": {
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.ZenHan.Core": "[0.14.0, )",
-          "EsUtil.Platform.Core": "[0.14.0, )",
+          "EsUtil.Feature.ZenHan.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
@@ -456,24 +459,6 @@
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "ZenHanConverter.App.Core": "[0.7.7, )"
         }
-      },
-      "EsUtil.Feature.ColumnPacking.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
-        "resolved": "0.14.0",
-        "contentHash": "31kU6sC76A0+qqFLtRr6RsxeH198c3VfdP33TOaiVYmaZnBrQyAgh828GQh8GrtsyWcK3B43kDRoSX8kzywfKA=="
-      },
-      "EsUtil.Feature.ZenHan.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
-        "resolved": "0.14.0",
-        "contentHash": "Lv/HgxfxoMs6YN7DuhMfBOOSP7sMjdOsv4xZeCmkkqhg2ToJweHjhcz/q/mUrvzGpsAzsg3c6mXyaf7QhoQPZQ=="
-      },
-      "EsUtil.Platform.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
-        "resolved": "0.14.0",
-        "contentHash": "9H/s1r8WgJibIjxjS+UO5xlheF2IY/BGxmZUGYcpNSwVxO9isqdKcw214FU278degZ8zaFHC93KYVATzR6xV5w=="
       },
       "Microsoft.Extensions.Logging": {
         "type": "CentralTransitive",

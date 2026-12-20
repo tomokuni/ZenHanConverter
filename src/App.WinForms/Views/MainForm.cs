@@ -1,6 +1,8 @@
 using EsUtil.ZenHanConverter.App.WinForms.Helpers;
 using EsUtil.ZenHanConverter.App.WinForms.ViewModels;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Native.Win;
+using EsUtil.Platform.Core.Window;
 using EsUtil.ZenHanConverter.App.Core.Helpers;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Native;
@@ -24,7 +26,7 @@ namespace EsUtil.ZenHanConverter.App.WinForms.Views;
 ///   移動（HTCAPTION）とリサイズ（HTLEFT 等）を OS に処理させる<br/>
 /// - クリップボード変換スイッチは <see cref="AppSetting.IsClipboardConvertEnabled"/> を単一所有し、
 ///   プリセット選択は <see cref="MainWindowViewModel.Settings"/> を単一所有元として設定画面と同期<br/>
-/// - 保存位置が表示領域外の場合は Core の <see cref="WindowPlacement"/> で見える位置へ補正<br/><br/>
+/// - 保存位置が表示領域外の場合は Core の <see cref="EsWindowPlacementMath"/> で見える位置へ補正<br/><br/>
 /// 注意点: <br/>
 /// - 最大化中に終了した場合は、通常状態での最後の位置とサイズを保存します（最大化状態を次回起動へ引き継がないため）
 /// </remarks>
@@ -255,7 +257,7 @@ public sealed class MainForm : Form
     {
         if (e.Button != MouseButtons.Left) return;
 
-        WindowChrome.BeginDrag(Handle, WindowChrome.HtCaption);
+        WinWindowDrag.BeginDrag(new EsPlatformHandle(Handle), WinWindowDrag.HtCaption);
     }
 
     /// <summary>タイトルバーの余白がダブルクリックされたときに、最大化と復元を切り替えます。</summary>
@@ -665,7 +667,7 @@ public sealed class MainForm : Form
     {
         base.WndProc(ref m);
 
-        if (m.Msg != WmNcHitTest || (int)m.Result != WindowChrome.HtClient)
+        if (m.Msg != WmNcHitTest || (int)m.Result != WinWindowDrag.HtClient)
             return;
 
         if (WindowState != FormWindowState.Normal)
@@ -694,14 +696,14 @@ public sealed class MainForm : Form
 
         return (isLeft, isRight, isTop, isBottom) switch
         {
-            (true, _, true, _) => WindowChrome.HtTopLeft,
-            (_, true, true, _) => WindowChrome.HtTopRight,
-            (true, _, _, true) => WindowChrome.HtBottomLeft,
-            (_, true, _, true) => WindowChrome.HtBottomRight,
-            (true, _, _, _) => WindowChrome.HtLeft,
-            (_, true, _, _) => WindowChrome.HtRight,
-            (_, _, true, _) => WindowChrome.HtTop,
-            (_, _, _, true) => WindowChrome.HtBottom,
+            (true, _, true, _) => WinWindowDrag.HtTopLeft,
+            (_, true, true, _) => WinWindowDrag.HtTopRight,
+            (true, _, _, true) => WinWindowDrag.HtBottomLeft,
+            (_, true, _, true) => WinWindowDrag.HtBottomRight,
+            (true, _, _, _) => WinWindowDrag.HtLeft,
+            (_, true, _, _) => WinWindowDrag.HtRight,
+            (_, _, true, _) => WinWindowDrag.HtTop,
+            (_, _, _, true) => WinWindowDrag.HtBottom,
             _ => 0,
         };
     }

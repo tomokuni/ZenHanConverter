@@ -435,12 +435,38 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
+      "esutil.feature.columnpacking.core": {
+        "type": "Project"
+      },
+      "esutil.feature.zenhan.core": {
+        "type": "Project"
+      },
+      "esutil.platform.core": {
+        "type": "Project"
+      },
+      "esutil.ui.winui3.columnpacking": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.ColumnPacking.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
+          "Microsoft.WindowsAppSDK": "[2.0.1, )"
+        }
+      },
+      "esutil.ui.winui3.interop": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
+          "Microsoft.WindowsAppSDK": "[2.0.1, )"
+        }
+      },
       "ZenHanConverter.App.Core": {
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.ZenHan.Core": "[0.14.0, )",
-          "EsUtil.Platform.Core": "[0.14.0, )",
+          "EsUtil.Feature.ZenHan.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
@@ -462,8 +488,8 @@
           "CommunityToolkit.WinUI.Controls.Segmented": "[8.3.261208, )",
           "CommunityToolkit.WinUI.Controls.SettingsControls": "[8.3.261208, )",
           "CommunityToolkit.WinUI.UI.Controls.DataGrid": "[7.1.2, )",
-          "EsUtil.Ui.WinUI3.ColumnPacking": "[0.14.0, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.14.0, )",
+          "EsUtil.Ui.WinUI3.ColumnPacking": "[0.15.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.15.0, )",
           "Microsoft.Extensions.Hosting": "[11.0.1, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.3231, )",
           "Microsoft.WindowsAppSDK": "[2.7.2, )",
@@ -515,47 +541,6 @@
         "contentHash": "F73oYdYza8zhDwGHdXCZJJMeiDJ6nR97WPe180o7jOX3U90ZIqvU/GtYZdN3/x8DOS48t5GQG70LqxfyIGeaxw==",
         "dependencies": {
           "Microsoft.WindowsAppSDK": "1.0.0"
-        }
-      },
-      "EsUtil.Feature.ColumnPacking.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
-        "resolved": "0.14.0",
-        "contentHash": "31kU6sC76A0+qqFLtRr6RsxeH198c3VfdP33TOaiVYmaZnBrQyAgh828GQh8GrtsyWcK3B43kDRoSX8kzywfKA=="
-      },
-      "EsUtil.Feature.ZenHan.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
-        "resolved": "0.14.0",
-        "contentHash": "Lv/HgxfxoMs6YN7DuhMfBOOSP7sMjdOsv4xZeCmkkqhg2ToJweHjhcz/q/mUrvzGpsAzsg3c6mXyaf7QhoQPZQ=="
-      },
-      "EsUtil.Platform.Core": {
-        "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
-        "resolved": "0.14.0",
-        "contentHash": "9H/s1r8WgJibIjxjS+UO5xlheF2IY/BGxmZUGYcpNSwVxO9isqdKcw214FU278degZ8zaFHC93KYVATzR6xV5w=="
-      },
-      "EsUtil.Ui.WinUI3.ColumnPacking": {
-        "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
-        "resolved": "0.14.0",
-        "contentHash": "zH8N9/jZZalNc0+JnrPdqMZw1aZDbPzmk02ofbzOxJ5iPAOuRE5ZoE72+X8mt+ttgDgBQhrRbG7Y7bue/VamMA==",
-        "dependencies": {
-          "EsUtil.Feature.ColumnPacking.Core": "0.14.0",
-          "EsUtil.Platform.Core": "0.14.0",
-          "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
-          "Microsoft.WindowsAppSDK": "2.0.1"
-        }
-      },
-      "EsUtil.Ui.WinUI3.Interop": {
-        "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
-        "resolved": "0.14.0",
-        "contentHash": "qzYo7BlkpoM8utNAKRdIQYd7qUijJSncCQjfaIwoQpZcrVugn4eV3Eshn+r/+eIwKN47AOnWlEgmHWr6vMqiZA==",
-        "dependencies": {
-          "EsUtil.Platform.Core": "0.14.0",
-          "Microsoft.Windows.SDK.BuildTools": "10.0.28000.2957",
-          "Microsoft.WindowsAppSDK": "2.0.1"
         }
       },
       "Microsoft.Extensions.Hosting": {

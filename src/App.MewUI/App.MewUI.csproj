@@ -23,7 +23,8 @@
     <PackageReference Include="Aprillz.MewUI.Windows" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <!-- マルチカラム配置の計算は UI 非依存の EsUtil.Feature.ColumnPacking.Core へ委譲する -->
-    <PackageReference Include="EsUtil.Feature.ColumnPacking.Core" />
+    <!-- 一時的にプロジェクト参照（EsUtil の未公開 API を使うため） -->
+    <ProjectReference Include="..\..\..\EsUtil\EsUtil\Feature.ColumnPacking.Core\src\EsUtil.Feature.ColumnPacking.Core.csproj" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
 
