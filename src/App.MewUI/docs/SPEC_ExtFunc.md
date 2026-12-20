@@ -82,7 +82,7 @@ ViewModel は **共有プレゼンテーション層（`src/App.Core.Presentatio
 
 #### 1.4.1 `ClipboardService : IClipboardService`
 
-クリップボードの読み書きと変更監視。Win32 の `GetClipboardSequenceNumber` ポーリングで変更を検出します。
+クリップボードの読み書きと変更監視。タイマーでポーリングし、変更の判定は `EsUtil.Platform.Core` の `WinClipboardChangeDetector` へ委譲します。
 Win32 API の呼び出しは `EsUtil.Platform.Core` の `WinClipboard`、変更検出は `EsUtil.Platform.Core` の `WinClipboardChangeDetector` へ委譲します。
 ポーリングは `DispatcherTimer` で行い、`ContentChanged` を UI スレッドで発行します（購読側がバインド済みプロパティを更新するため）。
 

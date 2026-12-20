@@ -10,7 +10,7 @@ namespace EsUtil.ZenHanConverter.App.MewUI.Services;
 /// <remarks>
 /// 提供機能: <br/>
 /// - クリップボードのテキスト取得・設定<br/>
-/// - クリップボードの内容変更監視（Win32 の <c>GetClipboardSequenceNumber</c> ポーリング）<br/>
+/// - クリップボードの内容変更監視（タイマーでポーリングし、変更の判定は EsUtil の <c>WinClipboardChangeDetector</c> へ委譲）<br/>
 /// - 書き戻し後のフラッシュ（アプリ終了後も内容を保持）<br/><br/>
 /// 特徴: <br/>
 /// - IClipboardService インターフェース実装（DIP）<br/>

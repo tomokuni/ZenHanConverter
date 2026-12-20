@@ -174,7 +174,7 @@ classDiagram
 | `MainWindowViewModel` | ナビゲーション項目の保持と画面解決の委譲、タイトルバーが参照する設定の公開 |
 | `HomeViewModel`（共有） | クリップボード変更の監視と自動変換、変換結果の書き戻し。実装は `App.Core.Presentation` |
 | `SettingsViewModel`（共有） | 8 カテゴリの変換設定、置換ルール、プリセット、JSON エクスポート/インポート |
-| `ClipboardService` | Win32 クリップボードの読み書きと `GetClipboardSequenceNumber` のポーリングによる変更検出 |
+| `ClipboardService` | クリップボードの読み書き（EsUtil の `WinClipboard`）と、タイマーでポーリングする変更検出（判定は EsUtil の `WinClipboardChangeDetector`） |
 | `SynchronizationContextUiDispatcher` | 捕捉した `SynchronizationContext` による `IUiDispatcher` の実装 |
 | `NavigationService` | タグからビューを解決し、インスタンスをキャッシュして再利用 |
 | `SectionStackPanel` | セクションを縦一列に配置し、内容に応じた縦スクロールを提供 |
