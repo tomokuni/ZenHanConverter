@@ -129,7 +129,6 @@ src/App.AvaloniaUI
 │   └── FluentIcons.cs        Core のパスデータからアイコン形状を生成
 ├── Services/
 │   ├── AvaloniaUiDispatcher.cs
-│   ├── ClipboardService.cs
 │   ├── INavigationService.cs
 │   ├── NavigationService.cs
 │   └── DependencyInjectionExtensions.cs
@@ -151,7 +150,7 @@ src/App.AvaloniaUI
 
 | コンポーネント | 責務 |
 | --- | --- |
-| `ClipboardService` | クリップボード読み書き・変更監視（ポーリング）。Win32 P/Invoke と変更検出は `EsUtil.Platform.Core` の `WinClipboard` / `WinClipboardChangeDetector` へ委譲 |
+| `IClipboardService` / `IClipboardChangeMonitor`（EsUtil Platform Core） | クリップボードの読み書きと変更監視。実装は `WinClipboard` と `PollingClipboardChangeMonitor` |
 | `AvaloniaUiDispatcher` | `Dispatcher.UIThread` を用いた `IUiDispatcher` の実装（共有の `HomeViewModel` が UI スレッドへ処理を戻すための境界） |
 | `INavigationService` / `NavigationService` | タグからビューを解決し、キャッシュして再利用。事前生成（PreloadView）にも対応 |
 | `MainWindowViewModel` | ナビゲーション項目と選択状態の保持、選択項目に対応する画面の解決、タイトルバーが参照する設定の公開 |
@@ -168,7 +167,7 @@ src/App.AvaloniaUI
 ```mermaid
 sequenceDiagram
     participant App as 任意アプリ
-    participant CB as ClipboardService
+    participant CB as IClipboardService
     participant VM as HomeViewModel
     participant CC as CharConverter
     participant CLIP as Win32 クリップボード
@@ -314,7 +313,7 @@ Avalonia 側の `FluentIcons` がそのパスデータを `Geometry.Parse` で�
 
 処理フロー:
 
-1. `ClipboardService.ContentChanged`（UI スレッド）を受信
+1. `PollingClipboardChangeMonitor.Changed` を `IUiDispatcher`経由でUIスレッドへ委譲して受信
 2. `SemaphoreSlim` で排他制御（取得できない場合はスキップ）
 3. クリップボードからテキスト取得
 4. `BeforeText` 更新（変更通知により `ConvertedText` が自動更新）

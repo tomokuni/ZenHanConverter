@@ -15,7 +15,7 @@
     - [1.3.3 `SettingsView : UserControl`](#133-settingsview--usercontrol)
     - [1.3.4 `MultiColumnPanel : Panel`（`EsUtil.ZenHanConverter.App.MewUI.Views`）](#134-multicolumnpanel--panelesutilzenhanconverterappmewuiviews)
   - [1.4 Services（`EsUtil.ZenHanConverter.App.MewUI.Services`）](#14-servicesesutilzenhanconverterappmewuiservices)
-    - [1.4.1 `ClipboardService : IClipboardService`](#141-clipboardservice--iclipboardservice)
+    - [1.4.1 EsUtil共有クリップボード](#141-esutil共有クリップボード)
     - [1.4.2 `INavigationService`](#142-inavigationservice)
     - [1.4.3 `NavigationService : INavigationService`](#143-navigationservice--inavigationservice)
     - [1.4.4 `MewUiDispatcher : IUiDispatcher`](#144-mewuidispatcher--iuidispatcher)
@@ -80,14 +80,10 @@ ViewModel は **共有プレゼンテーション層（`src/App.Core.Presentatio
 
 ### 1.4 Services（`EsUtil.ZenHanConverter.App.MewUI.Services`）
 
-#### 1.4.1 `ClipboardService : IClipboardService`
+#### 1.4.1 EsUtil共有クリップボード
 
-クリップボードの読み書きと変更監視。タイマーでポーリングし、変更の判定は `EsUtil.Platform.Core` の `WinClipboardChangeDetector` へ委譲します。
-Win32 API の呼び出しは `EsUtil.Platform.Core` の `WinClipboard`、変更検出は `EsUtil.Platform.Core` の `WinClipboardChangeDetector` へ委譲します。
-ポーリングは `DispatcherTimer` で行い、`ContentChanged` を UI スレッドで発行します（購読側がバインド済みプロパティを更新するため）。
-
-- `event EventHandler<EventArgs>? ContentChanged`
-- `internal void RaiseContentChanged()` — テスト用の発火（内部）
+MewUI版はUI固有の`ClipboardService`クラスを持ちません。読み書きは `EsUtil.Platform.Core.Native.IClipboardService` の実装
+`EsUtil.Platform.Core.Native.Win.WinClipboard`、変更監視は `PollingClipboardChangeMonitor` を使います。
 
 #### 1.4.2 `INavigationService`
 

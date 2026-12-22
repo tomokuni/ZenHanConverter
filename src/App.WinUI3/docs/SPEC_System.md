@@ -22,35 +22,33 @@
     - [5.3.1 `INavigationService` interface](#531-inavigationservice-interface)
   - [5.4 src/App.WinUI3/Services/NavigationService.cs](#54-srcappwinui3servicesnavigationservicecs)
     - [5.4.1 `NavigationService` class](#541-navigationservice-class)
-  - [5.5 src/App.WinUI3/Services/ClipboardService.cs](#55-srcappwinui3servicesclipboardservicecs)
-    - [5.5.1 `ClipboardService` partial class](#551-clipboardservice-partial-class)
-  - [5.6 src/App.WinUI3/Services/DependencyInjectionExtensions.cs](#56-srcappwinui3servicesdependencyinjectionextensionscs)
-    - [5.6.1 `DependencyInjectionExtensions` static class](#561-dependencyinjectionextensions-static-class)
-  - [5.7 src/App.WinUI3/ViewModels/MainWindowViewModel.cs](#57-srcappwinui3viewmodelsmainwindowviewmodelcs)
-    - [5.7.1 `MainWindowViewModel` partial class](#571-mainwindowviewmodel-partial-class)
-  - [5.8 src/App.Core.Presentation/ViewModels/SettingsViewModel.cs](#58-srcappcorepresentationviewmodelssettingsviewmodelcs)
-    - [5.8.1 `SettingsViewModel` partial class](#581-settingsviewmodel-partial-class)
-  - [5.9 src/App.Core.Presentation/ViewModels/ZenHanConvertItem.cs](#59-srcappcorepresentationviewmodelszenhanconvertitemcs)
-    - [5.9.1 `ZenHanConvertItem` partial class](#591-zenhanconvertitem-partial-class)
-  - [5.10 src/App.Core.Presentation/ViewModels/ReplacePairItem.cs](#510-srcappcorepresentationviewmodelsreplacepairitemcs)
-    - [5.10.1 `ReplacePairItem` partial class](#5101-replacepairitem-partial-class)
-  - [5.11 src/App.WinUI3/Views/MainWindow.xaml / MainWindow.xaml.cs](#511-srcappwinui3viewsmainwindowxaml--mainwindowxamlcs)
-    - [5.11.1 `MainWindow` sealed partial class](#5111-mainwindow-sealed-partial-class)
-  - [5.12 src/App.WinUI3/Views/HomePage.xaml / HomePage.xaml.cs](#512-srcappwinui3viewshomepagexaml--homepagexamlcs)
-    - [5.12.1 `HomePage` sealed partial class](#5121-homepage-sealed-partial-class)
-  - [5.13 src/App.WinUI3/Views/SettingsPage.xaml / SettingsPage.xaml.cs](#513-srcappwinui3viewssettingspagexaml--settingspagexamlcs)
-    - [5.13.1 `SettingsPage` sealed partial class](#5131-settingspage-sealed-partial-class)
-  - [5.14 マルチカラム配置パネル（`EsUtil.Ui.WinUI3.ColumnPacking.ColumnPackingPanel`）](#514-マルチカラム配置パネルesutiluiwinui3columnpackingcolumnpackingpanel)
-  - [5.15 src/App.WinUI3/Helpers/FluentIcons.cs](#515-srcappwinui3helpersfluenticonscs)
-    - [5.15.1 `FluentIcons` class](#5151-fluenticons-class)
-  - [5.16 src/App.WinUI3/Helpers/EnableStyleSelector.cs](#516-srcappwinui3helpersenablestyleselectorcs)
-    - [5.16.1 `EnableStyleSelector` class](#5161-enablestyleselector-class)
-  - [5.17 共有コアに移動した要素](#517-共有コアに移動した要素)
-  - [5.18 src/App.WinUI3/Converters/](#518-srcappwinui3converters)
-    - [5.18.1 `BoolToCheckMarkConverter` sealed partial class](#5181-booltocheckmarkconverter-sealed-partial-class)
-    - [5.18.2 `StringNotEmptyToVisibilityConverter` sealed partial class](#5182-stringnotemptytovisibilityconverter-sealed-partial-class)
-  - [5.19 src/App.WinUI3/Services/DispatcherQueueUiDispatcher.cs](#519-srcappwinui3servicesdispatcherqueueuidispatchercs)
-    - [5.19.1 `DispatcherQueueUiDispatcher` class](#5191-dispatcherqueueuidispatcher-class)
+  - [5.5 src/App.WinUI3/Services/DependencyInjectionExtensions.cs](#55-srcappwinui3servicesdependencyinjectionextensionscs)
+    - [5.5.1 `DependencyInjectionExtensions` static class](#551-dependencyinjectionextensions-static-class)
+  - [5.6 src/App.WinUI3/ViewModels/MainWindowViewModel.cs](#56-srcappwinui3viewmodelsmainwindowviewmodelcs)
+    - [5.6.1 `MainWindowViewModel` partial class](#561-mainwindowviewmodel-partial-class)
+  - [5.7 src/App.Core.Presentation/ViewModels/SettingsViewModel.cs](#57-srcappcorepresentationviewmodelssettingsviewmodelcs)
+    - [5.7.1 `SettingsViewModel` partial class](#571-settingsviewmodel-partial-class)
+  - [5.8 src/App.Core.Presentation/ViewModels/ZenHanConvertItem.cs](#58-srcappcorepresentationviewmodelszenhanconvertitemcs)
+    - [5.8.1 `ZenHanConvertItem` partial class](#581-zenhanconvertitem-partial-class)
+  - [5.9 src/App.Core.Presentation/ViewModels/ReplacePairItem.cs](#59-srcappcorepresentationviewmodelsreplacepairitemcs)
+    - [5.9.1 `ReplacePairItem` partial class](#591-replacepairitem-partial-class)
+  - [5.10 src/App.WinUI3/Views/MainWindow.xaml / MainWindow.xaml.cs](#510-srcappwinui3viewsmainwindowxaml--mainwindowxamlcs)
+    - [5.10.1 `MainWindow` sealed partial class](#5101-mainwindow-sealed-partial-class)
+  - [5.11 src/App.WinUI3/Views/HomePage.xaml / HomePage.xaml.cs](#511-srcappwinui3viewshomepagexaml--homepagexamlcs)
+    - [5.11.1 `HomePage` sealed partial class](#5111-homepage-sealed-partial-class)
+  - [5.12 src/App.WinUI3/Views/SettingsPage.xaml / SettingsPage.xaml.cs](#512-srcappwinui3viewssettingspagexaml--settingspagexamlcs)
+    - [5.12.1 `SettingsPage` sealed partial class](#5121-settingspage-sealed-partial-class)
+  - [5.13 マルチカラム配置パネル（`EsUtil.Ui.WinUI3.ColumnPacking.ColumnPackingPanel`）](#513-マルチカラム配置パネルesutiluiwinui3columnpackingcolumnpackingpanel)
+  - [5.14 src/App.WinUI3/Helpers/FluentIcons.cs](#514-srcappwinui3helpersfluenticonscs)
+    - [5.14.1 `FluentIcons` class](#5141-fluenticons-class)
+  - [5.15 src/App.WinUI3/Helpers/EnableStyleSelector.cs](#515-srcappwinui3helpersenablestyleselectorcs)
+    - [5.15.1 `EnableStyleSelector` class](#5151-enablestyleselector-class)
+  - [5.16 共有コアに移動した要素](#516-共有コアに移動した要素)
+  - [5.17 src/App.WinUI3/Converters/](#517-srcappwinui3converters)
+    - [5.17.1 `BoolToCheckMarkConverter` sealed partial class](#5171-booltocheckmarkconverter-sealed-partial-class)
+    - [5.17.2 `StringNotEmptyToVisibilityConverter` sealed partial class](#5172-stringnotemptytovisibilityconverter-sealed-partial-class)
+  - [5.18 src/App.WinUI3/Services/DispatcherQueueUiDispatcher.cs](#518-srcappwinui3servicesdispatcherqueueuidispatchercs)
+    - [5.18.1 `DispatcherQueueUiDispatcher` class](#5181-dispatcherqueueuidispatcher-class)
 - [6. ウィンドウ位置・サイズの復元と保存](#6-ウィンドウ位置サイズの復元と保存)
 - [7. クリップボード変換](#7-クリップボード変換)
 - [8. 変換前テキストの編集](#8-変換前テキストの編集)
@@ -244,43 +242,15 @@ Windows App SDK では Native AOT で発行できます。成立する条件は
 
 ---
 
-### 5.5 src/App.WinUI3/Services/ClipboardService.cs
+### 5.5 src/App.WinUI3/Services/DependencyInjectionExtensions.cs
 
-#### 5.5.1 `ClipboardService` partial class
-
-システムクリップボードの読み書きと内容変更監視を提供するサービス。
-
-**実装**: `IClipboardService`
-
-**プロパティ/イベント**:
-
-- `ContentChanged` — クリップボード内容変更イベント
-
-**メソッド**:
-
-- `GetTextAsync()` → `Task<string?>` — クリップボードからテキストを非同期取得
-- `SetText(string text)` → `void` — クリップボードにテキストを設定
-- `Flush()` → `void` — クリップボード内容を永続化
-- `RaiseContentChanged()` → `void` — テスト用にイベント発行（内部）
-
-**内部メソッド**:
-
-- `OnClipboardContentChanged(object? sender, object e)` — システムイベントハンドラ
-- `ClipboardActionSafe(Action action)` — クリップボード操作を安全に実行（アクセス拒否時の例外を無視）
-
-**セーフガード**: バックグラウンド時の `UnauthorizedAccessException` や WinRT 相互運用の `COMException` を握り潰し
-
----
-
-### 5.6 src/App.WinUI3/Services/DependencyInjectionExtensions.cs
-
-#### 5.6.1 `DependencyInjectionExtensions` static class
+#### 5.5.1 `DependencyInjectionExtensions` static class
 
 DI コンテナへのサービス登録拡張メソッド。
 
 **登録サービス（全てシングルトン）**:
 
-- サービス: `IUiDispatcher`（`DispatcherQueueUiDispatcher`）, `NavigationService`, `ClipboardService`
+- サービス: `IUiDispatcher`（`DispatcherQueueUiDispatcher`）, `NavigationService`, `IClipboardService`（`WinClipboard`）, `IClipboardChangeMonitor`（`PollingClipboardChangeMonitor`）
 - コアロジック: `CharConverter`
 - モデル: `AppSetting`, `ConvertConfig`
 - ViewModel: `MainWindowViewModel`, `HomeViewModel`（共有層）, `SettingsViewModel`（共有層）
@@ -288,9 +258,9 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.7 src/App.WinUI3/ViewModels/MainWindowViewModel.cs
+### 5.6 src/App.WinUI3/ViewModels/MainWindowViewModel.cs
 
-#### 5.7.1 `MainWindowViewModel` partial class
+#### 5.6.1 `MainWindowViewModel` partial class
 
 メインウィンドウのデータ管理とページ遷移制御。
 
@@ -302,9 +272,9 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.8 src/App.Core.Presentation/ViewModels/SettingsViewModel.cs
+### 5.7 src/App.Core.Presentation/ViewModels/SettingsViewModel.cs
 
-#### 5.8.1 `SettingsViewModel` partial class
+#### 5.7.1 `SettingsViewModel` partial class
 
 設定画面のデータ管理。
 
@@ -341,9 +311,9 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.9 src/App.Core.Presentation/ViewModels/ZenHanConvertItem.cs
+### 5.8 src/App.Core.Presentation/ViewModels/ZenHanConvertItem.cs
 
-#### 5.9.1 `ZenHanConvertItem` partial class
+#### 5.8.1 `ZenHanConvertItem` partial class
 
 設定画面の変換項目を表す ViewModel。
 
@@ -364,9 +334,9 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.10 src/App.Core.Presentation/ViewModels/ReplacePairItem.cs
+### 5.9 src/App.Core.Presentation/ViewModels/ReplacePairItem.cs
 
-#### 5.10.1 `ReplacePairItem` partial class
+#### 5.9.1 `ReplacePairItem` partial class
 
 置換ルール1行分の ViewModel。
 
@@ -384,9 +354,9 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.11 src/App.WinUI3/Views/MainWindow.xaml / MainWindow.xaml.cs
+### 5.10 src/App.WinUI3/Views/MainWindow.xaml / MainWindow.xaml.cs
 
-#### 5.11.1 `MainWindow` sealed partial class
+#### 5.10.1 `MainWindow` sealed partial class
 
 アプリケーションのメインウィンドウ。
 
@@ -422,9 +392,9 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.12 src/App.WinUI3/Views/HomePage.xaml / HomePage.xaml.cs
+### 5.11 src/App.WinUI3/Views/HomePage.xaml / HomePage.xaml.cs
 
-#### 5.12.1 `HomePage` sealed partial class
+#### 5.11.1 `HomePage` sealed partial class
 
 ホーム画面を表示するページ。
 
@@ -446,9 +416,9 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.13 src/App.WinUI3/Views/SettingsPage.xaml / SettingsPage.xaml.cs
+### 5.12 src/App.WinUI3/Views/SettingsPage.xaml / SettingsPage.xaml.cs
 
-#### 5.13.1 `SettingsPage` sealed partial class
+#### 5.12.1 `SettingsPage` sealed partial class
 
 設定画面を表示するページ。
 
@@ -478,7 +448,7 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.14 マルチカラム配置パネル（`EsUtil.Ui.WinUI3.ColumnPacking.ColumnPackingPanel`）
+### 5.13 マルチカラム配置パネル（`EsUtil.Ui.WinUI3.ColumnPacking.ColumnPackingPanel`）
 
 子要素を縦方向の複数列へ配置し、配置に必要なサイズを算出するパネル。`ItemsControl` の `ItemsPanel` を置き換えられます。
 **同梱ソースは持たず**、EsUtil のパネルをプロジェクト参照で使います（EsUtil の未公開 API を使うため一時的。配置計算は `EsUtil.Feature.ColumnPacking.Core` が単一所有）。
@@ -498,9 +468,9 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.15 src/App.WinUI3/Helpers/FluentIcons.cs
+### 5.14 src/App.WinUI3/Helpers/FluentIcons.cs
 
-#### 5.15.1 `FluentIcons` class
+#### 5.14.1 `FluentIcons` class
 
 Core の SVG パスデータ（`FluentIconData`）から WinUI のアイコン画像（`ImageSource`）を生成します。
 
@@ -516,34 +486,34 @@ Core の SVG パスデータ（`FluentIconData`）から WinUI のアイコン�
 
 ---
 
-### 5.16 src/App.WinUI3/Helpers/EnableStyleSelector.cs
+### 5.15 src/App.WinUI3/Helpers/EnableStyleSelector.cs
 
-#### 5.16.1 `EnableStyleSelector` class
+#### 5.15.1 `EnableStyleSelector` class
 
 SegmentedItem の有効/無効状態に応じたスタイルセレクター。
 
 ---
 
-### 5.17 共有コアに移動した要素
+### 5.16 共有コアに移動した要素
 
 次の要素は `src/App.WinUI3` ではなく `src/App.Core` に配置されています（MewUI 版と共有するため）。詳細は `../../App.Core/docs/SPEC_System.md` を参照してください。
 
 - `SegmentDefinitions` — 変換カテゴリのセグメント定義（`Core.Models`）
-- `INavigationService` を除くコア抽象（`Core.Interfaces` の `IClipboardService` / `ITextConverter`）
+- `INavigationService` を除くコア抽象（`ITextConverter` と EsUtil Platform Core の `IClipboardService` / `IClipboardChangeMonitor`）
 - 変換ロジック（`Core.Logic.CharConverter`。 変換は EsUtil の `ZenHanConversionEngine` へ委譲）とモデル（`Core.Models`）
 
 ---
 
-### 5.18 src/App.WinUI3/Converters/
+### 5.17 src/App.WinUI3/Converters/
 
-#### 5.18.1 `BoolToCheckMarkConverter` sealed partial class
+#### 5.17.1 `BoolToCheckMarkConverter` sealed partial class
 
 bool 値をチェックマーク文字列に変換（IValueConverter）。
 
 - `Convert`: true → "✅", false/null → "□"
 - `ConvertBack`: 未サポート（NotSupportedException）
 
-#### 5.18.2 `StringNotEmptyToVisibilityConverter` sealed partial class
+#### 5.17.2 `StringNotEmptyToVisibilityConverter` sealed partial class
 
 空文字列でない場合に Visible にするコンバーター（IValueConverter）。
 
@@ -552,9 +522,9 @@ bool 値をチェックマーク文字列に変換（IValueConverter）。
 
 ---
 
-### 5.19 src/App.WinUI3/Services/DispatcherQueueUiDispatcher.cs
+### 5.18 src/App.WinUI3/Services/DispatcherQueueUiDispatcher.cs
 
-#### 5.19.1 `DispatcherQueueUiDispatcher` class
+#### 5.18.1 `DispatcherQueueUiDispatcher` class
 
 `DispatcherQueue` を用いて UI スレッドへ処理を委譲する `IUiDispatcher` の実装。
 
@@ -698,7 +668,7 @@ flowchart TD
 | `MainWindow` | タイトルバー・ナビゲーション・ページのホスト |
 | `HomePage` / `HomeViewModel` | 変換前後のテキスト編集とクリップボード連携 |
 | `SettingsPage` / `SettingsViewModel` | 変換モード・置換ルール・プリセットの設定 |
-| `ClipboardService` | クリップボードの監視と書き戻し |
+| `IClipboardService` / `IClipboardChangeMonitor` | クリップボードの読み書きと変更監視（EsUtil Platform Core） |
 | `NavigationService` | ページ遷移（ページ型の解決は `s_pageMap` が単一所有） |
 | `DispatcherQueueUiDispatcher` | UI スレッドへの委譲 |
 

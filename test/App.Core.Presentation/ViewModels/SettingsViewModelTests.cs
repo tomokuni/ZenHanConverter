@@ -1,4 +1,3 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 using System;
@@ -270,7 +269,7 @@ public sealed class SettingsViewModelTests : IDisposable
 
         Assert.Equal(ZenHanMode.ToHan, _config.ConvertModeNumber);
         Assert.Equal(ZenHanMode.ToHan, _config.ConvertModeAlphabet);
-        Assert.Equal(ZenHanKanaMode.ToZenKata, _config.ConvertModeKanaHan);
+        Assert.Equal(ZenHanKanaMode.ToZenKatakana, _config.ConvertModeKanaHan);
         Assert.Equal(ConvertConfig.BuiltInPresetAlphanumericHanKanaZen, _viewModel.SelectedPresetName);
     }
 
@@ -298,7 +297,7 @@ public sealed class SettingsViewModelTests : IDisposable
         _viewModel.LoadPreset(ConvertConfig.BuiltInPresetAccountingPower);
 
         Assert.Equal(ZenHanMode.ToZen, _config.ConvertModeSymbolExclamation);
-        Assert.Equal(ZenHanKanaMode.ToZenKata, _config.ConvertModeKanaHan);
+        Assert.Equal(ZenHanKanaMode.ToZenKatakana, _config.ConvertModeKanaHan);
         Assert.Equal(ZenHanEtcSpecial.ToHanSpace, _config.ConvertModeEtcNewline);
     }
 

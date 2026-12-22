@@ -3,6 +3,8 @@ using EsUtil.ZenHanConverter.App.Core.Interfaces;
 using EsUtil.ZenHanConverter.App.Core.Logic;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+using EsUtil.Platform.Core.Native;
+using EsUtil.Platform.Core.Native.Win;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EsUtil.ZenHanConverter.App.MewUI.Services;
@@ -20,7 +22,8 @@ public static class DependencyInjectionExtensions
         services.AddSingleton<IUiDispatcher, MewUiDispatcher>();
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<NavigationService>();
-        services.AddSingleton<IClipboardService, ClipboardService>();
+        services.AddSingleton<IClipboardService, WinClipboard>();
+        services.AddSingleton<IClipboardChangeMonitor, PollingClipboardChangeMonitor>();
 
         // コアロジック
         services.AddSingleton<ITextConverter, CharConverter>();

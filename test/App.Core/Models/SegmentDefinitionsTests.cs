@@ -1,4 +1,3 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using System;
 using System.Linq;
@@ -118,9 +117,9 @@ public sealed class SegmentDefinitionsTests
     {
         var config = TestHelper.CreateDefaultConfig();
 
-        SegmentDefinitions.KanaDefs[0].Mode.Set(config, ZenHanKanaMode.ToZenKata);
+        SegmentDefinitions.KanaDefs[0].Mode.Set(config, ZenHanKanaMode.ToZenKatakana);
 
-        Assert.Equal(ZenHanKanaMode.ToZenKata, config.ConvertModeKanaHan);
+        Assert.Equal(ZenHanKanaMode.ToZenKatakana, config.ConvertModeKanaHan);
     }
 
     [Fact]

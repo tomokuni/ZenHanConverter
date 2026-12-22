@@ -96,7 +96,6 @@ WinUI 3 版と同じ方式です。単一 exe のサイズは .NET ランタイ�
 src/App.WinForms
 ├── Program.cs                   エントリポイント（DI 構築とメッセージループ開始）
 ├── Services/                    アプリ固有サービス
-│   ├── ClipboardService.cs      Win32 クリップボード + シーケンス番号ポーリング（IClipboardService 実装）
 │   ├── SynchronizationContextUiDispatcher.cs  UI スレッドへの委譲（IUiDispatcher 実装）
 │   ├── DependencyInjectionExtensions.cs
 │   ├── INavigationService.cs / NavigationService.cs
@@ -142,8 +141,6 @@ classDiagram
         +string? SelectedPresetName
     }
     class NavigationService
-    class ClipboardService
-    class IClipboardService
     class ITextConverter
     class CharConverter
 
@@ -162,7 +159,6 @@ classDiagram
     SettingsViewModel --> ZenHanConvertItem
     SettingsViewModel --> ReplacePairItem
     CharConverter ..|> ITextConverter
-    ClipboardService ..|> IClipboardService
 ```
 
 ## 6. コンポーネント構成
@@ -174,7 +170,7 @@ classDiagram
 | `MainWindowViewModel` | ナビゲーション項目の保持と画面解決の委譲、タイトルバーが参照する設定の公開 |
 | `HomeViewModel`（共有） | クリップボード変更の監視と自動変換、変換結果の書き戻し。実装は `App.Core.Presentation` |
 | `SettingsViewModel`（共有） | 8 カテゴリの変換設定、置換ルール、プリセット、JSON エクスポート/インポート |
-| `ClipboardService` | クリップボードの読み書き（EsUtil の `WinClipboard`）と、タイマーでポーリングする変更検出（判定は EsUtil の `WinClipboardChangeDetector`） |
+| `IClipboardService` / `IClipboardChangeMonitor`（EsUtil Platform Core） | クリップボードの読み書きと変更監視。実装は `WinClipboard` と `PollingClipboardChangeMonitor` |
 | `SynchronizationContextUiDispatcher` | 捕捉した `SynchronizationContext` による `IUiDispatcher` の実装 |
 | `NavigationService` | タグからビューを解決し、インスタンスをキャッシュして再利用 |
 | `SectionStackPanel` | セクションを縦一列に配置し、内容に応じた縦スクロールを提供 |
@@ -189,7 +185,7 @@ classDiagram
 
 ```mermaid
 sequenceDiagram
-    participant Timer as ClipboardService(タイマー)
+    participant Timer as PollingClipboardChangeMonitor
     participant VM as HomeViewModel
     participant CB as クリップボード
     participant UI as HomeView

@@ -21,7 +21,7 @@ UI フレームワークの型を一切参照しません。 4 つの UI 版は*
 | `HomeDisplayText` | ホーム画面が共有する表示文言（「変換不要 (変更なし)」） |
 
 ホーム画面の ViewModel も本プロジェクトが唯一の実装です。 UI フレームワーク固有の処理は、
-`App.Core` の `IUiDispatcher` を各 UI が実装して注入します。
+`App.Core` の `IUiDispatcher` と、EsUtil Platform Core の `IClipboardService` / `IClipboardChangeMonitor` を各 UI または共通基盤へ注入します。
 
 ## 3. 排他選択の 2 通りの使い方
 

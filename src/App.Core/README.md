@@ -22,9 +22,9 @@ var converted = converter.Convert("ＡＢＣ１２３");
 
 ## 3. 構成
 
-- `Enums/` — 変換モード列挙型（`ZenHanMode` ほか）
+- EsUtil の変換モード列挙型（`EsUtil.Feature.ZenHan`。アプリ側へ同名の列挙型を複製しない）
 - `Models/` — `ConvertConfig`, `ReplacePair`, `SegmentItem`, `SegmentDefinitions`, `AppSetting`, `SettingsPersistenceBase`
-- `Interfaces/` — `IClipboardService`, `ITextConverter`, `IUiDispatcher`（UI スレッドへの委譲。 実装は各 UI）
+- `Interfaces/` — `ITextConverter`, `IUiDispatcher`（クリップボードは `EsUtil.Platform.Core.Native.IClipboardService` を使う）
 - `Logic/` — `CharConverter`（`ConvertConfig` を EsUtil の変換エンジンへ写して変換を委譲）
 - `Helpers/` — `AppVersion`（版の文字列整形）, `SplitLayout`（上下 2 分割の比率）
 - `Native/` — 仮想画面と DIP ⇔ 物理ピクセルの換算（`ScreenVisibleArea`。 補正は `EsUtil.Platform.Core` の `EsWindowPlacementMath` へ委譲）

@@ -53,13 +53,6 @@ classDiagram
         <<interface>>
         +Convert(string) string
     }
-    class IClipboardService {
-        <<interface>>
-        +ContentChanged event
-        +GetTextAsync() Task~string?~
-        +SetText(string) void
-        +Flush() void
-    }
     class CharConverter {
         +Config ConvertConfig
         +Convert(string) string
@@ -152,7 +145,7 @@ flowchart TD
 `CharConverter.Convert` の処理順序:
 
 1. null / 空文字チェック
-2. `ConvertConfig` のモード設定を EsUtil の `ZenHanConversionOptions` へ写し、`ZenHanConversionEngine.Convert` へ委譲する（正規化・変換ペアによる置換・連続スペースの整形・ユーザー定義の置換ルールをこの順に適用する）
+2. `ConvertConfig` の EsUtil 共有モード設定を `ZenHanConversionEngine.Convert` へ委譲する（正規化・変換ペアによる置換・連続スペースの整形・ユーザー定義の置換ルールをこの順に適用する）
 3. 上記は常に実行する（`ConvertConfig.IsZenHanEnabled` は参照しない）
 
 ユーザー定義置換のうち正規表現の規則は、変換エンジンが**パターンごとに 1 回だけ組み立てた `Regex` を使い回します**。 一致判定のタイムアウトは `RegexSettings.MatchTimeout` を `ZenHanConversionOptions.RegexMatchTimeout` へ渡します。 不正なパターンは変換エンジンが初回に判定して「置換しない」で固定します（毎回例外を投げ直しません）。
@@ -161,7 +154,7 @@ flowchart TD
 
 ## 6. 設定の自動保存
 
-`SettingsPersistenceBase<T>` がプロパティ変更を監視し、300ms のデバウンス後に JSON ファイルへ保存します。
+`SettingsPersistenceBase<T>` がプロパティ変更を監視し、EsUtil Platform Core の `DebounceTimer` により 300ms のデバウンス後に JSON ファイルへ保存します。
 保存先は `%LOCALAPPDATA%\ZenHanConverter\` 配下（`Settings.json` / `AppSetting.json`）。
 
 ## 7. テスト

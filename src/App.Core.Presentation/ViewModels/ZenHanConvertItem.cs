@@ -1,4 +1,3 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;

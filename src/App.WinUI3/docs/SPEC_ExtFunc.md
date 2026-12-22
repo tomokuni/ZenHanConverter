@@ -12,7 +12,7 @@
   - [2.2 Services（`EsUtil.ZenHanConverter.App.WinUI3.Services`）](#22-servicesesutilzenhanconverterappwinui3services)
     - [2.2.1 `INavigationService`](#221-inavigationservice)
     - [2.2.2 `NavigationService : INavigationService`](#222-navigationservice--inavigationservice)
-    - [2.2.3 `ClipboardService : IClipboardService`](#223-clipboardservice--iclipboardservice)
+    - [2.2.3 EsUtil共有クリップボード](#223-esutil共有クリップボード)
     - [2.2.4 `DispatcherQueueUiDispatcher : IUiDispatcher`](#224-dispatcherqueueuidispatcher--iuidispatcher)
     - [2.2.5 `DependencyInjectionExtensions`](#225-dependencyinjectionextensions)
   - [2.3 Helpers（`EsUtil.ZenHanConverter.App.WinUI3.Helpers`）](#23-helpersesutilzenhanconverterappwinui3helpers)
@@ -59,12 +59,10 @@ ViewModel は **共有プレゼンテーション層（`src/App.Core.Presentatio
 
 `FrozenDictionary` によるページ名→型のマップと、ページインスタンスのキャッシュを提供します。
 
-#### 2.2.3 `ClipboardService : IClipboardService`
+#### 2.2.3 EsUtil共有クリップボード
 
-WinRT の `Clipboard` API によるクリップボードの読み書きと、`Clipboard.ContentChanged` による変更監視。
-
-- `event EventHandler<EventArgs>? ContentChanged`
-- `internal void RaiseContentChanged()` — テスト用にイベント発行（内部）
+WinUI 3版はUI固有の`ClipboardService`クラスを持ちません。読み書きは `WinClipboard`、
+変更監視は `PollingClipboardChangeMonitor` を使います。
 
 #### 2.2.4 `DispatcherQueueUiDispatcher : IUiDispatcher`
 

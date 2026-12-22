@@ -47,7 +47,6 @@ src/App.MewUI
 ├── Program.cs              エントリポイント（DI 構築・MewUI 起動）
 ├── Services/               クリップボード・ナビゲーション
 │   ├── MewUiDispatcher.cs
-│   ├── ClipboardService.cs
 │   ├── INavigationService.cs
 │   ├── NavigationService.cs
 │   └── DependencyInjectionExtensions.cs
@@ -87,7 +86,7 @@ src/App.MewUI
 
 | コンポーネント | 責務 |
 | --- | --- |
-| `ClipboardService` | クリップボード読み書き・変更監視（ポーリング）。Win32 P/Invoke は `EsUtil.Platform.Core` の `WinClipboard`、変更検出は `EsUtil.Platform.Core` の `WinClipboardChangeDetector` へ委譲 |
+| `IClipboardService` / `IClipboardChangeMonitor`（EsUtil Platform Core） | クリップボードの読み書きと変更監視。実装は `WinClipboard` と `PollingClipboardChangeMonitor` |
 | `WinClipboard` / `WinVirtualScreen`（`EsUtil.Platform.Core`） | クリップボードの読み書き・シーケンス番号取得・仮想画面取得。Win32 P/Invoke は EsUtil が単一所有 |
 | `MewUiDispatcher` | `Application.Dispatcher` を用いた `IUiDispatcher` の実装（共有の `HomeViewModel` が UI スレッドへ処理を戻すための境界） |
 | `INavigationService` | ナビゲーションの抽象（`ResolveView`） |
@@ -104,7 +103,7 @@ src/App.MewUI
 ```mermaid
 sequenceDiagram
     participant App as 任意アプリ
-    participant CB as ClipboardService
+    participant CB as IClipboardService
     participant VM as HomeViewModel
     participant CC as CharConverter
     participant CLIP as Win32 クリップボード

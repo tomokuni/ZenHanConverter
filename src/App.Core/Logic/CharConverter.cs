@@ -1,4 +1,3 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 using EsUtil.ZenHanConverter.App.Core.Interfaces;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.Feature.ZenHan;
@@ -82,111 +81,56 @@ public partial class CharConverter : ITextConverter, IDisposable
     /// <returns>現在の Config の内容を反映した変換エンジンの設定。</returns>
     private ZenHanConversionOptions CreateOptions() => new()
     {
-        NumberMode = ToConversionMode(Config.ConvertModeNumber),
-        AlphabetMode = ToConversionMode(Config.ConvertModeAlphabet),
-        SymbolParenthesisMode = ToConversionMode(Config.ConvertModeSymbolParenthesis),
-        SymbolSquareBracketMode = ToConversionMode(Config.ConvertModeSymbolSquareBracket),
-        SymbolCurlyBracketMode = ToConversionMode(Config.ConvertModeSymbolCurlyBracket),
-        SymbolDoubleQuoteMode = ToConversionMode(Config.ConvertModeSymbolDoubleQuote),
-        SymbolSingleQuoteMode = ToConversionMode(Config.ConvertModeSymbolSingleQuote),
-        SymbolCommaMode = ToConversionMode(Config.ConvertModeSymbolComma),
-        SymbolPeriodMode = ToConversionMode(Config.ConvertModeSymbolPeriod),
-        SymbolColonMode = ToConversionMode(Config.ConvertModeSymbolColon),
-        SymbolSemicolonMode = ToConversionMode(Config.ConvertModeSymbolSemicolon),
-        SymbolLessThanMode = ToConversionMode(Config.ConvertModeSymbolLessThan),
-        SymbolEqualMode = ToConversionMode(Config.ConvertModeSymbolEqual),
-        SymbolGreaterThanMode = ToConversionMode(Config.ConvertModeSymbolGreaterThan),
-        SymbolPlusMode = ToConversionMode(Config.ConvertModeSymbolPlus),
-        SymbolHyphenMinusMode = ToConversionMode(Config.ConvertModeSymbolHyphenMinus),
-        SymbolExclamationMode = ToConversionMode(Config.ConvertModeSymbolExclamation),
-        SymbolSharpMode = ToConversionMode(Config.ConvertModeSymbolSharp),
-        SymbolDollarMode = ToConversionMode(Config.ConvertModeSymbolDollar),
-        SymbolPercentMode = ToConversionMode(Config.ConvertModeSymbolPercent),
-        SymbolAmpersandMode = ToConversionMode(Config.ConvertModeSymbolAmpersand),
-        SymbolAsteriskMode = ToConversionMode(Config.ConvertModeSymbolAsterisk),
-        SymbolSlashMode = ToConversionMode(Config.ConvertModeSymbolSlash),
-        SymbolQuestionMode = ToConversionMode(Config.ConvertModeSymbolQuestion),
-        SymbolAtMode = ToConversionMode(Config.ConvertModeSymbolAt),
-        SymbolCaretMode = ToConversionMode(Config.ConvertModeSymbolCaret),
-        SymbolUnderBarMode = ToConversionMode(Config.ConvertModeSymbolUnderBar),
-        SymbolBackquoteMode = ToConversionMode(Config.ConvertModeSymbolBackquote),
-        SymbolVerticalBarMode = ToConversionMode(Config.ConvertModeSymbolVerticalBar),
-        SymbolTildeMode = ToConversionMode(Config.ConvertModeSymbolTilde),
-        SymbolSpaceMode = ToConversionMode(Config.ConvertModeSymbolSpace),
-        KanaHanMode = ToKanaConversionMode(Config.ConvertModeKanaHan),
-        KanaZenKatakanaMode = ToKanaConversionMode(Config.ConvertModeKanaZenKata),
-        KanaZenHiraganaMode = ToKanaConversionMode(Config.ConvertModeKanaZenHira),
-        KanaVoiceMode = ToConversionMode(Config.ConvertModeEtcKanaVoice),
-        KanaSemiVoiceMode = ToConversionMode(Config.ConvertModeEtcKanaSemiVoice),
-        KanaMiddleDotMode = ToConversionMode(Config.ConvertModeEtcKanaMiddleDot),
-        KanaLeftCornerBracketMode = ToConversionMode(Config.ConvertModeEtcKanaLeftCornerBracket),
-        KanaRightCornerBracketMode = ToConversionMode(Config.ConvertModeEtcKanaRightCornerBracket),
-        KanaProlongMode = ToPunctuationMode(Config.ConvertModeEtcKanaProlong),
-        KanaPeriodMode = ToPunctuationMode(Config.ConvertModeEtcKanaPeriod),
-        KanaCommaMode = ToPunctuationMode(Config.ConvertModeEtcKanaComma),
-        BackslashHanMode = ToYenConversionMode(Config.ConvertModeEtcBackslashHan),
-        BackslashZenMode = ToYenConversionMode(Config.ConvertModeEtcBackslashZen),
-        YenHanMode = ToYenConversionMode(Config.ConvertModeEtcYenHan),
-        YenZenMode = ToYenConversionMode(Config.ConvertModeEtcYenZen),
-        TabSpaceMode = ToSpecialConversionMode(Config.ConvertModeEtcTabSpace),
-        NewlineMode = ToSpecialConversionMode(Config.ConvertModeEtcNewline),
-        MultiSpaceMode = ToSpecialConversionMode(Config.ConvertModeEtcMultiSpace),
+        NumberMode = Config.ConvertModeNumber,
+        AlphabetMode = Config.ConvertModeAlphabet,
+        SymbolParenthesisMode = Config.ConvertModeSymbolParenthesis,
+        SymbolSquareBracketMode = Config.ConvertModeSymbolSquareBracket,
+        SymbolCurlyBracketMode = Config.ConvertModeSymbolCurlyBracket,
+        SymbolDoubleQuoteMode = Config.ConvertModeSymbolDoubleQuote,
+        SymbolSingleQuoteMode = Config.ConvertModeSymbolSingleQuote,
+        SymbolCommaMode = Config.ConvertModeSymbolComma,
+        SymbolPeriodMode = Config.ConvertModeSymbolPeriod,
+        SymbolColonMode = Config.ConvertModeSymbolColon,
+        SymbolSemicolonMode = Config.ConvertModeSymbolSemicolon,
+        SymbolLessThanMode = Config.ConvertModeSymbolLessThan,
+        SymbolEqualMode = Config.ConvertModeSymbolEqual,
+        SymbolGreaterThanMode = Config.ConvertModeSymbolGreaterThan,
+        SymbolPlusMode = Config.ConvertModeSymbolPlus,
+        SymbolHyphenMinusMode = Config.ConvertModeSymbolHyphenMinus,
+        SymbolExclamationMode = Config.ConvertModeSymbolExclamation,
+        SymbolSharpMode = Config.ConvertModeSymbolSharp,
+        SymbolDollarMode = Config.ConvertModeSymbolDollar,
+        SymbolPercentMode = Config.ConvertModeSymbolPercent,
+        SymbolAmpersandMode = Config.ConvertModeSymbolAmpersand,
+        SymbolAsteriskMode = Config.ConvertModeSymbolAsterisk,
+        SymbolSlashMode = Config.ConvertModeSymbolSlash,
+        SymbolQuestionMode = Config.ConvertModeSymbolQuestion,
+        SymbolAtMode = Config.ConvertModeSymbolAt,
+        SymbolCaretMode = Config.ConvertModeSymbolCaret,
+        SymbolUnderBarMode = Config.ConvertModeSymbolUnderBar,
+        SymbolBackquoteMode = Config.ConvertModeSymbolBackquote,
+        SymbolVerticalBarMode = Config.ConvertModeSymbolVerticalBar,
+        SymbolTildeMode = Config.ConvertModeSymbolTilde,
+        SymbolSpaceMode = Config.ConvertModeSymbolSpace,
+        KanaHanMode = Config.ConvertModeKanaHan,
+        KanaZenKatakanaMode = Config.ConvertModeKanaZenKata,
+        KanaZenHiraganaMode = Config.ConvertModeKanaZenHira,
+        KanaVoiceMode = Config.ConvertModeEtcKanaVoice,
+        KanaSemiVoiceMode = Config.ConvertModeEtcKanaSemiVoice,
+        KanaMiddleDotMode = Config.ConvertModeEtcKanaMiddleDot,
+        KanaLeftCornerBracketMode = Config.ConvertModeEtcKanaLeftCornerBracket,
+        KanaRightCornerBracketMode = Config.ConvertModeEtcKanaRightCornerBracket,
+        KanaProlongMode = Config.ConvertModeEtcKanaProlong,
+        KanaPeriodMode = Config.ConvertModeEtcKanaPeriod,
+        KanaCommaMode = Config.ConvertModeEtcKanaComma,
+        BackslashHanMode = Config.ConvertModeEtcBackslashHan,
+        BackslashZenMode = Config.ConvertModeEtcBackslashZen,
+        YenHanMode = Config.ConvertModeEtcYenHan,
+        YenZenMode = Config.ConvertModeEtcYenZen,
+        TabSpaceMode = Config.ConvertModeEtcTabSpace,
+        NewlineMode = Config.ConvertModeEtcNewline,
+        MultiSpaceMode = Config.ConvertModeEtcMultiSpace,
         ReplacementRules = [.. Config.ReplacePairs.Select(pair => new ZenHanReplacementRule(pair.Search, pair.Replace, pair.IsRegex))],
         RegexMatchTimeout = RegexSettings.MatchTimeout,
-    };
-
-    /// <summary>アプリの全角・半角モードを変換エンジンのモードへ変換します。</summary>
-    /// <param name="mode">アプリの変換モード。</param>
-    /// <returns>変換エンジンの変換方向。</returns>
-    private static ZenHanConversionMode ToConversionMode(ZenHanMode mode) => mode switch
-    {
-        ZenHanMode.ToHan => ZenHanConversionMode.ToHan,
-        ZenHanMode.ToZen => ZenHanConversionMode.ToZen,
-        _ => ZenHanConversionMode.None,
-    };
-
-    /// <summary>アプリのかな変換モードを変換エンジンのモードへ変換します。</summary>
-    /// <param name="mode">アプリのかな変換モード。</param>
-    /// <returns>変換エンジンのかな変換方向。</returns>
-    private static ZenHanKanaConversionMode ToKanaConversionMode(ZenHanKanaMode mode) => mode switch
-    {
-        ZenHanKanaMode.ToHan => ZenHanKanaConversionMode.ToHan,
-        ZenHanKanaMode.ToZenKata => ZenHanKanaConversionMode.ToZenKatakana,
-        ZenHanKanaMode.ToZenHira => ZenHanKanaConversionMode.ToZenHiragana,
-        _ => ZenHanKanaConversionMode.None,
-    };
-
-    /// <summary>アプリのかな約物モードを変換エンジンのモードへ変換します。</summary>
-    /// <param name="mode">アプリのかな約物の変換モード。</param>
-    /// <returns>変換エンジンのかな約物の変換方向。</returns>
-    private static ZenHanPunctuationMode ToPunctuationMode(ZenHanEtcZenHanAsciiMode mode) => mode switch
-    {
-        ZenHanEtcZenHanAsciiMode.ToHan => ZenHanPunctuationMode.ToHan,
-        ZenHanEtcZenHanAsciiMode.ToZen => ZenHanPunctuationMode.ToZen,
-        ZenHanEtcZenHanAsciiMode.ToAscii => ZenHanPunctuationMode.ToAscii,
-        _ => ZenHanPunctuationMode.None,
-    };
-
-    /// <summary>アプリのバックスラッシュ・円記号モードを変換エンジンのモードへ変換します。</summary>
-    /// <param name="mode">アプリのバックスラッシュ・円記号の変換モード。</param>
-    /// <returns>変換エンジンの変換先。</returns>
-    private static ZenHanYenConversionMode ToYenConversionMode(ZenHanEtcYenMode mode) => mode switch
-    {
-        ZenHanEtcYenMode.ToHanBackslash => ZenHanYenConversionMode.ToHanBackslash,
-        ZenHanEtcYenMode.ToZenBackslash => ZenHanYenConversionMode.ToZenBackslash,
-        ZenHanEtcYenMode.ToHanYen => ZenHanYenConversionMode.ToHanYen,
-        ZenHanEtcYenMode.ToZenYen => ZenHanYenConversionMode.ToZenYen,
-        _ => ZenHanYenConversionMode.None,
-    };
-
-    /// <summary>アプリの特殊文字モードを変換エンジンのモードへ変換します。</summary>
-    /// <param name="mode">アプリの特殊文字の変換モード。</param>
-    /// <returns>変換エンジンの特殊文字の変換方向。</returns>
-    private static ZenHanSpecialConversionMode ToSpecialConversionMode(ZenHanEtcSpecial mode) => mode switch
-    {
-        ZenHanEtcSpecial.Remove => ZenHanSpecialConversionMode.Remove,
-        ZenHanEtcSpecial.ToHanSpace => ZenHanSpecialConversionMode.ToHanSpace,
-        ZenHanEtcSpecial.ToZenSpace => ZenHanSpecialConversionMode.ToZenSpace,
-        _ => ZenHanSpecialConversionMode.None,
     };
 }

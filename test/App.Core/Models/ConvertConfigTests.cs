@@ -1,4 +1,3 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using System;
 using System.IO;
@@ -117,7 +116,7 @@ public sealed class ConvertConfigTests : IDisposable
     {
         var source = CreateConfig("source.json");
         source.ConvertModeNumber = ZenHanMode.ToZen;
-        source.ConvertModeKanaHan = ZenHanKanaMode.ToZenKata;
+        source.ConvertModeKanaHan = ZenHanKanaMode.ToZenKatakana;
         source.ReplacePairs = [new ReplacePair("aaa", "bbb")];
         var file = Path.Combine(_tempDirectory, "import-source.json");
         source.ExportToFile(file);
@@ -127,7 +126,7 @@ public sealed class ConvertConfigTests : IDisposable
 
         Assert.True(result);
         Assert.Equal(ZenHanMode.ToZen, target.ConvertModeNumber);
-        Assert.Equal(ZenHanKanaMode.ToZenKata, target.ConvertModeKanaHan);
+        Assert.Equal(ZenHanKanaMode.ToZenKatakana, target.ConvertModeKanaHan);
         Assert.Equal(source.ReplacePairs, target.ReplacePairs);
     }
 
@@ -237,7 +236,7 @@ public sealed class ConvertConfigTests : IDisposable
         Assert.True(result);
         Assert.Equal(ZenHanMode.ToHan, config.ConvertModeNumber);
         Assert.Equal(ZenHanMode.ToHan, config.ConvertModeAlphabet);
-        Assert.Equal(ZenHanKanaMode.ToZenKata, config.ConvertModeKanaHan);
+        Assert.Equal(ZenHanKanaMode.ToZenKatakana, config.ConvertModeKanaHan);
         Assert.Equal(ZenHanEtcSpecial.None, config.ConvertModeEtcNewline);
     }
 
@@ -250,7 +249,7 @@ public sealed class ConvertConfigTests : IDisposable
 
         Assert.True(result);
         Assert.Equal(ZenHanMode.ToZen, config.ConvertModeSymbolExclamation);
-        Assert.Equal(ZenHanKanaMode.ToZenKata, config.ConvertModeKanaHan);
+        Assert.Equal(ZenHanKanaMode.ToZenKatakana, config.ConvertModeKanaHan);
         Assert.Equal(ZenHanEtcSpecial.ToHanSpace, config.ConvertModeEtcNewline);
         Assert.Equal(ZenHanEtcZenHanAsciiMode.ToAscii, config.ConvertModeEtcKanaProlong);
         Assert.Empty(config.ReplacePairs);

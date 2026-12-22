@@ -6,12 +6,7 @@
 ## 目次 <!-- omit from toc -->
 
 - [1. 公開型一覧](#1-公開型一覧)
-  - [1.1 列挙型（`EsUtil.ZenHanConverter.App.Core.Enums`）](#11-列挙型esutilzenhanconverterappcoreenums)
-    - [1.1.1 `ZenHanMode`](#111-zenhanmode)
-    - [1.1.2 `ZenHanKanaMode`](#112-zenhankanamode)
-    - [1.1.3 `ZenHanEtcZenHanAsciiMode`](#113-zenhanetczenhanasciimode)
-    - [1.1.4 `ZenHanEtcYenMode`](#114-zenhanetcyenmode)
-    - [1.1.5 `ZenHanEtcSpecial`](#115-zenhanetcspecial)
+  - [1.1 EsUtil 共有モード型](#11-esutil-共有モード型)
   - [1.2 データモデル（`EsUtil.ZenHanConverter.App.Core.Models`）](#12-データモデルesutilzenhanconverterappcoremodels)
     - [1.2.1 `ConvertConfig`](#121-convertconfig)
     - [1.2.2 組み込みプリセットの内容](#122-組み込みプリセットの内容)
@@ -22,9 +17,8 @@
     - [1.2.7 `AppSetting`](#127-appsetting)
     - [1.2.8 `SettingsPersistenceBase<TSettings>`](#128-settingspersistencebasetsettings)
   - [1.3 インターフェース（`EsUtil.ZenHanConverter.App.Core.Interfaces`）](#13-インターフェースesutilzenhanconverterappcoreinterfaces)
-    - [1.3.1 `IClipboardService : IDisposable`](#131-iclipboardservice--idisposable)
-    - [1.3.2 `ITextConverter`](#132-itextconverter)
-    - [1.3.3 `IUiDispatcher`](#133-iuidispatcher)
+    - [1.3.1 `ITextConverter`](#131-itextconverter)
+    - [1.3.2 `IUiDispatcher`](#132-iuidispatcher)
   - [1.4 変換ロジック（`EsUtil.ZenHanConverter.App.Core.Logic`）](#14-変換ロジックesutilzenhanconverterappcorelogic)
     - [1.4.1 `CharConverter : ITextConverter, IDisposable`](#141-charconverter--itextconverter-idisposable)
   - [1.5 ヘルパー（`EsUtil.ZenHanConverter.App.Core.Helpers`）](#15-ヘルパーesutilzenhanconverterappcorehelpers)
@@ -36,62 +30,17 @@
 
 ## 1. 公開型一覧
 
-### 1.1 列挙型（`EsUtil.ZenHanConverter.App.Core.Enums`）
+### 1.1 EsUtil 共有モード型
 
-#### 1.1.1 `ZenHanMode`
+変換モードの列挙型は製品アセンブリへ複製せず、`EsUtil.Feature.ZenHan` が公開する次の型を使用します。
 
-全角/半角変換の基本方向。
+- `ZenHanConversionMode`
+- `ZenHanKanaConversionMode`
+- `ZenHanPunctuationMode`
+- `ZenHanYenConversionMode`
+- `ZenHanSpecialConversionMode`
 
-| 値 | 名称 | 説明 |
-| --- | --- | --- |
-| 0 | None | 変換なし |
-| 1 | ToHan | 全角文字を半角に変換 |
-| 2 | ToZen | 半角文字を全角に変換 |
-
-#### 1.1.2 `ZenHanKanaMode`
-
-かな文字（半角カナ/全角カタカナ/全角ひらがな）の変換方向。
-
-| 値 | 名称 | 説明 |
-| --- | --- | --- |
-| 0 | None | 変換なし |
-| 1 | ToHan | 全角かなを半角カナへ |
-| 2 | ToZenKata | 半角カナ/全角ひらがなを全角カタカナへ |
-| 3 | ToZenHira | 半角カナ/全角カタカナを全角ひらがなへ |
-
-#### 1.1.3 `ZenHanEtcZenHanAsciiMode`
-
-かな約物（長音/読点/句点）の変換モード。
-
-| 値 | 名称 | 説明 |
-| --- | --- | --- |
-| 0 | None | 変換なし |
-| 1 | ToHan | 全角を半角へ |
-| 2 | ToZen | 半角を全角へ |
-| 3 | ToAscii | 対応する ASCII 文字へ（例: ー → -） |
-
-#### 1.1.4 `ZenHanEtcYenMode`
-
-円記号/バックスラッシュの変換モード。
-
-| 値 | 名称 | 説明 |
-| --- | --- | --- |
-| 0 | None | 変換なし |
-| 1 | ToHanBackslash | 半角バックスラッシュ（\）へ |
-| 2 | ToZenBackslash | 全角バックスラッシュ（＼）へ |
-| 3 | ToHanYen | 半角円記号（¥）へ |
-| 4 | ToZenYen | 全角円記号（￥）へ |
-
-#### 1.1.5 `ZenHanEtcSpecial`
-
-特殊文字（タブ/改行/連続スペース）の変換モード。
-
-| 値 | 名称 | 説明 |
-| --- | --- | --- |
-| 0 | None | 変換なし |
-| 1 | Remove | 除去 |
-| 2 | ToHanSpace | 半角スペース |
-| 3 | ToZenSpace | 全角スペース |
+`ConvertConfig` と `CharConverter` はこの型を直接共有し、モードの写像を持ちません。
 
 ### 1.2 データモデル（`EsUtil.ZenHanConverter.App.Core.Models`）
 
@@ -194,18 +143,11 @@ UI セグメントコントロールの定義レコード。
 
 ### 1.3 インターフェース（`EsUtil.ZenHanConverter.App.Core.Interfaces`）
 
-#### 1.3.1 `IClipboardService : IDisposable`
-
-- `event EventHandler<EventArgs>? ContentChanged` — クリップボード変更イベント
-- `Task<string?> GetTextAsync()` — テキスト取得
-- `void SetText(string text)` — テキスト設定
-- `void Flush()` — フラッシュ（永続化）
-
-#### 1.3.2 `ITextConverter`
+#### 1.3.1 `ITextConverter`
 
 - `string Convert(string text)` — テキスト変換
 
-#### 1.3.3 `IUiDispatcher`
+#### 1.3.2 `IUiDispatcher`
 
 UI スレッドへ処理を委譲する抽象です。 共有の提示層（`App.Core.Presentation`）が UI フレームワークの型を参照しないための境界であり、実装は各 UI が持ちます。
 

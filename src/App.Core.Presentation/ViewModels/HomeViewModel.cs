@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using EsUtil.Platform.Core.Native;
 using EsUtil.ZenHanConverter.App.Core.Interfaces;
 using EsUtil.ZenHanConverter.App.Core.Logging;
 using EsUtil.ZenHanConverter.App.Core.Models;
@@ -40,6 +41,9 @@ public partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>クリップボードサービス（DIP: IClipboardService）。</summary>
     private readonly IClipboardService _clipboardService;
 
+    /// <summary>クリップボード変更監視（DIP: IClipboardChangeMonitor）。</summary>
+    private readonly IClipboardChangeMonitor _clipboardMonitor;
+
     /// <summary>アプリ設定。クリップボード変換の有効/無効を参照します。</summary>
     private readonly AppSetting _appSetting;
 
@@ -68,26 +72,29 @@ public partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>HomeViewModel の新しいインスタンスを初期化します。</summary>
     /// <param name="converter">テキスト変換器。</param>
     /// <param name="clipboardService">クリップボードサービス。</param>
+    /// <param name="clipboardMonitor">クリップボード変更監視。</param>
     /// <param name="appSetting">アプリ設定。クリップボード変換の有効/無効を参照します。</param>
     /// <param name="uiDispatcher">UI スレッドへの委譲先。</param>
     public HomeViewModel(
         ITextConverter converter,
         IClipboardService clipboardService,
+        IClipboardChangeMonitor clipboardMonitor,
         AppSetting appSetting,
         IUiDispatcher uiDispatcher)
     {
         _converter = converter;
         _clipboardService = clipboardService;
+        _clipboardMonitor = clipboardMonitor;
         _appSetting = appSetting;
         _uiDispatcher = uiDispatcher;
-        _clipboardService.ContentChanged += Clipboard_ContentChanged;
+        _clipboardMonitor.Changed += Clipboard_ContentChanged;
     }
 
     /// <summary>クリップボードのイベント購読を解除します。</summary>
     public void Dispose()
     {
         if (_disposed) return;
-        _clipboardService.ContentChanged -= Clipboard_ContentChanged;
+        _clipboardMonitor.Changed -= Clipboard_ContentChanged;
         _clipboardSemaphore.Dispose();
         _disposed = true;
         GC.SuppressFinalize(this);
@@ -168,7 +175,7 @@ public partial class HomeViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            var text = await _clipboardService.GetTextAsync();
+            var text = _clipboardService.TryReadText(out var readText) ? readText : null;
             if (string.IsNullOrEmpty(text))
             {
                 s_logger.LogClipboardConversionSkipped("テキストが空");
@@ -204,9 +211,10 @@ public partial class HomeViewModel : ObservableObject, IDisposable
             try
             {
                 _isUpdatingClipboard = true;
-                _clipboardService.SetText(ConvertedText);
-                _clipboardService.Flush();
-                s_logger.LogClipboardConverted(text.Length, ConvertedText.Length);
+                if (_clipboardService.TryWriteText(ConvertedText))
+                {
+                    s_logger.LogClipboardConverted(text.Length, ConvertedText.Length);
+                }
             }
             finally
             {

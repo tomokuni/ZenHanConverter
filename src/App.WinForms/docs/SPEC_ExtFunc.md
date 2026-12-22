@@ -13,7 +13,7 @@
     - [2.1.3 `NavigationIcon`](#213-navigationicon)
   - [2.2 Services（`EsUtil.ZenHanConverter.App.WinForms.Services`）](#22-servicesesutilzenhanconverterappwinformsservices)
     - [2.2.1 `INavigationService`](#221-inavigationservice)
-    - [2.2.2 `ClipboardService : IClipboardService`](#222-clipboardservice--iclipboardservice)
+    - [2.2.2 EsUtil共有クリップボード](#222-esutil共有クリップボード)
     - [2.2.3 `SynchronizationContextUiDispatcher : IUiDispatcher`](#223-synchronizationcontextuidispatcher--iuidispatcher)
     - [2.2.4 `DependencyInjectionExtensions`](#224-dependencyinjectionextensions)
   - [2.3 Helpers（`EsUtil.ZenHanConverter.App.WinForms.Helpers`）](#23-helpersesutilzenhanconverterappwinformshelpers)
@@ -70,10 +70,10 @@
 
 - `Control ResolveView(string tag)` — タグに対応するビューの解決（同一タグは同一インスタンス）
 
-#### 2.2.2 `ClipboardService : IClipboardService`
+#### 2.2.2 EsUtil共有クリップボード
 
-- `ClipboardService()` — 生成と同時にクリップボードの変更監視を開始
-- `internal void RaiseContentChanged()` — テスト用にイベントを発行（内部）
+WinForms版はUI固有の`ClipboardService`クラスを持ちません。読み書きは `WinClipboard`、
+変更監視は `PollingClipboardChangeMonitor` を `IClipboardChangeMonitor` として注入します。
 
 #### 2.2.3 `SynchronizationContextUiDispatcher : IUiDispatcher`
 

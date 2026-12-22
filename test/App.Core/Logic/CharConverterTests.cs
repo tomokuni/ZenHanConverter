@@ -1,4 +1,3 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 using EsUtil.ZenHanConverter.App.Core.Logic;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using System;
@@ -125,8 +124,8 @@ public sealed class CharConverterTests : IDisposable
     }
 
     [Theory]
-    [InlineData(ZenHanKanaMode.ToZenKata, "ｱｲｳｴｵ", "アイウエオ")]
-    [InlineData(ZenHanKanaMode.ToZenHira, "ｱｲｳｴｵ", "あいうえお")]
+    [InlineData(ZenHanKanaMode.ToZenKatakana, "ｱｲｳｴｵ", "アイウエオ")]
+    [InlineData(ZenHanKanaMode.ToZenHiragana, "ｱｲｳｴｵ", "あいうえお")]
     internal void Convert_半角カナ変換モードに応じた変換を行う(ZenHanKanaMode mode, string input, string expected)
     {
         _config.ConvertModeKanaHan = mode;
@@ -136,7 +135,7 @@ public sealed class CharConverterTests : IDisposable
 
     [Theory]
     [InlineData(ZenHanKanaMode.ToHan, "アイウエオ", "ｱｲｳｴｵ")]
-    [InlineData(ZenHanKanaMode.ToZenHira, "アイウエオ", "あいうえお")]
+    [InlineData(ZenHanKanaMode.ToZenHiragana, "アイウエオ", "あいうえお")]
     internal void Convert_全角カタカナ変換モードに応じた変換を行う(ZenHanKanaMode mode, string input, string expected)
     {
         _config.ConvertModeKanaZenKata = mode;
@@ -146,7 +145,7 @@ public sealed class CharConverterTests : IDisposable
 
     [Theory]
     [InlineData(ZenHanKanaMode.ToHan, "あいうえお", "ｱｲｳｴｵ")]
-    [InlineData(ZenHanKanaMode.ToZenHira, "あいうえお", "アイウエオ")]
+    [InlineData(ZenHanKanaMode.ToZenHiragana, "あいうえお", "アイウエオ")]
     internal void Convert_全角ひらがな変換モードに応じた変換を行う(ZenHanKanaMode mode, string input, string expected)
     {
         _config.ConvertModeKanaZenHira = mode;

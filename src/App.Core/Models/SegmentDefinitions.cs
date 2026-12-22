@@ -1,4 +1,3 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 
 namespace EsUtil.ZenHanConverter.App.Core.Models;
 
@@ -24,22 +23,22 @@ public static class SegmentDefinitions
         [
             new("なし", ZenHanKanaMode.None),
             new("半角 カナ", ZenHanKanaMode.ToHan, IsEnabled: false),
-            new("全角 カタカナ", ZenHanKanaMode.ToZenKata),
-            new("全角 ひらがな", ZenHanKanaMode.ToZenHira),
+            new("全角 カタカナ", ZenHanKanaMode.ToZenKatakana),
+            new("全角 ひらがな", ZenHanKanaMode.ToZenHiragana),
         ]),
         new("全角カタカナ の変換", ConvertConfig.Mode.KanaZenKata, Segments:
         [
             new("なし", ZenHanKanaMode.None),
             new("半角 カナ", ZenHanKanaMode.ToHan),
-            new("全角 カタカナ", ZenHanKanaMode.ToZenKata, IsEnabled: false),
-            new("全角 ひらがな", ZenHanKanaMode.ToZenHira),
+            new("全角 カタカナ", ZenHanKanaMode.ToZenKatakana, IsEnabled: false),
+            new("全角 ひらがな", ZenHanKanaMode.ToZenHiragana),
         ]),
         new("全角ひらがな の変換", ConvertConfig.Mode.KanaZenHira, Segments:
         [
             new("なし", ZenHanKanaMode.None),
             new("半角 カナ", ZenHanKanaMode.ToHan),
-            new("全角 カタカナ", ZenHanKanaMode.ToZenKata),
-            new("全角 ひらがな", ZenHanKanaMode.ToZenHira, IsEnabled: false),
+            new("全角 カタカナ", ZenHanKanaMode.ToZenKatakana),
+            new("全角 ひらがな", ZenHanKanaMode.ToZenHiragana, IsEnabled: false),
         ]),
     ];
 

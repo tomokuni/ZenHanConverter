@@ -1,4 +1,3 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Collections.Frozen;
@@ -497,7 +496,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
         c.ConvertModeSymbolTilde = ZenHanMode.ToHan;
         c.ConvertModeSymbolSpace = ZenHanMode.ToHan;
         // かな → 半角カナ→全角カタカナ、全角カタカナ/ひらがなは変換なし
-        c.ConvertModeKanaHan = ZenHanKanaMode.ToZenKata;
+        c.ConvertModeKanaHan = ZenHanKanaMode.ToZenKatakana;
         c.ConvertModeKanaZenKata = ZenHanKanaMode.None;
         c.ConvertModeKanaZenHira = ZenHanKanaMode.None;
         // かな記号 → 半角
@@ -538,7 +537,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
         c.ConvertModeSymbolSpace = ZenHanMode.ToHan;
         // その他の記号 → 全角（型安全な Action 配列）
         foreach (var setter in _toZenSymbolSetters) setter(c);
-        c.ConvertModeKanaHan = ZenHanKanaMode.ToZenKata;
+        c.ConvertModeKanaHan = ZenHanKanaMode.ToZenKatakana;
         c.ConvertModeKanaZenKata = ZenHanKanaMode.None;
         c.ConvertModeKanaZenHira = ZenHanKanaMode.None;
         c.ConvertModeEtcKanaVoice = ZenHanMode.ToZen;

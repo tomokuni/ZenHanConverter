@@ -35,7 +35,8 @@
 - `string ConvertedText` — 変換後のテキスト（変化がない場合は「変換不要 (変更なし)」）
 - `void Dispose()` — クリップボードのイベント購読の解除（重複呼び出しは安全）
 
-コンストラクターは `ITextConverter` / `IClipboardService` / `AppSetting` / `IUiDispatcher` を受け取ります。
+コンストラクターは `ITextConverter` / `EsUtil.Platform.Core.Native.IClipboardService` /
+`EsUtil.Platform.Core.Native.IClipboardChangeMonitor` / `AppSetting` / `IUiDispatcher` を受け取ります。
 クリップボードの読み取りと書き戻しは `AppSetting.IsClipboardConvertEnabled` が true の場合だけ行い、
 全角/半角変換は常に有効です（`ConvertConfig.IsZenHanEnabled` は参照しません）。
 `IUiDispatcher` は UI スレッドへの委譲だけを担い、各 UI が実装します。
