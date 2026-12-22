@@ -154,7 +154,7 @@ flowchart TD
 
 ## 6. 設定の自動保存
 
-`SettingsPersistenceBase<T>` がプロパティ変更を監視し、EsUtil Platform Core の `DebounceTimer` により 300ms のデバウンス後に JSON ファイルへ保存します。
+`SettingsPersistenceBase<T>` がプロパティ変更を監視し、EsUtil Platform Core の `DebounceTimer` により 300ms のデバウンス後に JSON ファイルへ保存します。終了時の `SaveNow` は `RunNow` へ委譲し、保留中の保存だけを直ちに完了させます。
 保存先は `%LOCALAPPDATA%\ZenHanConverter\` 配下（`Settings.json` / `AppSetting.json`）。
 
 ## 7. テスト

@@ -69,7 +69,7 @@ ViewModel は **共有プレゼンテーション層（`src/App.Core.Presentatio
 
 #### 1.3.4 `MultiColumnPanel : Panel`（`EsUtil.ZenHanConverter.App.MewUI.Views`）
 
-子要素を縦方向の複数列へ配置するパネル。列ごとに子要素を積み、最大列高さを最小化します（計算は `EsUtil.Feature.ColumnPacking.Core` の `ColumnPacker` へ委譲）。
+子要素を縦方向の複数列へ配置するパネル。列ごとに子要素を積み、最大列高さを最小化します（計算は `EsUtil.Feature.ColumnPacking.Core` の `ColumnPackingLayoutSession` へ委譲）。
 列幅はエンジンが列ごとに算出します（列幅 = その列の最大アイテム幅）。子要素の幅が揃っていれば各列の幅も揃います。
 
 - `double RowSpace` — 行間スペース（DIP、既定 4）

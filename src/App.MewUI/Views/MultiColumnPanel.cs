@@ -11,11 +11,14 @@ namespace EsUtil.ZenHanConverter.App.MewUI.Views;
 /// - 子要素を列ごとに縦へ積み、最大列高さを最小化するマルチカラム配置<br/>
 /// - 行間（RowSpace）・列間（ColumnSpace）・列数上限（ColumnLimit）の指定<br/><br/>
 /// 特徴: <br/>
-/// - 配置計算は UI 非依存の EsUtil.Feature.ColumnPacking.Core の ColumnPacker へ委譲し、実測した子要素サイズを入力とする<br/>
+/// - 配置計算は UI 非依存の EsUtil.Feature.ColumnPacking.Core の ColumnPackingLayoutSession へ委譲し、実測した子要素サイズを入力とする<br/>
 /// - 算出された各アイテムの座標とサイズをそのまま配置へ反映<br/>
 /// - 測定結果を保持し、配置時の再計算を排除</remarks>
 public sealed class MultiColumnPanel : Panel
 {
+    /// <summary>配置の計算と直近の結果の保持を行うセッション。</summary>
+    private readonly ColumnPackingLayoutSession _layoutSession = new();
+
     /// <summary>行間スペースの既定値（DIP）。</summary>
     public const double DefaultRowSpace = 4;
 
@@ -79,25 +82,23 @@ public sealed class MultiColumnPanel : Panel
         if (itemSizes.Length == 0)
         {
             _itemLayouts = null;
+            _layoutSession.Reset();
 
             // 子要素が無い場合はパディング分のみを必要サイズとする
             return new Size(Padding.HorizontalThickness, Padding.VerticalThickness);
         }
 
-        // 幅が確定しない場合は最大アイテム幅を上限とし、単列相当の配置とする
-        var widthLimit = contentSize.Width;
-        if (!double.IsFinite(widthLimit) || widthLimit <= 0)
-            widthLimit = GetMaxWidth(itemSizes);
-
-        var engine = new ColumnPacker(
+        var widthLimit = _layoutSession.ResolveWidthLimit(contentSize.Width);
+        var result = _layoutSession.Solve(
             itemSizes,
-            (Math.Max(0, RowSpace), Math.Max(0, ColumnSpace)),
-            Math.Max(1, ColumnLimit));
+            widthLimit,
+            Math.Max(0, RowSpace),
+            Math.Max(0, ColumnSpace),
+            Math.Max(1, ColumnLimit),
+            ColumnPacker.Method.BinarySearch);
+        _itemLayouts = result.ItemLayouts;
 
-        var (usedWidth, minHeight) = engine.Solve(widthLimit);
-        _itemLayouts = engine.GetLastItemLayouts();
-
-        return new Size(usedWidth, minHeight).Inflate(Padding);
+        return new Size(result.UsedWidth, result.MinHeight).Inflate(Padding);
     }
 
     /// <summary>算出済みの配置矩形に従って子要素を配置します。</summary>
@@ -156,21 +157,5 @@ public sealed class MultiColumnPanel : Panel
         }
 
         return sizes;
-    }
-
-    /// <summary>アイテムサイズ配列から最大幅を取得します。</summary>
-    /// <param name="itemSizes">アイテムサイズ配列。</param>
-    /// <returns>アイテム幅の最大値。</returns>
-    private static double GetMaxWidth((double Width, double Height)[] itemSizes)
-    {
-        var maxWidth = 0.0;
-
-        foreach (var (width, _) in itemSizes)
-        {
-            if (width > maxWidth)
-                maxWidth = width;
-        }
-
-        return maxWidth;
     }
 }

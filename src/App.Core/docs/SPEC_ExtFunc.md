@@ -134,7 +134,7 @@ UI セグメントコントロールの定義レコード。
 | `IsAutoSave` | `bool` | 自動保存の有効/無効 |
 | `AutoSaveFileName` | `string` | 自動保存先のファイルパス |
 | `CancelPendingSave()` | `void` | 保留中の自動保存を取り消す |
-| `SaveNow()` | `void` | 保留中の自動保存を取り消し、現在の内容を自動保存先へ**同期で**保存する |
+| `SaveNow()` | `void` | 保留中の自動保存を EsUtil Platform Core の `DebounceTimer.RunNow` へ委譲し、現在の内容を**同期で**保存する |
 | `SaveToJsonFile(string filePath)` | `void` | 指定パスへ同期で保存する |
 | `LoadFromJsonFile(string filePath)` | `void` | 指定パスから読み込んで適用する |
 

@@ -62,12 +62,9 @@ public abstract partial class SettingsPersistenceBase<T> : ObservableObject, IDi
 
     /// <summary>保留中の自動保存を取り消し、現在の内容を自動保存先へ同期で保存します。</summary>
     /// <remarks>アプリの終了時など、デバウンス（300ms）の完了を待てない場面で使用します。<br/>
-    /// 終了直前はプロセスが停止するため、非同期保存では書き込みが完了しません。</remarks>
+    /// EsUtil Platform Core の <see cref="DebounceTimer.RunNow"/> を通して、保留中の保存だけを直ちに完了させます。</remarks>
     public void SaveNow()
-    {
-        CancelPendingSave();
-        SaveToJsonFile(AutoSaveFileName);
-    }
+        => _debounceTimer.RunNow();
 
     /// <summary>プロパティ変更時に呼び出され、300ms のデバウンスで自動保存をスケジュールします。</summary>
     /// <remarks>デバウンス中にさらにプロパティが変更された場合、前回の保存予定はキャンセルされ、再度300msからカウントが始まります。</remarks>
@@ -91,8 +88,8 @@ public abstract partial class SettingsPersistenceBase<T> : ObservableObject, IDi
         {
             var info = SerializeInfo;
             await using var stream = File.Create(filePath);
-            await JsonSerializer.SerializeAsync(stream, this, info.Type, info.Context, ct);
-            await stream.FlushAsync(ct);
+            await JsonSerializer.SerializeAsync(stream, this, info.Type, info.Context, ct).ConfigureAwait(false);
+            await stream.FlushAsync(ct).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {

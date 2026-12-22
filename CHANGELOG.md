@@ -7,6 +7,7 @@
 
 ### 変更
 
+- **EsUtil を 0.15.0 へ更新しました**。 デバウンスの即時実行と複数列レイアウトの結果保持を EsUtil の共通 APIへ追随させました。 本アプリが使う API の破壊的な変更はなく、通常の操作で見える変化はありません。
 - **変換ロジックの本体を EsUtil の変換エンジンへ移しました**。 `CharConverter` は `ConvertConfig` の設定を `EsUtil.Feature.ZenHan.Core` の `ZenHanConversionOptions` へ写し、`ZenHanConversionEngine` へ委譲します。 利用者に見える変換結果の変化はありません。
 - **`ZenHanConverterExtensions` を削除しました**。 変換ペアの解決は EsUtil の `ZenHanConversionEngine` が担います。
 - **共通処理を EsUtil の API へ置き換えました**。 SVG アイコンの読み込みを `SvgIconSource` へ、WinUI 3 のアイコン描画を `SvgPathParser` / `SvgPathRasterizer` と `ImageIcon` へ、ウィンドウ位置補正を `EsWindowPlacementMath` へ、Win32 のウィンドウ操作を `WinWindowDrag` / `WinWindowDpi` へ、クリップボード変更検出を `WinClipboardChangeDetector` へ移しました。 利用者に見える動作の変化はありません。 未公開 API を使うため、EsUtil は一時的にプロジェクト参照としています。
