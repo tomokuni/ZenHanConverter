@@ -52,11 +52,6 @@ public partial class CharConverter : ITextConverter, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>現在の Config に基づく変換ペアを取得します。</summary>
-    /// <remarks>結果は変換エンジンが保持し、Config が変更されるまで再利用されます。</remarks>
-    /// <returns>現在の設定に基づく変換ペア</returns>
-    public ConvertPairs GetConvertPairs() => GetEngine().GetConvertPairs();
-
     /// <summary>テキスト変換を実行します。</summary>
     /// <remarks>
     /// 処理内容は <see cref="ZenHanConversionEngine.Convert"/> に委譲します。<br/>
@@ -66,6 +61,8 @@ public partial class CharConverter : ITextConverter, IDisposable
     /// <returns>変換結果のテキスト</returns>
     public string Convert(string text)
     {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
         if (string.IsNullOrEmpty(text))
             return text;
 

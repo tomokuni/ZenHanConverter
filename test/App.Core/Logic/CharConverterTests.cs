@@ -299,26 +299,6 @@ public sealed class CharConverterTests : IDisposable
     }
 
     [Fact]
-    internal void GetConvertPairs_同一設定では同じインスタンスを返す()
-    {
-        var pairs1 = _converter.GetConvertPairs();
-        var pairs2 = _converter.GetConvertPairs();
-
-        Assert.Same(pairs1, pairs2);
-    }
-
-    [Fact]
-    internal void GetConvertPairs_設定変更後はキャッシュが無効化される()
-    {
-        var pairs1 = _converter.GetConvertPairs();
-
-        _config.ConvertModeNumber = ZenHanMode.ToHan;
-        var pairs2 = _converter.GetConvertPairs();
-
-        Assert.NotSame(pairs1, pairs2);
-    }
-
-    [Fact]
     internal void Dispose_複数回呼び出しても例外を送出しない()
     {
         var converter = new CharConverter(TestHelper.CreateDefaultConfig());
@@ -330,16 +310,11 @@ public sealed class CharConverterTests : IDisposable
     }
 
     [Fact]
-    internal void Dispose_PropertyChanged購読が解除される()
+    internal void Convert_Dispose後にObjectDisposedExceptionを送出する()
     {
-        var config = TestHelper.CreateDefaultConfig();
-        var converter = new CharConverter(config);
-        var pairs1 = converter.GetConvertPairs();
-
+        var converter = new CharConverter(TestHelper.CreateDefaultConfig());
         converter.Dispose();
-        config.ConvertModeNumber = ZenHanMode.ToHan;
-        var pairs2 = converter.GetConvertPairs();
 
-        Assert.Same(pairs1, pairs2);
+        Assert.Throws<ObjectDisposedException>(() => converter.Convert("ＡＢＣ"));
     }
 }
