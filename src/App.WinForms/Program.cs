@@ -2,6 +2,7 @@ using EsUtil.ZenHanConverter.App.Core.Logging;
 using EsUtil.ZenHanConverter.App.WinForms.Services;
 using EsUtil.ZenHanConverter.App.WinForms.Views;
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.Platform.Core.Coord;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System;
@@ -56,7 +57,7 @@ public static class Program
 
         var mainForm = GetService<MainForm>();
         // 倍率が確定してから環境を 1 行だけ記録する（.github/ログ規約.md）
-        s_logger.LogStartupEnvironment(mainForm.DeviceDpi / 96.0);
+        s_logger.LogStartupEnvironment(DpiScaler.ToScaling(mainForm.DeviceDpi));
 
         Application.Run(mainForm);
         s_logger.LogAppExit(0);

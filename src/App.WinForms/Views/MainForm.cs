@@ -1,5 +1,6 @@
 using EsUtil.ZenHanConverter.App.WinForms.Helpers;
 using EsUtil.ZenHanConverter.App.WinForms.ViewModels;
+using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Window;
@@ -160,7 +161,7 @@ public sealed class MainForm : Form
     {
         get
         {
-            var scale = DeviceDpi / 96.0;
+            var scale = DpiScaler.ToScaling(DeviceDpi);
             return new Size(
                 (int)Math.Round(MinimumWidth * scale),
                 (int)Math.Round(MinimumHeight * scale));
@@ -298,7 +299,7 @@ public sealed class MainForm : Form
     /// <remarks>折りたたみ時はアイコンのみを表示できる幅へ狭めます。</remarks>
     private void ApplyNavigationPaneWidth()
     {
-        var scale = DeviceDpi / 96.0;
+        var scale = DpiScaler.ToScaling(DeviceDpi);
         var logicalWidth = _isNavPaneExpanded ? AppTheme.NavPaneWidth : AppTheme.NavPaneCompactWidth;
 
         _navList.Width = (int)Math.Round(logicalWidth * scale);
@@ -313,7 +314,7 @@ public sealed class MainForm : Form
     {
         // 下端の版表示は Dock=Bottom で先に追加する（後から足すと Left の一覧が下まで伸びて隠れる）
         _navFooter.Dock = DockStyle.Bottom;
-        _navFooter.Height = (int)Math.Round(AppTheme.NavFooterHeight * (DeviceDpi / 96.0));
+        _navFooter.Height = (int)Math.Round(AppTheme.NavFooterHeight * DpiScaler.ToScaling(DeviceDpi));
         _navFooter.TextAlign = ContentAlignment.MiddleCenter;
         _navFooter.Font = new Font(_navFooter.Font.FontFamily, 8.25f);
         _navFooter.ForeColor = AppTheme.NavFooterForeground;
@@ -351,7 +352,7 @@ public sealed class MainForm : Form
     /// <remarks>装飾を持たないウィンドウのため、位置は表示領域の幅から算出します。</remarks>
     private void LayoutTitleBar()
     {
-        var scale = DeviceDpi / 96.0;
+        var scale = DpiScaler.ToScaling(DeviceDpi);
         var barHeight = _titleBar.ClientSize.Height;
         var padding = (int)Math.Round(AppTheme.TitleBarPadding * scale);
         var spacing = (int)Math.Round(AppTheme.TitleBarSpacing * scale);
@@ -426,7 +427,7 @@ public sealed class MainForm : Form
         using (var brush = new SolidBrush(background))
             e.Graphics.FillRectangle(brush, e.Bounds);
 
-        var scale = DeviceDpi / 96.0;
+        var scale = DpiScaler.ToScaling(DeviceDpi);
         var padding = (int)Math.Round(AppTheme.NavItemPadding * scale);
         var iconSpacing = (int)Math.Round(AppTheme.NavIconSpacing * scale);
         var iconSize = (int)Math.Round(NavIconSize * scale);
@@ -551,7 +552,7 @@ public sealed class MainForm : Form
         if (_isBoundsRestored) return;
         _isBoundsRestored = true;
 
-        var scale = DeviceDpi / 96.0;
+        var scale = DpiScaler.ToScaling(DeviceDpi);
         ClientSize = new Size(
             ScreenVisibleArea.ToPhysical(AppSetting.WindowWidth, scale),
             ScreenVisibleArea.ToPhysical(AppSetting.WindowHeight, scale));
@@ -620,7 +621,7 @@ public sealed class MainForm : Form
     /// デバウンス（300ms）待ちではプロセス終了に間に合わないため、同期で保存します。</remarks>
     private void OnFormClosingSaveBounds(object? sender, FormClosingEventArgs e)
     {
-        var scale = DeviceDpi / 96.0;
+        var scale = DpiScaler.ToScaling(DeviceDpi);
         var isNormal = WindowState == FormWindowState.Normal;
         var size = isNormal ? ClientSize : _lastNormalClientSize;
         var position = _lastNormalPosition;
