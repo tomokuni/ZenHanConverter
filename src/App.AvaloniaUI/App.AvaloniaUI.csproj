@@ -24,6 +24,7 @@
   <ItemGroup>
     <ProjectReference Include="..\App.Core\App.Core.csproj" />
     <ProjectReference Include="..\App.Core.Presentation\App.Core.Presentation.csproj" />
+    <ProjectReference Include="..\..\..\EsUtil\EsUtil.Ui.AvaloniaUI\Interop\src\EsUtil.Ui.AvaloniaUI.Interop.csproj" />
   </ItemGroup>
 
   <ItemGroup>

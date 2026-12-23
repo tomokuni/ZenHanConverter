@@ -1,5 +1,6 @@
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -360,6 +361,6 @@ public sealed partial class SettingsPage : Page
     private static nint GetWindowHandle()
     {
         var mainWindow = App.GetService<MainWindow>();
-        return WindowNative.GetWindowHandle(mainWindow);
+        return mainWindow.ToEsPlatformHandle().Handle;
     }
 }

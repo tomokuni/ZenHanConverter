@@ -3,6 +3,7 @@ using EsUtil.ZenHanConverter.App.WinForms.ViewModels;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native.Win;
+using EsUtil.Ui.WinForms.Interop;
 using EsUtil.Platform.Core.Window;
 using EsUtil.ZenHanConverter.App.Core.Helpers;
 using EsUtil.ZenHanConverter.App.Core.Models;
@@ -258,7 +259,7 @@ public sealed class MainForm : Form
     {
         if (e.Button != MouseButtons.Left) return;
 
-        WinWindowDrag.BeginDrag(new EsPlatformHandle(Handle), WinWindowDrag.HtCaption);
+        WinWindowDrag.BeginDrag(this.ToEsPlatformHandle(), WinWindowDrag.HtCaption);
     }
 
     /// <summary>タイトルバーの余白がダブルクリックされたときに、最大化と復元を切り替えます。</summary>
@@ -553,9 +554,9 @@ public sealed class MainForm : Form
         _isBoundsRestored = true;
 
         var scale = DpiScaler.ToScaling(DeviceDpi);
-        ClientSize = new Size(
+        ClientSize = new EsSizeInt(
             ScreenVisibleArea.ToPhysical(AppSetting.WindowWidth, scale),
-            ScreenVisibleArea.ToPhysical(AppSetting.WindowHeight, scale));
+            ScreenVisibleArea.ToPhysical(AppSetting.WindowHeight, scale)).ToSize();
 
         if (AppSetting.WindowX is not double savedX || AppSetting.WindowY is not double savedY)
         {
@@ -569,9 +570,9 @@ public sealed class MainForm : Form
             new EsSize(AppSetting.WindowWidth, AppSetting.WindowHeight),
             scale);
 
-        Location = new Point(
+        Location = new EsPointInt(
             ScreenVisibleArea.ToPhysical(clamped.X, scale),
-            ScreenVisibleArea.ToPhysical(clamped.Y, scale));
+            ScreenVisibleArea.ToPhysical(clamped.Y, scale)).ToPoint();
         _lastNormalClientSize = ClientSize;
         _lastNormalPosition = Location;
     }

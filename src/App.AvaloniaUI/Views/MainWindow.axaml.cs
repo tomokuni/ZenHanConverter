@@ -7,6 +7,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.ZenHanConverter.App.Core.Helpers;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Native;
+using EsUtil.Ui.AvaloniaUI.Interop;
 using System;
 
 namespace EsUtil.ZenHanConverter.App.AvaloniaUI.Views;
@@ -73,8 +74,8 @@ public partial class MainWindow : Window
         // 保存済みのサイズを初期値として適用（位置は表示後に適用する）
         Width = appSetting.WindowWidth;
         Height = appSetting.WindowHeight;
-        _lastNormalClientSize = new Size(appSetting.WindowWidth, appSetting.WindowHeight);
-        _lastNormalPosition = new PixelPoint(0, 0);
+        _lastNormalClientSize = new EsSize(appSetting.WindowWidth, appSetting.WindowHeight).ToAvaloniaSize();
+        _lastNormalPosition = EsPointInt.Zero.ToAvaloniaPixelPoint();
         WindowStartupLocation = appSetting.WindowX is null || appSetting.WindowY is null
             ? WindowStartupLocation.CenterScreen
             : WindowStartupLocation.Manual;
@@ -132,9 +133,9 @@ public partial class MainWindow : Window
         var scale = CurrentScale();
         var target = ScreenVisibleArea.Clamp(
             new EsPoint(savedX, savedY), new EsSize(ClientSize.Width, ClientSize.Height), scale);
-        Position = new PixelPoint(
+        Position = new EsPointInt(
             ScreenVisibleArea.ToPhysical(target.X, scale),
-            ScreenVisibleArea.ToPhysical(target.Y, scale));
+            ScreenVisibleArea.ToPhysical(target.Y, scale)).ToAvaloniaPixelPoint();
         _lastNormalPosition = Position;
     }
 

@@ -8,6 +8,7 @@ using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Helpers;
 using EsUtil.ZenHanConverter.App.Core.Native;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+using EsUtil.Ui.MewUI.Interop;
 
 namespace EsUtil.ZenHanConverter.App.MewUI.Views;
 
@@ -108,8 +109,8 @@ public sealed class MainWindow : Window
         _navigation = navigation;
         _settingsViewModel = settingsViewModel;
         _clipboardConvertEnabled = new ObservableValue<bool>(appSetting.IsClipboardConvertEnabled, v => v);
-        _lastNormalClientSize = new Size(appSetting.WindowWidth, appSetting.WindowHeight);
-        _lastNormalPosition = new Point(appSetting.WindowX ?? 0, appSetting.WindowY ?? 0);
+        _lastNormalClientSize = new EsSize(appSetting.WindowWidth, appSetting.WindowHeight).ToMewUISize();
+        _lastNormalPosition = new EsPoint(appSetting.WindowX ?? 0, appSetting.WindowY ?? 0).ToMewUIPoint();
 
         // 外部で IsClipboardConvertEnabled が変更された場合もタイトルバーのスイッチへ反映
         appSetting.PropertyChanged += (_, e) =>
@@ -177,7 +178,7 @@ public sealed class MainWindow : Window
         var clamped = ScreenVisibleArea.Clamp(
             new EsPoint(savedX, savedY), new EsSize(ClientSize.Width, ClientSize.Height), DpiScale);
 
-        Position = new Point(clamped.X, clamped.Y);
+        Position = new EsPoint(clamped.X, clamped.Y).ToMewUIPoint();
     }
 
     /// <summary>通常状態でのクライアントサイズを記録します。</summary>

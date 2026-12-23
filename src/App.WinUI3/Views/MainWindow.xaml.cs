@@ -7,6 +7,7 @@ using EsUtil.ZenHanConverter.App.Core.Helpers;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Native;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System.Linq;
@@ -150,9 +151,9 @@ public sealed partial class MainWindow : Window
 
         var target = ScreenVisibleArea.Clamp(
             new EsPoint(savedX, savedY), new EsSize(AppSetting.WindowWidth, AppSetting.WindowHeight), dpiScale);
-        AppWindow.Move(new PointInt32(
+        AppWindow.Move(new EsPointInt(
             ScreenVisibleArea.ToPhysical(target.X, dpiScale),
-            ScreenVisibleArea.ToPhysical(target.Y, dpiScale)));
+            ScreenVisibleArea.ToPhysical(target.Y, dpiScale)).ToPointInt32());
     }
 
     /// <summary>ウィンドウクローズ時に現在のサイズと位置を AppSetting に保存します。</summary>
@@ -182,5 +183,5 @@ public sealed partial class MainWindow : Window
     /// <returns>DPI スケール値（例: 1.0, 1.25, 1.5）</returns>
     /// <remarks>DPI の照会（<c>GetDpiForWindow</c>）は EsUtil の <see cref="WinWindowDpi"/> が単一所有する。</remarks>
     public static double GetWindowDpiScale(Window window)
-        => WinWindowDpi.GetScaling(new EsPlatformHandle(WinRT.Interop.WindowNative.GetWindowHandle(window)));
+        => WinWindowDpi.GetScaling(window.ToEsPlatformHandle());
 }

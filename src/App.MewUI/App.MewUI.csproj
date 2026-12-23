@@ -14,6 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="..\App.Core\App.Core.csproj" />
     <ProjectReference Include="..\App.Core.Presentation\App.Core.Presentation.csproj" />
+    <ProjectReference Include="..\..\..\EsUtil\EsUtil.Ui.MewUI\Interop\src\EsUtil.Ui.MewUI.Interop.csproj" />
   </ItemGroup>
 
   <ItemGroup>
