@@ -38,7 +38,7 @@
 
 ZenHanConverter は、クリップボードの文字列を監視し、**数字・英字・記号・かな・約物・タブ / 改行・連続スペース**を設定どおりの全角 / 半角へ変換する Windows アプリです。  コピーするだけで変換されるため、貼り付け先の書式に合わせ直す手作業が要りません。
 
-**Avalonia UI / MewUI / WinUI 3 / WinForms の 4 つの UI 実装**を持ち、変換ロジックと設定を共有します。  設定ファイルは 4 つで共通、ログは実行ファイルごとに分かれます。
+**Avalonia UI / MewUI / WinUI 3 / WinForms の 4 つの UI 実装**を持ち、変換ロジックは EsUtil の変換エンジンを共有し、設定と設定画面は App.Core / App.Core.Presentation を共有します。  設定ファイルは 4 つで共通、ログは実行ファイルごとに分かれます。
 
 | コピー元 | 変換後（例） |
 | --- | --- |
@@ -129,7 +129,7 @@ UI 非依存のコアと提示層（Presentation）を 4 つの UI が共有し�
 
 | プロジェクト | 役割 | ドキュメント |
 | --- | --- | --- |
-| `src/App.Core` | 変換ロジック・モデル・カテゴリ定義・Win32 API・アイコン | [`README.md`](src/App.Core/README.md) |
+| `src/App.Core` | 設定モデル・変換設定の EsUtil への写像・Win32 API・アイコン（変換ロジックは EsUtil が所有） | [`README.md`](src/App.Core/README.md) |
 | `src/App.Core.Presentation` | UI 非依存の ViewModel（設定画面）と共有表示文言 | [`README.md`](src/App.Core.Presentation/README.md) |
 | `src/App.AvaloniaUI` / `App.MewUI` / `App.WinUI3` / `App.WinForms` | 各 UI 版アプリ | 各プロジェクトの `README.md` |
 | `test/App.*` | UnitTest（Core の共有仕様を含む） | 各プロジェクトの `README.md` |

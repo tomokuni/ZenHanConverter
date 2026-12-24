@@ -5,7 +5,7 @@
 
 ## 1. 概要
 
-`ZenHanConverter.App.Core` は、全角/半角・ひらがな/カタカナ・記号の変換ロジック、設定モデル、Win32 連携を提供する UI 非依存のライブラリです。
+`ZenHanConverter.App.Core` は、変換設定モデル、EsUtil への設定の写像、Win32 連携を提供する UI 非依存のライブラリです。変換ロジック自体は `EsUtil.Feature.ZenHan.Core` が単一所有します。
 4 つの UI（MewUI / WinUI 3 / Avalonia UI / WinForms）が同じ変換結果と設定ファイルを共有します。
 
 ## 2. 使い方
@@ -34,6 +34,7 @@ var converted = converter.Convert("ＡＢＣ１２３");
 
 - `CommunityToolkit.Mvvm` — ObservableProperty 生成・変更通知
 - `EsUtil.Feature.ZenHan.Core`（プロジェクト参照。 EsUtil の未公開 API を使うため一時的に隣のリポジトリを参照）— 全角/半角変換エンジンと変換ペア
+- `EsUtil.Feature.StyledText.Core`（プロジェクト参照。 EsUtil の未公開 API を使うため一時的に隣のリポジトリを参照）— 本文の改行正規化（`TextInput.Normalize`）
 - `EsUtil.Platform.Core`（プロジェクト参照。 同上）— 幾何型（`EsPoint` / `EsSize` / `EsRect`）・DPI 換算・ウィンドウ位置補正・SVG の読み込み・クリップボードと仮想画面の Win32 実装
 
 UI フレームワークには依存しません。 Win32 API の呼び出しは `EsUtil.Platform.Core` の `Native.Win` が単一所有します。

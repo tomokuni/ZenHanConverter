@@ -71,7 +71,7 @@ src/App.MewUI
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
+| プロジェクト | `ZenHanConverter.App.Core` | 設定モデル・変換設定の EsUtil への写像・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
 | パッケージ | `Aprillz.MewUI.Windows` | UI フレームワーク |
 | プロジェクト | `EsUtil.Feature.ColumnPacking.Core` | マルチカラム配置の計算（EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
@@ -94,7 +94,7 @@ src/App.MewUI
 | `HomeViewModel`（共有） | クリップボードイベント受信→変換→書き戻し（クリップボード変換の有効/無効に従う）。実装は `App.Core.Presentation` |
 | `SettingsViewModel`（共有） | 変換設定の編集・プリセット管理・JSON 入出力（プリセット選択の単一所有元） |
 | `FluentIcons` | Core のパスデータから MewUI のアイコン形状を生成（初回のみ） |
-| `MultiColumnPanel` | 子要素を縦方向の複数列へ配置するパネル（配置計算は `EsUtil.Feature.ColumnPacking.Core` の `ColumnPackingLayoutSession` へ委譲） |
+| `MultiColumnPanel` | 子要素を縦方向の複数列へ配置するパネル（配置計算は `EsUtil.Feature.ColumnPacking.Core` の `ColumnPackingCore` へ委譲） |
 | `MainWindow` | ウィンドウ（カスタムタイトルバー: アプリ名 + クリップボード変換スイッチ + プリセット選択 + ウィンドウ操作ボタン）・NavigationView によるナビゲーションシェル |
 | `HomeView` / `SettingsView` | 各画面のコードファースト UI |
 
@@ -167,7 +167,7 @@ MewUI 側の `FluentIcons` がそのパスデータを `PathGeometry.Parse` で�
 ## 11. 設定画面のマルチカラム
 
 記号の変換は項目数が多いため、`MultiColumnPanel` でマルチカラム表示します（項目数が少ない他のカテゴリは単一列）。
-`MultiColumnPanel` は子要素を列ごとに縦へ積み、最大列高さを最小化する配置を UI 非依存の `EsUtil.Feature.ColumnPacking.Core` の `ColumnPackingLayoutSession` に解かせ、算出された各アイテムの座標とサイズをそのまま配置へ反映します。
+`MultiColumnPanel` は子要素を列ごとに縦へ積み、最大列高さを最小化する配置を UI 非依存の `EsUtil.Feature.ColumnPacking.Core` の `ColumnPackingCore` に解かせ、算出された各アイテムの座標とサイズをそのまま配置へ反映します。
 測定で得た子要素サイズを入力とし、項目・余白・列数に変化がない場合は直近の計算結果と配置を再利用するため再計算は行いません。
 列幅はエンジンが列ごとに算出します（列幅 = その列の最大アイテム幅）。変換項目行の幅は名称の長さに依存するため、列ごとに必要な幅が割り当てられ、列幅は列ごとに異なります。
 

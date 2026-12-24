@@ -27,7 +27,7 @@ UI フレームワークの型を一切参照せず、`src/App.Core` と `Commun
 
 - .NET 11
 - CommunityToolkit.Mvvm（`ObservableObject` / `[ObservableProperty]` / `[RelayCommand]`）
-- `src/App.Core`（モデル・変換ロジック・カテゴリ定義）
+- `src/App.Core`（設定モデル・変換設定の EsUtil への写像・カテゴリ定義）
 
 ## 3. 位置づけ
 
@@ -220,7 +220,7 @@ test/App.Core.Presentation
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
+| プロジェクト | `ZenHanConverter.App.Core` | 設定モデル・変換設定の EsUtil への写像・共通基盤 |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
 
 - 依存の版は `Directory.Packages.props` が単一所有し、復元は `packages.lock.json` で固定します（`.github/CONTRIBUTING.md`）。

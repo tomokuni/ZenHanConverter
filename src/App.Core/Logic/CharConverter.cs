@@ -128,6 +128,5 @@ public partial class CharConverter : ITextConverter, IDisposable
         NewlineMode = Config.ConvertModeEtcNewline,
         MultiSpaceMode = Config.ConvertModeEtcMultiSpace,
         ReplacementRules = [.. Config.ReplacePairs.Select(pair => new ZenHanReplacementRule(pair.Search, pair.Replace, pair.IsRegex))],
-        RegexMatchTimeout = RegexSettings.MatchTimeout,
     };
 }

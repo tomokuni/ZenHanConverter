@@ -31,6 +31,12 @@
         "resolved": "11.0.1",
         "contentHash": "jP60yZEsYAVbGHSGHF8oi/QBdDo+X1D0iH21/19Wv5BcUxhCILwjNS3qMAn+IDLiAceN9wXCvBx1VWUaT6Z4YQ=="
       },
+      "esutil.feature.styledtext.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.15.0, )"
+        }
+      },
       "esutil.feature.zenhan.core": {
         "type": "Project"
       },
@@ -41,6 +47,7 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
+          "EsUtil.Feature.StyledText.Core": "[0.15.0, )",
           "EsUtil.Feature.ZenHan.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",

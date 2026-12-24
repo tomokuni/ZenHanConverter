@@ -55,7 +55,7 @@ UI フレームワークとして Avalonia UI（クロスプラットフォー�
 
 ## 3. 共有コア
 
-`src/App.Core` は UI に依存しない共有ライブラリです。モデル・変換ロジック・Win32 API・アイコンデータ・変換カテゴリ定義を提供し、
+`src/App.Core` は UI に依存しない共有ライブラリです。設定モデル・変換設定の EsUtil への写像・Win32 API・アイコンデータ・変換カテゴリ定義を提供し、
 仕様は `../../App.Core/docs/SPEC_ExtFunc.md` と `../../App.Core/docs/SPEC_System.md` を参照してください。
 
 Avalonia アプリは `src/App.Core` と `src/App.Core.Presentation` のみを参照し、`src/App.MewUI` / `src/App.WinUI3` / `src/App.WinForms` とは相互依存しません。
@@ -360,7 +360,7 @@ src/App.AvaloniaUI/uitests/
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
+| プロジェクト | `ZenHanConverter.App.Core` | 設定モデル・変換設定の EsUtil への写像・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
 | パッケージ | `Avalonia` / `Avalonia.Desktop` / `Avalonia.Themes.Fluent` / `Avalonia.Fonts.Inter` | UI フレームワーク・テーマ・フォント |
 | パッケージ | `AvaloniaUI.DiagnosticsSupport` | 開発用の診断サポート（Release の配布物には含めない） |

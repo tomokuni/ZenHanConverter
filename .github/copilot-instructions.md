@@ -50,7 +50,7 @@ ZenHanConverter は Windows デスクトップの全角/半角変換アプリで
 
 | 区分 | プロジェクト | 所在 |
 | --- | --- | --- |
-| 共通基盤（可搬） | `EsUtil.Platform.Core` / `EsUtil.Feature.ZenHan.Core` / `EsUtil.Feature.ColumnPacking.Core` | `../EsUtil` |
+| 共通基盤（可搬） | `EsUtil.Platform.Core` / `EsUtil.Feature.ZenHan.Core` / `EsUtil.Feature.StyledText.Core` / `EsUtil.Feature.ColumnPacking.Core` | `../EsUtil` |
 | UI コントロール（可搬） | `EsUtil.Ui.WinUI3.ColumnPacking` | `../EsUtil` |
 | 共有層（製品固有） | `App.Core` / `App.Core.Presentation` | 本リポジトリ |
 | アプリ | `App.AvaloniaUI` / `App.MewUI` / `App.WinUI3` / `App.WinForms` | 本リポジトリ |

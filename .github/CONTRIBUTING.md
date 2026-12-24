@@ -43,7 +43,7 @@
 │   │   ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
 │   ├── App.WinForms/        # WinForms アプリ本体（Windows Forms 依存）
 │   │   ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
-│   ├── App.Core/            # 共有コア（モデル・変換ロジック・カテゴリ定義・Win32 API・アイコン。UI 非依存）
+│   ├── App.Core/            # 共有コア（設定モデル・変換設定の EsUtil への写像・カテゴリ定義・Win32 API・アイコン。UI 非依存）
 │   │   ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
 │   └── App.Core.Presentation/   # 共有プレゼンテーション層（設定画面の ViewModel。UI 非依存）
 │       ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
@@ -60,7 +60,7 @@
 
 | プロジェクト | 説明 |
 | --- | --- |
-| `src/App.Core` | 変換ロジック・モデル・変換カテゴリ定義・表示領域の補正・アイコンデータ（`CharConverter`, `ConvertConfig`, `SegmentDefinitions`, `ScreenVisibleArea`, `FluentIconData` など）。UI フレームワークに依存しない。変換エンジン・変換ペア・Win32 実装は EsUtil が単一所有する。 |
+| `src/App.Core` | 設定モデル・変換設定の EsUtil への写像・変換カテゴリ定義・表示領域の補正・アイコンデータ（`CharConverter`, `ConvertConfig`, `SegmentDefinitions`, `ScreenVisibleArea`, `FluentIconData` など）。UI フレームワークに依存しない。変換エンジン・置換ルール・正規表現タイムアウト・変換ペア・Win32 実装は EsUtil が単一所有する。 |
 | `src/App.Core.Presentation` | 4 つの UI が共有する設定画面の ViewModel（`SettingsViewModel`, `ZenHanConvertItem`, `SegmentOption`, `ReplacePairItem`, `PresetEditDialogViewModel`）。UI フレームワークに依存しない。 |
 | `src/App.MewUI` | MewUI アプリ本体。クリップボード監視・ホーム/設定画面。 |
 | `src/App.WinUI3` | WinUI 3 アプリ本体。同上。 |
@@ -89,7 +89,7 @@ dotnet build ZenHanConverter.slnx
 
 **版は [`Directory.Packages.props`](../Directory.Packages.props) が単一所有し、固定の版で指定します**（範囲・浮動版は書きません。 `packages.lock.json` で復元結果を固定します）。 規則の所有者は [`ビルド設定規約.md`](ビルド設定規約.md) §1「パッケージの版と復元」です。
 
-- EsUtil のパッケージ（`EsUtil.Feature.ZenHan.Core` / `EsUtil.Platform.Core` / `EsUtil.Feature.ColumnPacking.Core` / `EsUtil.Ui.WinUI3.ColumnPacking`）は nuget.org の公開版を参照します（版は `Directory.Build.props` の `EsUtilVersion`）。
+- EsUtil のパッケージ（`EsUtil.Feature.ZenHan.Core` / `EsUtil.Feature.StyledText.Core` / `EsUtil.Platform.Core` / `EsUtil.Feature.ColumnPacking.Core` / `EsUtil.Ui.WinUI3.ColumnPacking`）は nuget.org の公開版を参照します（版は `Directory.Build.props` の `EsUtilVersion`）。
   **未公開の版を参照すると CI は復元に失敗します。** 未公開の版を試すときは、その環境でだけ取得元を足します（[`NuGet.config`](../NuGet.config) は `nuget.org` だけを指定します）。
 - 版を上げるときは `Directory.Packages.props` を直し、`dotnet restore` で `packages.lock.json` を更新して一緒にコミットします。 更新の有無は `dotnet list ZenHanConverter.slnx package --outdated` で確認できます（プレリリースも見る場合は `--include-prerelease`）。
 - **推移依存（`SkiaSharp` など）は親パッケージが指定する範囲の最小版が選ばれます。** 直接参照で強制すると

@@ -11,13 +11,13 @@ namespace EsUtil.ZenHanConverter.App.MewUI.Views;
 /// - 子要素を列ごとに縦へ積み、最大列高さを最小化するマルチカラム配置<br/>
 /// - 行間（RowSpace）・列間（ColumnSpace）・列数上限（ColumnLimit）の指定<br/><br/>
 /// 特徴: <br/>
-/// - 配置計算は UI 非依存の EsUtil.Feature.ColumnPacking.Core の ColumnPackingLayoutSession へ委譲し、実測した子要素サイズを入力とする<br/>
+/// - 配置計算は UI 非依存の EsUtil.Feature.ColumnPacking.Core の ColumnPackingCore へ委譲し、実測した子要素サイズを入力とする<br/>
 /// - 算出された各アイテムの座標とサイズをそのまま配置へ反映<br/>
 /// - 測定結果を保持し、配置時の再計算を排除</remarks>
 public sealed class MultiColumnPanel : Panel
 {
     /// <summary>配置の計算と直近の結果の保持を行うセッション。</summary>
-    private readonly ColumnPackingLayoutSession _layoutSession = new();
+    private readonly ColumnPackingCore _layoutSession = new();
 
     /// <summary>行間スペースの既定値（DIP）。</summary>
     public const double DefaultRowSpace = 4;

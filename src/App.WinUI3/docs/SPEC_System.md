@@ -87,7 +87,7 @@ UI フレームワークとして WinUI 3（Windows App SDK）を使用します
 
 ## 3. 共有コア
 
-`src/App.Core` は MewUI / WinUI3 に依存しない共有ライブラリです。モデル・変換ロジック・Win32 API・アイコンデータ・変換カテゴリ定義を提供し、
+`src/App.Core` は MewUI / WinUI3 に依存しない共有ライブラリです。設定モデル・変換設定の EsUtil への写像・Win32 API・アイコンデータ・変換カテゴリ定義を提供し、
 仕様は `../../App.Core/docs/SPEC_ExtFunc.md` と `../../App.Core/docs/SPEC_System.md` を参照してください。
 
 WinUI アプリは `src/App.Core` と `src/App.Core.Presentation` のみを参照し、`src/App.MewUI`（MewUI 版）とは相互依存しません。
@@ -637,7 +637,7 @@ WinUI の `AppWindow.Position` / `Size` は物理ピクセルを扱うため、�
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
+| プロジェクト | `ZenHanConverter.App.Core` | 設定モデル・変換設定の EsUtil への写像・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
 | プロジェクト | `EsUtil.Ui.WinUI3.ColumnPacking` | マルチカラム配置パネル（配置計算は `EsUtil.Feature.ColumnPacking.Core`。 EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
 | プロジェクト | `EsUtil.Ui.WinUI3.Interop` | Windows App Runtime の確認と導入・UI 型との相互変換（同上） |
@@ -656,7 +656,7 @@ DI（`Microsoft.Extensions.Hosting`）が ViewModel・サービス・ページ�
 ```mermaid
 flowchart TD
     V["Views（MainWindow / HomePage / SettingsPage）"] --> VM["ViewModels（Presentation）"]
-    VM --> C["Core（変換ロジック・設定モデル）"]
+    VM --> C["Core（設定モデル・変換設定の EsUtil への写像）"]
     S["Services（Clipboard / Navigation / UiDispatcher）"] --> VM
     E["EsUtil.Ui.WinUI3.*（プロジェクト参照）"] --> V
 ```

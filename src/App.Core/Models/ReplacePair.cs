@@ -1,5 +1,4 @@
-using System;
-using System.Text.RegularExpressions;
+using EsUtil.Feature.ZenHan;
 
 namespace EsUtil.ZenHanConverter.App.Core.Models;
 
@@ -19,9 +18,9 @@ public record ReplacePair(string Search, string Replace, bool IsRegex = false)
     /// <returns>検証に成功した場合は true。</returns>
     /// <remarks>
     /// 検証ルール: <br/>
-    /// - search は空でないこと<br/>
-    /// - replace は空でないこと<br/>
-    /// - isRegex が true の場合、search は有効な正規表現であること</remarks>
+    /// - search は空でないこと（UI 固有メッセージ）<br/>
+    /// - replace は空でないこと（UI 固有メッセージ）<br/>
+    /// - isRegex が true の場合、search の正規表現を EsUtil の置換ルールで検証する</remarks>
     public static bool TryValidate(string search, string replace, bool isRegex, out string? errorMessage)
     {
         if (string.IsNullOrEmpty(search))
@@ -38,13 +37,8 @@ public record ReplacePair(string Search, string Replace, bool IsRegex = false)
 
         if (isRegex)
         {
-            try
+            if (!ZenHanReplacementRule.TryValidate(search, true, out _))
             {
-                _ = new Regex(search, RegexOptions.None, RegexSettings.MatchTimeout);
-            }
-            catch (ArgumentException)
-            {
-                // ユーザー入力の正規表現が無効な場合の検証エラー。
                 errorMessage = "正規表現の形式が正しくありません";
                 return false;
             }

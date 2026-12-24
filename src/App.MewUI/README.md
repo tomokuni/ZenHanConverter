@@ -39,7 +39,7 @@
 
 MewUI は XAML を使わず**コードで画面を構築する** UI フレームワークで、Native AOT と相性が良い構成です。 変換結果は自動的にクリップボードへ書き戻されるため、**ペースト操作だけで変換済みのテキストを利用できます**。 変換仕様・設定画面の設定仕様・設定ファイルは Avalonia UI 版・WinUI 3 版・WinForms 版と共通です。
 
-- 変換ロジック・モデル・変換カテゴリ定義・Win32 API・アイコンは `src/App.Core`（UI 非依存）
+- 設定モデル・変換カテゴリ定義・変換設定の EsUtil への写像・Win32 API・アイコンは `src/App.Core`（UI 非依存）。変換エンジンと置換ルールは `EsUtil.Feature.ZenHan.Core` が所有します
 - 設定画面の ViewModel は `src/App.Core.Presentation`（UI 非依存）
 
 主な用途:
@@ -180,7 +180,7 @@ dotnet test --project test/App.MewUI/App.MewUI.Tests.csproj
 | プロジェクト | 役割 |
 | --- | --- |
 | `src/App.MewUI` | 本アプリ（MewUI） |
-| `src/App.Core` | UI に依存しない共有ライブラリ（モデル・変換ロジック・カテゴリ定義・Win32 API・アイコン） |
+| `src/App.Core` | UI に依存しない共有ライブラリ（設定モデル・変換設定の写像・カテゴリ定義・Win32 API・アイコン。変換エンジンは EsUtil） |
 | `src/App.Core.Presentation` | UI 非依存の ViewModel（設定画面） |
 | `src/App.MewUI/uitests` | 本アプリの単体テスト |
 

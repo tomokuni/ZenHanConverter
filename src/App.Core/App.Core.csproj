@@ -13,6 +13,9 @@
     <!-- 変換ペアと Win32 実装は EsUtil の公開パッケージが単一所有する（版は Directory.Packages.props） -->
     <!-- 一時的にプロジェクト参照（EsUtil の未公開 API を使うため） -->
     <ProjectReference Include="..\..\..\EsUtil\EsUtil\Feature.ZenHan.Core\src\EsUtil.Feature.ZenHan.Core.csproj" />
+    <!-- 本文の改行正規化（TextInput.Normalize）は EsUtil の機能アセンブリへ委譲する -->
+    <!-- 一時的にプロジェクト参照（EsUtil の未公開 API を使うため） -->
+    <ProjectReference Include="..\..\..\EsUtil\EsUtil\Feature.StyledText.Core\src\EsUtil.Feature.StyledText.Core.csproj" />
     <!-- 一時的にプロジェクト参照（EsUtil の未公開 API を使うため） -->
     <ProjectReference Include="..\..\..\EsUtil\EsUtil\Platform.Core\src\EsUtil.Platform.Core.csproj" />
     <!-- ログ（出力先・ファイル名・レベルの表記は .github/ログ規約.md が単一所有する） -->

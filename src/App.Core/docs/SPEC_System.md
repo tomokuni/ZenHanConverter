@@ -25,6 +25,7 @@ UI フレームワークに依存しないため、4 つの UI 版（Avalonia UI
 - .NET 11
 - CommunityToolkit.Mvvm
 - EsUtil.Feature.ZenHan.Core（プロジェクト参照。全角/半角変換エンジンと変換ペア）
+- EsUtil.Feature.StyledText.Core（プロジェクト参照。本文の改行正規化）
 - EsUtil.Platform.Core（プロジェクト参照。幾何型・DPI 換算・ウィンドウ位置補正・SVG の読み込み・Win32 のクリップボード／仮想画面）
 - Win32 API（P/Invoke は EsUtil.Platform.Core が単一所有。UI フレームワーク非依存）
 - Fluent Icons の SVG アセット（埋め込みリソース。パスデータは UI フレームワーク非依存の文字列として提供）
@@ -42,7 +43,7 @@ src/App.Core
 └── Icons/        Fluent Icons の SVG アセットとパスデータ提供（読み込みは EsUtil.Platform.Core に委譲）
 ```
 
-依存方向は単一方向（Helpers → なし、Logic → Enums/Models/Interfaces/EsUtil.Feature.ZenHan.Core、Native → EsUtil.Platform.Core、Icons → EsUtil.Platform.Core）です。
+依存方向は単一方向（Helpers → なし、Logic → Enums/Models/Interfaces/EsUtil.Feature.ZenHan.Core、Native → EsUtil.Platform.Core、Icons → EsUtil.Platform.Core、UI の改行正規化 → EsUtil.Feature.StyledText.Core）です。
 各 UI（`src/App.AvaloniaUI` / `src/App.MewUI` / `src/App.WinUI3` / `src/App.WinForms`）は `Interfaces` と `Logic`・`Models`・`Helpers`・`Native`・`Icons` を参照します（`INavigationService` は UI 要素を返すため App 層に配置）。
 
 ## 4. クラス図
@@ -148,7 +149,7 @@ flowchart TD
 2. `ConvertConfig` の EsUtil 共有モード設定を `ZenHanConversionEngine.Convert` へ委譲する（正規化・変換ペアによる置換・連続スペースの整形・ユーザー定義の置換ルールをこの順に適用する）
 3. 上記は常に実行する（`ConvertConfig.IsZenHanEnabled` は参照しない）
 
-ユーザー定義置換のうち正規表現の規則は、変換エンジンが**パターンごとに 1 回だけ組み立てた `Regex` を使い回します**。 一致判定のタイムアウトは `RegexSettings.MatchTimeout` を `ZenHanConversionOptions.RegexMatchTimeout` へ渡します。 不正なパターンは変換エンジンが初回に判定して「置換しない」で固定します（毎回例外を投げ直しません）。
+ユーザー定義置換のうち正規表現の規則は、変換エンジンが**パターンごとに 1 回だけ組み立てた `Regex` を使い回します**。 パターンの検証・既定タイムアウト・タイムアウト検証は `EsUtil.Feature.ZenHan.Core` の `ZenHanReplacementRule` が所有します。 不正なパターンは変換エンジンが初回に判定して「置換しない」で固定します（毎回例外を投げ直しません）。
 
 変換を実行するか否かは呼び出し側（画面側）のポリシーです。`ConvertConfig.IsZenHanEnabled` は 4 つの UI 版（Avalonia UI・MewUI・WinUI 3・WinForms）とも参照せず、変換エンジンも参照しません。
 
@@ -186,6 +187,7 @@ flowchart TD
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
 | プロジェクト | `EsUtil.Feature.ZenHan.Core` | モード変換エンジン・変換ペア・記号表（EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
+| プロジェクト | `EsUtil.Feature.StyledText.Core` | 本文の改行正規化（EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
 | プロジェクト | `EsUtil.Platform.Core` | 幾何型・DPI 換算・ウィンドウ位置補正・SVG の読み込み・Win32 のクリップボード／仮想画面（同上） |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
 | パッケージ | `Microsoft.Extensions.Logging` / `Serilog` / `Serilog.Extensions.Logging` / `Serilog.Sinks.File` | ログの出力とファイル書き込み |

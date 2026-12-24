@@ -50,7 +50,7 @@ UI フレームワークに **Windows Forms**（.NET 11）を使用します。
 
 ## 3. 共有コア
 
-`src/App.Core` は UI フレームワークに依存しない共有ライブラリです。モデル・変換ロジック・Win32 API・アイコンデータ・変換カテゴリ定義を提供し、
+`src/App.Core` は UI フレームワークに依存しない共有ライブラリです。設定モデル・変換設定の EsUtil への写像・Win32 API・アイコンデータ・変換カテゴリ定義を提供し、
 仕様は `../../App.Core/docs/SPEC_ExtFunc.md` と `../../App.Core/docs/SPEC_System.md` を参照してください。
 
 設定画面の ViewModel（`SettingsViewModel` など）は `src/App.Core.Presentation` が提供します。
@@ -319,7 +319,7 @@ sequenceDiagram
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
+| プロジェクト | `ZenHanConverter.App.Core` | 設定モデル・変換設定の EsUtil への写像・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
 | プロジェクト | `EsUtil.Ui.WinForms.Interop` | SVG パスデータの解析と GDI+ への変換（EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |

@@ -39,7 +39,7 @@ UI フレームワークの型を一切参照しません。 4 つの UI 版は*
 ```text
 App（App.MewUI / App.WinUI3 / App.AvaloniaUI / App.WinForms）
   └──> Presentation（本プロジェクト）
-         └──> Core（モデル・変換ロジック・Win32 API）
+         └──> Core（設定モデル・変換設定の写像・Win32 API）
 ```
 
 本プロジェクトが UI フレームワークへ依存することはありません。逆方向の依存もありません。

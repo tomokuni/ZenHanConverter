@@ -25,7 +25,7 @@
 
 ## 1. 共有コア
 
-モデル・変換ロジック・Win32 API・アイコンデータ・変換カテゴリ定義は `src/App.Core`（MewUI / WinUI3 非依存）が提供します。
+設定モデル・変換設定の EsUtil への写像・Win32 API・アイコンデータ・変換カテゴリ定義は `src/App.Core`（MewUI / WinUI3 非依存）が提供します。変換エンジンと置換ルールは EsUtil が所有します。
 公開 API は `../../App.Core/docs/SPEC_ExtFunc.md` を参照してください。
 
 ## 2. 公開型一覧
