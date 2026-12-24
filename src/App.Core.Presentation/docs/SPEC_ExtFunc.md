@@ -84,6 +84,7 @@ UI 側から `ValidateItemAndSync` を呼ぶ必要はありません（公開し
 - `bool? ForceEnableState` — 強制的な有効状態（指定がない場合は null）
 - `IReadOnlyList<SegmentOption> Options` — 選択肢ごとにコントロールを並べる UI 用の一覧
 - `string SelectedLabel` — 選択肢を 1 つのコントロールで表す UI 用の選択値（変更時は設定へ反映）
+- `int SelectedIndex` — 選択肢をインデックスで表す UI 用の選択値（変更時は設定へ反映）
 - `void Dispose()` — イベント購読の解除（重複呼び出しは安全）
 
 #### 2.1.4 `SegmentOption : ObservableObject`

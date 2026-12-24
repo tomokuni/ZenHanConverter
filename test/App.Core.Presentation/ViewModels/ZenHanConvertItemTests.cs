@@ -178,6 +178,14 @@ public sealed class ZenHanConvertItemTests : IDisposable
     }
 
     [Fact]
+    internal void SelectedIndexは現在の設定値に対応するインデックスを返す()
+    {
+        _config.ConvertModeNumber = ZenHanMode.ToZen;
+
+        Assert.Equal(2, _item.SelectedIndex);
+    }
+
+    [Fact]
     internal void 外部から設定が変わるとSelectedOptionが追従する()
     {
         _config.ConvertModeNumber = ZenHanMode.ToZen;

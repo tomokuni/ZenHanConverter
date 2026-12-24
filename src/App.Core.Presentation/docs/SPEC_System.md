@@ -46,7 +46,7 @@ UI フレームワークの型を一切参照せず、`src/App.Core` と `Commun
 │   SettingsViewModel / ZenHanConvertItem / SegmentOption       │
 │   SegmentItem / SegmentDefine / SegmentDefinitions            │
 │   ReplacePairItem / PresetEditDialogViewModel                 │
-│   SplitLayout                                                 │
+│   SplitLayout / SegmentLabelLayout                            │
 │   HomeDisplayText（共有する表示文言）                         │
 └───────────────────────────┬──────────────────────────────────┘
                             │ 一方向依存（参照のみ）

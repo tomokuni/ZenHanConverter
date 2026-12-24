@@ -14,10 +14,11 @@ UI フレームワークの型を一切参照しません。 4 つの UI 版は*
 | --- | --- |
 | `HomeViewModel` | ホーム画面のデータ管理（クリップボード変更の監視・自動変換・書き戻し・分割比率。UI スレッドへの委譲は `IUiDispatcher` に任せる） |
 | `SettingsViewModel` | 設定画面のデータ管理（8 カテゴリの変換設定・置換ルール・プリセット・JSON 入出力） |
-| `ZenHanConvertItem` | 変換項目 1 件（ラベル・有効状態・排他選択） |
+| `ZenHanConvertItem` | 変換項目 1 件（ラベル・有効状態・排他選択・選択インデックス） |
 | `SegmentOption` | 排他選択の選択肢 1 件（表示テキスト・選択状態） |
 | `SegmentItem` / `SegmentDefine` | 設定画面のセグメント表示定義（ラベル・モード・有効状態・高さ） |
 | `SegmentDefinitions` | 8 カテゴリのセグメント表示定義の一括提供 |
+| `SegmentLabelLayout` | セグメント行のラベルを名称部と記号部へ分割する表示ロジック |
 | `ReplacePairItem` | 置換ルール 1 行（検索文字列・置換文字列・正規表現・検証エラー） |
 | `PresetEditDialogViewModel` | プリセット編集ダイアログ（名前の検証・保存・削除） |
 | `HomeDisplayText` | ホーム画面が共有する表示文言（「変換不要 (変更なし)」） |

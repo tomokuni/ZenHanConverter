@@ -1,6 +1,7 @@
 using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+using EsUtil.ZenHanConverter.App.Core.Presentation.Helpers;
 using System.Collections.Generic;
 
 namespace EsUtil.ZenHanConverter.App.MewUI.Views;
@@ -330,7 +331,7 @@ public sealed class SettingsView(SettingsViewModel viewModel) : UserControl
 
         // 表示中の選択位置。プリセット読み込み・インポートなど外部から設定が変わった場合も
         // この値を更新してセグメントの表示を追従させる。
-        var selectedIndex = new ObservableValue<int>(SegmentItems.GetSelectedIndex(item), v => v);
+        var selectedIndex = new ObservableValue<int>(item.SelectedIndex, v => v);
 
         segmented
             .BindSelectedIndex(selectedIndex)
@@ -345,7 +346,7 @@ public sealed class SettingsView(SettingsViewModel viewModel) : UserControl
         item.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(ZenHanConvertItem.SelectedLabel) or null or "")
-                selectedIndex.Value = SegmentItems.GetSelectedIndex(item);
+                selectedIndex.Value = item.SelectedIndex;
         };
 
         // グループ内の最大幅に固定し、画面幅いっぱいには広げない。
@@ -355,7 +356,7 @@ public sealed class SettingsView(SettingsViewModel viewModel) : UserControl
             .HorizontalAlignment(HorizontalAlignment.Left)
             .IsEnabled(item.IsEnabled);
 
-        var (name, symbol) = SegmentItems.SplitLabel(item.Label);
+        var (name, symbol) = SegmentLabelLayout.Split(item.Label);
 
         var nameLabel = new Label().Text(name).CenterVertical();
         var symbolLabel = new Label()
