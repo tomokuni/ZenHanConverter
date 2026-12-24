@@ -35,10 +35,10 @@ UI フレームワークに依存しないため、4 つの UI 版（Avalonia UI
 ```text
 src/App.Core
 ├── Enums/        変換モード列挙型（値オブジェクト）
-├── Models/       データモデル（ConvertConfig、プリセット名検証ほか）
+├── Models/       データモデル（ConvertConfig ほか）
 ├── Interfaces/   抽象化（DIP 用）
 ├── Logic/        変換ロジック（CharConverter。変換は EsUtil の変換エンジンへ委譲）
-├── Helpers/      版の整形、上下分割比率
+├── Helpers/      版の整形
 ├── Native/       仮想画面と DIP ⇔ 物理ピクセルの換算（補正は EsUtil.Platform.Core に委譲）
 └── Icons/        Fluent Icons の SVG アセットとパスデータ提供（読み込みは EsUtil.Platform.Core に委譲）
 ```
@@ -153,9 +153,7 @@ flowchart TD
 | `Models/ReplacePairTests` | 検証ロジックと値の等価性 |
 | `Models/AppSettingTests` | 既定値と JSON からの復元 |
 | `Models/SettingsPersistenceBaseTests` | JSON 入出力とリソース解放 |
-| `Models/PresetNameValidationTests` | プリセット名の正規化・組込み・禁止文字・予約語・既存名 |
 | `Helpers/AppVersionTests` | アプリの版と EsUtil の版の整形 |
-| `Helpers/SplitLayoutTests` | 上下分割比率の換算と上下限の補正（純粋ロジック） |
 | `Native/ScreenVisibleAreaTests` | DIP ⇔ 物理ピクセルの換算と丸め規則 |
 | `Icons/FluentIconDataTests` | SVG パスデータの抽出とキャッシュ |
 

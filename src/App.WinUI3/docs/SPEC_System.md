@@ -411,7 +411,7 @@ DI コンテナへのサービス登録拡張メソッド。
   既定テンプレートも持たない（ヒットテスト可能な領域が無い）ため、ポインター操作を自前で扱います。
 - `SplitterRegion` は `PointerPressed` でポインターをキャプチャしてドラッグを開始し、`PointerMoved` の移動量を
   `DeltaChanged` で通知します。移動量はウィンドウ基準の座標（論理ピクセル）で算出し、
-  Core の `SplitLayout.RatioFromDrag` で比率へ換算して上下限（0.1〜0.9）で補正します。
+  Presentation の `SplitLayout.RatioFromDrag` で比率へ換算して上下限（0.1〜0.9）で補正します。
 - カーソルは `ProtectedCursor`（protected）のため派生クラスから設定します。
 
 ---
@@ -569,7 +569,6 @@ WinUI の `AppWindow.Position` / `Size` は物理ピクセルを扱うため、�
 
 ホーム画面と設定画面の ViewModel は 4 UI で共有するため、テストは `test/App.Core.Presentation` にあります。
 | `test/App.WinUI3/ViewModels/MainWindowViewModelTests.cs` | ページ遷移 |
-| `test/App.WinUI3/Views/SettingsPagePresetValidationTests.cs` | 設定画面のプリセット検証 |
 
 - パネルは `EsUtil.Ui.WinUI3.ColumnPacking` を使うため、同梱のテストは持ちません。
 - 共有コアのテストは `test/App.Core`（内容は `src/App.Core/docs/SPEC_System.md` を参照）、共有プレゼンテーション層のテストは `test/App.Core.Presentation` にあります。

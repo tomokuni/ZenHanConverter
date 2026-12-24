@@ -3,7 +3,7 @@ using EsUtil.Platform.Core.Native;
 using EsUtil.ZenHanConverter.App.Core.Interfaces;
 using EsUtil.ZenHanConverter.App.Core.Logging;
 using EsUtil.ZenHanConverter.App.Core.Models;
-using EsUtil.ZenHanConverter.App.Core.Helpers;
+using EsUtil.ZenHanConverter.App.Core.Presentation.Helpers;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Runtime.InteropServices;

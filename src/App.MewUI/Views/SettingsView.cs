@@ -406,10 +406,32 @@ public sealed class SettingsView(SettingsViewModel viewModel) : UserControl
     /// <summary>プリセット編集ダイアログを構築・表示します。</summary>
     private void BuildPresetEditDialog()
     {
-        var name = new ObservableValue<string>(_viewModel.SelectedPresetName ?? string.Empty);
+        var dialogViewModel = new PresetEditDialogViewModel(_viewModel)
+        {
+            PresetName = _viewModel.SelectedPresetName ?? string.Empty,
+        };
+        var name = new ObservableValue<string>(dialogViewModel.PresetName);
+        var error = new ObservableValue<string>(dialogViewModel.ErrorMessage ?? string.Empty);
+        var canSave = new ObservableValue<bool>(dialogViewModel.CanSave);
+        var canDelete = new ObservableValue<bool>(dialogViewModel.CanDelete);
+
         var dialog = new Window()
             .Title("プリセット編集")
             .Padding(16);
+
+        dialogViewModel.SetCloseAction(dialog.Close);
+        dialogViewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(PresetEditDialogViewModel.PresetName))
+                name.Value = dialogViewModel.PresetName;
+            else if (e.PropertyName is nameof(PresetEditDialogViewModel.ErrorMessage))
+                error.Value = dialogViewModel.ErrorMessage ?? string.Empty;
+            else if (e.PropertyName is nameof(PresetEditDialogViewModel.CanSave))
+                canSave.Value = dialogViewModel.CanSave;
+            else if (e.PropertyName is nameof(PresetEditDialogViewModel.CanDelete))
+                canDelete.Value = dialogViewModel.CanDelete;
+        };
+
         dialog.Content(
             new StackPanel()
                 .Vertical()
@@ -418,28 +440,25 @@ public sealed class SettingsView(SettingsViewModel viewModel) : UserControl
                     new Label().Text("プリセット名").Bold(),
                     new TextBox()
                         .BindText(name)
-                        .Placeholder("プリセット名を入力"),
+                        .Placeholder("プリセット名を入力")
+                        .OnTextChanged(value => dialogViewModel.PresetName = value),
+                    new Label()
+                        .BindText(error),
                     new StackPanel()
                         .Horizontal()
                         .Spacing(8)
                         .Children(
                             new Button()
                                 .Content("保存")
-                                .OnClick(() =>
-                                {
-                                    _viewModel.SavePreset(name.Value);
-                                    dialog.Close();
-                                }),
+                                .BindIsEnabled(canSave)
+                                .OnClick(() => dialogViewModel.SaveCommand.Execute(null)),
                             new Button()
                                 .Content("削除")
-                                .OnClick(() =>
-                                {
-                                    _viewModel.DeletePreset(name.Value);
-                                    dialog.Close();
-                                }),
+                                .BindIsEnabled(canDelete)
+                                .OnClick(() => dialogViewModel.DeleteCommand.Execute(null)),
                             new Button()
                                 .Content("閉じる")
-                                .OnClick(() => dialog.Close())
+                                .OnClick(() => dialogViewModel.CloseCommand.Execute(null))
                         )
                 )
         );

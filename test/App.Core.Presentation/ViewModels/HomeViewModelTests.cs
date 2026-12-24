@@ -2,7 +2,7 @@ using EsUtil.ZenHanConverter.App.Core.Interfaces;
 using EsUtil.ZenHanConverter.App.Core.Logic;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
-using EsUtil.ZenHanConverter.App.Core.Helpers;
+using EsUtil.ZenHanConverter.App.Core.Presentation.Helpers;
 using EsUtil.Platform.Core.Native;
 using System;
 using System.Threading.Tasks;

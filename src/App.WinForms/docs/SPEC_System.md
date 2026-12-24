@@ -249,7 +249,7 @@ sequenceDiagram
 
 - 上下のペインは `TableLayoutPanel` の割合（`SizeType.Percent`）で保持し、間に分割バー（`SizeType.Absolute`）を置きます。
 - 比率を割合で保持するため、**ウィンドウの高さが変化しても上下の比率が維持されます**。
-- 分割バーのドラッグ量は Core の `SplitLayout.RatioFromDrag` で比率へ換算し、上下限（0.1〜0.9）で補正します。
+- 分割バーのドラッグ量は Presentation の `SplitLayout.RatioFromDrag` で比率へ換算し、上下限（0.1〜0.9）で補正します。
 - 分割バーは 1px の区切り線のみを描き、残りの領域をドラッグの当たり判定に使用します（カーソルは上下方向のリサイズ）。
 
 ## 11. 設定画面

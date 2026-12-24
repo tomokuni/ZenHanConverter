@@ -15,7 +15,7 @@ namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 /// - 閉じる要求の通知<br/><br/>
 /// 特徴: <br/>
 /// - 検証は名前の変更時にリアルタイム実行し、メッセージと各ボタンの有効/無効を更新<br/>
-/// - 検証ロジックは App.Core の <see cref="PresetNameValidator"/> が所有し、UI なしでテスト可能<br/><br/>
+/// - 検証ロジックは本プロジェクトの <see cref="PresetNameValidator"/> が所有し、UI なしでテスト可能<br/><br/>
 /// 状態遷移: <br/>
 /// | 条件 | メッセージ | 保存 | 削除 |<br/>
 /// | --- | --- | --- | --- |<br/>

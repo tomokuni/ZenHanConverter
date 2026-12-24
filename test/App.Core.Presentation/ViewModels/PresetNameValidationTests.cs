@@ -1,7 +1,8 @@
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 using Xunit;
 
-namespace EsUtil.ZenHanConverter.Tests.App.Core.Models;
+namespace EsUtil.ZenHanConverter.Tests.App.Core.Presentation.ViewModels;
 
 /// <summary><see cref="PresetNameValidator"/> のプリセット名検証を検証します。</summary>
 public sealed class PresetNameValidationTests

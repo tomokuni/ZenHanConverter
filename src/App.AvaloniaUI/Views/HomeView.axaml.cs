@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
-using EsUtil.ZenHanConverter.App.Core.Helpers;
+using EsUtil.ZenHanConverter.App.Core.Presentation.Helpers;
 
 namespace EsUtil.ZenHanConverter.App.AvaloniaUI.Views;
 

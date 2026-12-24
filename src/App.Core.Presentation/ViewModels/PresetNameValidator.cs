@@ -1,11 +1,12 @@
+using EsUtil.ZenHanConverter.App.Core.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace EsUtil.ZenHanConverter.App.Core.Models;
+namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 
-/// <summary>プリセット名の検証を単一所有する。</summary>
+/// <summary>プリセット編集のViewModelが使用するプリセット名検証を単一所有する。</summary>
 public static class PresetNameValidator
 {
     /// <summary>プリセット名を検証します。</summary>
@@ -47,10 +48,14 @@ public static class PresetNameValidator
     }
 
     /// <summary>ファイル名に使用できない文字が含まれているかを判定します。</summary>
+    /// <param name="name">判定するプリセット名。</param>
+    /// <returns>使用できない文字が含まれる場合は true。</returns>
     public static bool ContainsInvalidFileNameChars(string name)
         => name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0;
 
     /// <summary>予約キーワード built-in または builtin を正規化して判定します。</summary>
+    /// <param name="name">判定するプリセット名。</param>
+    /// <returns>予約キーワードが含まれる場合は true。</returns>
     public static bool ContainsBuiltInKeyword(string name)
     {
         var normalized = name.Normalize(System.Text.NormalizationForm.FormKC).ToUpperInvariant();

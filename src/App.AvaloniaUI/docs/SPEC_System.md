@@ -225,7 +225,7 @@ sequenceDiagram
 
 - 上下のペインは `Grid` の行の重み（`*`）で保持し、間に `Auto` 行の分割バーを置きます。
 - 比率を重みで保持するため、**ウィンドウの高さが変化しても上下の比率が維持されます**。
-- 分割バーは `Thumb` の `DragDelta` でドラッグ量を受け取り、Core の `SplitLayout.RatioFromDrag` で比率へ換算して上下限（0.1〜0.9）で補正します。
+- 分割バーは `Thumb` の `DragDelta` でドラッグ量を受け取り、Presentation の `SplitLayout.RatioFromDrag` で比率へ換算して上下限（0.1〜0.9）で補正します。
 - 分割バーは 1px の区切り線を中央に描き、残りの領域をドラッグの当たり判定に使用します（背景を `Transparent` にしてヒットテスト可能にします）。
 
 ## 11. 設定画面

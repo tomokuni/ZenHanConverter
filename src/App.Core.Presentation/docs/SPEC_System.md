@@ -46,6 +46,7 @@ UI フレームワークの型を一切参照せず、`src/App.Core` と `Commun
 │   SettingsViewModel / ZenHanConvertItem / SegmentOption       │
 │   SegmentItem / SegmentDefine / SegmentDefinitions            │
 │   ReplacePairItem / PresetEditDialogViewModel                 │
+│   PresetNameValidator / SplitLayout                           │
 │   HomeDisplayText（共有する表示文言）                         │
 └───────────────────────────┬──────────────────────────────────┘
                             │ 一方向依存（参照のみ）
@@ -129,6 +130,8 @@ classDiagram
 | `SegmentDefinitions` | 8カテゴリのセグメント表示定義を一括提供する |
 | `ReplacePairItem` | 置換ルール 1 行の編集値と検証結果を保持する |
 | `PresetEditDialogViewModel` | プリセット名の検証と保存・削除の可否を判断する |
+| `PresetNameValidator` | プリセット名の正規化・組込み判定・禁止文字・予約語・既存名を検証する |
+| `SplitLayout` | 分割比率の上下限・上下重量・ドラッグ換算を行う |
 | `HomeDisplayText` | ホーム画面が共有する表示文言の単一所有元 |
 
 ## 6. 排他選択の同期

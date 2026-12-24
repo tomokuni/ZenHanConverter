@@ -199,64 +199,40 @@ public sealed partial class SettingsPage : Page
         panel.Children.Add(validationText);
         panel.Children.Add(buttonPanel);
 
-        // バリデーションを実行する共通処理
-        void Validate()
-        {
-            var validation = PresetNameValidator.Validate(comboBox.Text?.Trim(), userPresets);
-            var isExisting = validation.IsExistingUserPreset;
+        var dialogViewModel = new PresetEditDialogViewModel(ViewModel);
 
-            switch (validation.Kind)
-            {
-                case PresetNameValidationKind.Empty:
-                    validationText.Text = string.Empty;
-                    validationText.Visibility = Visibility.Collapsed;
-                    saveButton.IsEnabled = false;
-                    deleteButton.IsEnabled = false;
-                    break;
-                case PresetNameValidationKind.BuiltIn:
-                    validationText.Text = "組込みプリセットです。";
-                    validationText.Visibility = Visibility.Visible;
-                    saveButton.IsEnabled = false;
-                    deleteButton.IsEnabled = false;
-                    break;
-                case PresetNameValidationKind.InvalidFileNameChars:
-                    validationText.Text = "使用できない文字が含まれます。";
-                    validationText.Visibility = Visibility.Visible;
-                    saveButton.IsEnabled = false;
-                    deleteButton.IsEnabled = isExisting;
-                    break;
-                case PresetNameValidationKind.ReservedKeyword:
-                    validationText.Text = "built-in または builtin は使用できません。";
-                    validationText.Visibility = Visibility.Visible;
-                    saveButton.IsEnabled = false;
-                    deleteButton.IsEnabled = isExisting;
-                    break;
-                case PresetNameValidationKind.ExistingUserPreset:
-                    validationText.Text = "既に存在します。";
-                    validationText.Visibility = Visibility.Visible;
-                    saveButton.IsEnabled = true;
-                    deleteButton.IsEnabled = true;
-                    break;
-                default:
-                    validationText.Text = string.Empty;
-                    validationText.Visibility = Visibility.Collapsed;
-                    saveButton.IsEnabled = true;
-                    deleteButton.IsEnabled = false;
-                    break;
-            }
+        void SyncValidation()
+        {
+            dialogViewModel.PresetName = comboBox.Text?.Trim() ?? string.Empty;
+            validationText.Text = dialogViewModel.ErrorMessage ?? string.Empty;
+            validationText.Visibility = string.IsNullOrEmpty(dialogViewModel.ErrorMessage)
+                ? Visibility.Collapsed
+                : Visibility.Visible;
+            saveButton.IsEnabled = dialogViewModel.CanSave;
+            deleteButton.IsEnabled = dialogViewModel.CanDelete;
         }
 
+        dialogViewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(PresetEditDialogViewModel.ErrorMessage)
+                or nameof(PresetEditDialogViewModel.CanSave)
+                or nameof(PresetEditDialogViewModel.CanDelete))
+            {
+                SyncValidation();
+            }
+        };
+
         // 選択変更時のバリデーション
-        comboBox.SelectionChanged += (_, _) => Validate();
+        comboBox.SelectionChanged += (_, _) => SyncValidation();
 
         // フォーカス喪失時のバリデーション
-        comboBox.LostFocus += (_, _) => Validate();
+        comboBox.LostFocus += (_, _) => SyncValidation();
 
         // 内容が変化したときのリアルタイムバリデーション
         comboBox.Loaded += (_, _) =>
         {
             if (FindInnerTextBox(comboBox) is { } innerTextBox)
-                innerTextBox.TextChanged += (_, _) => Validate();
+                innerTextBox.TextChanged += (_, _) => SyncValidation();
         };
 
         // 初期状態：何も選択されていないので保存/削除は無効
@@ -269,6 +245,9 @@ public sealed partial class SettingsPage : Page
             Content = panel,
             XamlRoot = this.XamlRoot,
         };
+        dialogViewModel.SetCloseAction(dialog.Hide);
+
+        SyncValidation();
 
         // 閉じるボタン
         closeButton.Click += (_, _) => dialog.Hide();
@@ -276,30 +255,13 @@ public sealed partial class SettingsPage : Page
         // 保存ボタン
         saveButton.Click += (_, _) =>
         {
-            var validation = PresetNameValidator.Validate(comboBox.Text, userPresets);
-            if (validation.Kind is not PresetNameValidationKind.Valid
-                and not PresetNameValidationKind.ExistingUserPreset)
-            {
-                return;
-            }
-            var name = validation.Name;
-
-            dialog.Hide();
-            ViewModel.SavePreset(name);
+            dialogViewModel.SaveCommand.Execute(null);
         };
 
         // 削除ボタン
         deleteButton.Click += (_, _) =>
         {
-            var validation = PresetNameValidator.Validate(comboBox.Text, userPresets);
-            if (validation.Kind != PresetNameValidationKind.ExistingUserPreset)
-            {
-                return;
-            }
-            var name = validation.Name;
-
-            dialog.Hide();
-            ViewModel.DeletePreset(name);
+            dialogViewModel.DeleteCommand.Execute(null);
         };
 
         await dialog.ShowAsync();

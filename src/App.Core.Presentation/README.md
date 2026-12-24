@@ -21,6 +21,8 @@ UI フレームワークの型を一切参照しません。 4 つの UI 版は*
 | `ReplacePairItem` | 置換ルール 1 行（検索文字列・置換文字列・正規表現・検証エラー） |
 | `PresetEditDialogViewModel` | プリセット編集ダイアログ（名前の検証・保存・削除） |
 | `HomeDisplayText` | ホーム画面が共有する表示文言（「変換不要 (変更なし)」） |
+| `PresetNameValidator` / `PresetNameValidation` | プリセット名の検証と検証結果 |
+| `SplitLayout` | 上下分割比率の補正・重量・ドラッグ換算 |
 
 ホーム画面の ViewModel も本プロジェクトが唯一の実装です。 UI フレームワーク固有の処理は、
 `App.Core` の `IUiDispatcher` と、EsUtil Platform Core の `IClipboardService` / `IClipboardChangeMonitor` を各 UI または共通基盤へ注入します。

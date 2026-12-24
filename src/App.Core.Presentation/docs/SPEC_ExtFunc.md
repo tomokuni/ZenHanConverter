@@ -17,11 +17,13 @@
     - [2.1.7 `HomeDisplayText`（静的クラス）](#217-homedisplaytext静的クラス)
     - [2.1.8 `SegmentItem` / `SegmentDefine`（レコード）](#218-segmentitem--segmentdefineレコード)
     - [2.1.9 `SegmentDefinitions`（静的クラス）](#219-segmentdefinitions静的クラス)
+    - [2.1.10 `PresetNameValidationKind` / `PresetNameValidation` / `PresetNameValidator`](#2110-presetnamevalidationkind--presetnamevalidation--presetnamevalidator)
+    - [2.1.11 `SplitLayout`（静的クラス）](#2111-splitlayout静的クラス)
 
 ## 1. 共有コア
 
-設定モデル・プリセット名検証・変換設定の EsUtil への写像・Win32 API・アイコンデータは `src/App.Core`（UI 非依存）が提供します。
-変換カテゴリの表示定義と ViewModel は本プロジェクトが提供し、変換エンジンと置換ルールは EsUtil が所有します。
+設定モデル・変換設定の EsUtil への写像・Win32 API・アイコンデータは `src/App.Core`（UI 非依存）が提供します。
+プリセット名検証、分割比率、変換カテゴリの表示定義と ViewModel は本プロジェクトが提供し、変換エンジンと置換ルールは EsUtil が所有します。
 公開 API は `../../App.Core/docs/SPEC_ExtFunc.md` を参照してください。
 
 ## 2. 公開型一覧
@@ -115,7 +117,7 @@ UI 側から `ValidateItemAndSync` を呼ぶ必要はありません（公開し
 - `void SetCloseAction(Action closeAction)` — ダイアログを閉じるアクションの登録
 - `IRelayCommand SaveCommand` / `DeleteCommand` / `CloseCommand`
 
-プリセット名の検証・正規化は `App.Core.Models.PresetNameValidator` が所有し、この ViewModel は検証結果をメッセージとボタンの有効/無効へ写します。
+プリセット名の検証・正規化は本プロジェクトの `PresetNameValidator` が所有し、この ViewModel は検証結果をメッセージとボタンの有効/無効へ写します。
 
 検証結果の組み合わせは次のとおりです。
 
@@ -154,3 +156,27 @@ UI 側から `ValidateItemAndSync` を呼ぶ必要はありません（公開し
 | `SymbolDefs` | `SegmentDefine[]` | 記号の変換項目 |
 | `EtcZenHanAsciiDefs` / `EtcBackslashYenDefs` | `SegmentDefine[]` | 約物・バックスラッシュ・円記号の変換項目 |
 | `EtcSpecialDefs` / `EtcMultiSpaceDefs` | `SegmentDefine[]` | 特殊文字・連続スペースの変換項目 |
+
+#### 2.1.10 `PresetNameValidationKind` / `PresetNameValidation` / `PresetNameValidator`
+
+プリセット編集のViewModelがプリセット名を検証するための型と純粋検証入口です。
+
+- `PresetNameValidationKind` — `Valid` / `Empty` / `BuiltIn` / `InvalidFileNameChars` / `ReservedKeyword` / `ExistingUserPreset`
+- `PresetNameValidation` — `Kind` / `Name` / `IsExistingUserPreset`
+- `static PresetNameValidation Validate(string? name, IEnumerable<string>? userPresetNames = null)` — 名前を正規化して検証します。
+- `static bool ContainsInvalidFileNameChars(string name)` — ファイル名に使用できない文字を含むか判定します。
+- `static bool ContainsBuiltInKeyword(string name)` — `built-in` / `builtin` を正規化して判定します。
+
+組込みプリセット名の判定には `App.Core.Models.ConvertConfig` を参照します。
+
+#### 2.1.11 `SplitLayout`（静的クラス）
+
+上下 2 分割レイアウトの分割比率を Presentation 層で扱います。
+
+| メンバー | 型 | 説明 |
+| --- | --- | --- |
+| `DefaultRatio` | `double`（const） | 既定の分割比率（0.5） |
+| `MinRatio` / `MaxRatio` | `double`（const） | 分割比率の下限 0.1 / 上限 0.9 |
+| `ClampRatio(double ratio)` | `double` | 比率を有効範囲へ補正する（NaN は既定値） |
+| `RatioFromDrag(double startRatio, double deltaY, double trackHeight)` | `double` | ドラッグ量から新しい分割比率を求める |
+| `TopWeight(double ratio)` / `BottomWeight(double ratio)` | `double` | 上ペイン / 下ペインの割合（合計 1.0）を求める |

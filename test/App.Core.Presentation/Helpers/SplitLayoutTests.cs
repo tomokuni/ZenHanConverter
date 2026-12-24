@@ -1,13 +1,12 @@
-using EsUtil.ZenHanConverter.App.Core.Helpers;
+using EsUtil.ZenHanConverter.App.Core.Presentation.Helpers;
 using Xunit;
 
-namespace EsUtil.ZenHanConverter.Tests.App.Core.Helpers;
+namespace EsUtil.ZenHanConverter.Tests.App.Core.Presentation.Helpers;
 
 /// <summary><see cref="SplitLayout"/> の分割比率の計算と補正を検証します。</summary>
 /// <remarks>4 つの UI で共通に使用するため、上下限や境界条件をここで固定します。</remarks>
 public sealed class SplitLayoutTests
 {
-    /// <summary>検証に使用する合計高さ（論理ピクセル）。</summary>
     private const double TrackHeight = 400;
 
     [Fact]
@@ -42,14 +41,12 @@ public sealed class SplitLayoutTests
     internal void TopWeightとBottomWeight_の合計は1になる(double ratio)
     {
         var total = SplitLayout.TopWeight(ratio) + SplitLayout.BottomWeight(ratio);
-
         Assert.Equal(1.0, total, 10);
     }
 
     [Fact]
-    internal void RatioFromDrag_移動量を比率へ換算する()
+    internal void RatioFromDrag_下方向の移動は比率を増やす()
     {
-        // 合計高さ 400 に対して下へ 100 移動すると、比率は 0.25 増える
         Assert.Equal(0.75, SplitLayout.RatioFromDrag(0.5, 100, TrackHeight), 10);
     }
 
@@ -62,7 +59,7 @@ public sealed class SplitLayoutTests
     [Fact]
     internal void RatioFromDrag_移動量が0の場合は開始比率を返す()
     {
-        Assert.Equal(0.5, SplitLayout.RatioFromDrag(0.5, 0, TrackHeight), 10);
+        Assert.Equal(0.5, SplitLayout.RatioFromDrag(0.5, 0, TrackHeight));
     }
 
     [Fact]
@@ -79,24 +76,24 @@ public sealed class SplitLayoutTests
 
     [Theory]
     [InlineData(0)]
-    [InlineData(-100)]
+    [InlineData(-1)]
     internal void RatioFromDrag_高さが0以下の場合は開始比率を返す(double trackHeight)
     {
-        Assert.Equal(0.5, SplitLayout.RatioFromDrag(0.5, 50, trackHeight), 10);
+        Assert.Equal(0.5, SplitLayout.RatioFromDrag(0.5, 50, trackHeight));
     }
 
     [Theory]
     [InlineData(double.NaN)]
     [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
     internal void RatioFromDrag_移動量が非数の場合は開始比率を返す(double deltaY)
     {
-        Assert.Equal(0.5, SplitLayout.RatioFromDrag(0.5, deltaY, TrackHeight), 10);
+        Assert.Equal(0.5, SplitLayout.RatioFromDrag(0.5, deltaY, TrackHeight));
     }
 
     [Fact]
-    internal void RatioFromDrag_開始比率が範囲外でも補正して計算する()
+    internal void RatioFromDrag_開始比率が上限を超える場合は補正する()
     {
-        // 開始比率 1.0 は上限 0.9 に補正され、そこから 400 移動（比率にして +1.0）して上限で止まる
         Assert.Equal(SplitLayout.MaxRatio, SplitLayout.RatioFromDrag(1.0, TrackHeight, TrackHeight), 10);
     }
 }

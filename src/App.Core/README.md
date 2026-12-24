@@ -23,10 +23,10 @@ var converted = converter.Convert("ＡＢＣ１２３");
 ## 3. 構成
 
 - EsUtil の変換モード列挙型（`EsUtil.Feature.ZenHan`。アプリ側へ同名の列挙型を複製しない）
-- `Models/` — `ConvertConfig`, `ReplacePair`, `PresetNameValidation`, `AppSetting`, `SettingsPersistenceBase`
+- `Models/` — `ConvertConfig`, `ReplacePair`, `AppSetting`, `SettingsPersistenceBase`
 - `Interfaces/` — `ITextConverter`, `IUiDispatcher`（クリップボードは `EsUtil.Platform.Core.Native.IClipboardService` を使う）
 - `Logic/` — `CharConverter`（`ConvertConfig` を EsUtil の変換エンジンへ写して変換を委譲）
-- `Helpers/` — `AppVersion`（版の文字列整形）, `SplitLayout`（上下 2 分割の比率）
+- `Helpers/` — `AppVersion`（版の文字列整形）
 - `Native/` — 仮想画面と DIP ⇔ 物理ピクセルの換算（`ScreenVisibleArea`。 補正は `EsUtil.Platform.Core` の `EsWindowPlacementMath` へ委譲）
 - `Icons/` — Fluent Icons の SVG アセットとパスデータ提供（`FluentIconData`。 SVG の読み込みは `EsUtil.Platform.Core` の `SvgIconSource` へ委譲）
 
@@ -42,7 +42,6 @@ UI フレームワークには依存しません。 Win32 API の呼び出しは
 ## 5. 主なクラス
 
 - `ConvertConfig` — 変換設定（自動永続化・プリセット管理）
-- `PresetNameValidator` — プリセット名の検証（組込み・禁止文字・予約語・既存名）
 - `CharConverter` — `ConvertConfig` の設定を EsUtil の変換エンジンへ写してテキストを変換
 - `ScreenVisibleArea` — 仮想画面の取得（`EsUtil.Platform.Core` の `WinVirtualScreen`）と DIP ⇔ 物理ピクセルの換算
 - `FluentIconData` — Fluent Icons の SVG パスデータ（MewUI / WinUI3 の双方で利用可能。 読み込みは `EsUtil.Platform.Core` の `SvgIconSource`）

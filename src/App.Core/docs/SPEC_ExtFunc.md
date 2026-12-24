@@ -12,20 +12,17 @@
     - [1.2.2 組み込みプリセットの内容](#122-組み込みプリセットの内容)
     - [1.2.3 `ModePropDef`](#123-modepropdef)
     - [1.2.4 `ReplacePair`](#124-replacepair)
-    - [1.2.5 `PresetNameValidation` / `PresetNameValidator`](#125-presetnamevalidation--presetnamevalidator)
-    - [1.2.6 `AppSetting`](#126-appsetting)
-    - [1.2.7 `SettingsPersistenceBase<TSettings>`](#127-settingspersistencebasetsettings)
+    - [1.2.5 `AppSetting`](#125-appsetting)
+    - [1.2.6 `SettingsPersistenceBase<TSettings>`](#126-settingspersistencebasetsettings)
   - [1.3 インターフェース（`EsUtil.ZenHanConverter.App.Core.Interfaces`）](#13-インターフェースesutilzenhanconverterappcoreinterfaces)
     - [1.3.1 `ITextConverter`](#131-itextconverter)
     - [1.3.2 `IUiDispatcher`](#132-iuidispatcher)
   - [1.4 変換ロジック（`EsUtil.ZenHanConverter.App.Core.Logic`）](#14-変換ロジックesutilzenhanconverterappcorelogic)
     - [1.4.1 `CharConverter : ITextConverter, IDisposable`](#141-charconverter--itextconverter-idisposable)
-  - [1.5 ヘルパー（`EsUtil.ZenHanConverter.App.Core.Helpers`）](#15-ヘルパーesutilzenhanconverterappcorehelpers)
-    - [1.5.1 `SplitLayout`](#151-splitlayout)
-  - [1.6 ウィンドウの復元（`EsUtil.ZenHanConverter.App.Core.Native`）](#16-ウィンドウの復元esutilzenhanconverterappcorenative)
-    - [1.6.1 `ScreenVisibleArea`](#161-screenvisiblearea)
-  - [1.7 アイコンデータ（`EsUtil.ZenHanConverter.App.Core.Icons`）](#17-アイコンデータesutilzenhanconverterappcoreicons)
-    - [1.7.1 `FluentIconData`](#171-fluenticondata)
+  - [1.5 ウィンドウの復元（`EsUtil.ZenHanConverter.App.Core.Native`）](#15-ウィンドウの復元esutilzenhanconverterappcorenative)
+    - [1.5.1 `ScreenVisibleArea`](#151-screenvisiblearea)
+  - [1.6 アイコンデータ（`EsUtil.ZenHanConverter.App.Core.Icons`）](#16-アイコンデータesutilzenhanconverterappcoreicons)
+    - [1.6.1 `FluentIconData`](#161-fluenticondata)
 
 ## 1. 公開型一覧
 
@@ -92,17 +89,7 @@
 
 - `static bool TryValidate(string search, string replace, bool isRegex, out string? errorMessage)` — 検証
 
-#### 1.2.5 `PresetNameValidation` / `PresetNameValidator`
-
-プリセット名の検証と正規化を一括で所有します。
-
-- `PresetNameValidationKind` — `Valid` / `Empty` / `BuiltIn` / `InvalidFileNameChars` / `ReservedKeyword` / `ExistingUserPreset`
-- `PresetNameValidation` — `Kind` / `Name` / `IsExistingUserPreset`
-- `static PresetNameValidation Validate(string? name, IEnumerable<string>? userPresetNames = null)` — 名前を正規化して検証します。
-- `static bool ContainsInvalidFileNameChars(string name)` — ファイル名に使用できない文字を含むか判定します。
-- `static bool ContainsBuiltInKeyword(string name)` — `built-in` / `builtin` を正規化して判定します。
-
-#### 1.2.6 `AppSetting`
+#### 1.2.5 `AppSetting`
 
 アプリケーションのウィンドウ設定とクリップボード連携設定。`SettingsPersistenceBase<AppSetting>` を継承。
 
@@ -110,7 +97,7 @@
 - `double? WindowX` / `double? WindowY` — ウィンドウ左上の位置（画面座標・DIP、null は未保存）
 - `bool IsClipboardConvertEnabled` — クリップボード変換（コピーの検知・変換結果の書き戻し）の有効/無効。false の場合はクリップボードを読み書きしません
 
-#### 1.2.7 `SettingsPersistenceBase<TSettings>`
+#### 1.2.6 `SettingsPersistenceBase<TSettings>`
 
 設定の JSON ファイルへの自動永続化を提供する基底クラス（`AppSetting` / `ConvertConfig` が継承）。
 
@@ -149,33 +136,11 @@ UI スレッドへ処理を委譲する抽象です。 共有の提示層（`App
 
 変換の実行可否（`ConvertConfig.IsZenHanEnabled`）は**参照しません**。変換をスキップするか否かは呼び出し側（画面側）のポリシーです。現在の 4 つの UI 版（Avalonia UI・MewUI・WinUI 3・WinForms）は全角/半角変換を常に有効として扱います。
 
-### 1.5 ヘルパー（`EsUtil.ZenHanConverter.App.Core.Helpers`）
-
-UI フレームワークに依存しないため Core に配置しています。
-
-#### 1.5.1 `SplitLayout`
-
-上下 2 分割レイアウトの分割比率を扱う純粋ロジック。MewUI 版を除く各 UI のホーム画面が共有します
-（MewUI 版はフレームワーク標準の `SplitPanel` が分割を担うため参照しません）。
-
-| メンバー | 型 | 説明 |
-| --- | --- | --- |
-| `DefaultRatio` | `double`（const） | 既定の分割比率（0.5） |
-| `MinRatio` / `MaxRatio` | `double`（const） | 分割比率の下限 0.1 / 上限 0.9 |
-| `ClampRatio(double ratio)` | `double` | 比率を有効範囲へ補正する（NaN は既定値） |
-| `RatioFromDrag(double startRatio, double deltaY, double trackHeight)` | `double` | ドラッグ量から新しい分割比率を求める |
-| `TopWeight(double ratio)` / `BottomWeight(double ratio)` | `double` | 上ペイン / 下ペインの割合（合計 1.0）を求める |
-
-比率（0.0〜1.0）で表すため、UI 側は「上ペイン = 比率」「下ペイン = 1 - 比率」のスターサイズ（相対サイズ）へ
-割り当てるだけでよく、**ウィンドウの高さが変化しても上下の比率が自動的に維持されます**。
-
-`trackHeight` は上下 2 ペインの合計高さとし、分割バーの太さは含めません。
-
-### 1.6 ウィンドウの復元（`EsUtil.ZenHanConverter.App.Core.Native`）
+### 1.5 ウィンドウの復元（`EsUtil.ZenHanConverter.App.Core.Native`）
 
 UI フレームワークに依存しないため Core に配置しています。Win32 の P/Invoke は `EsUtil.Platform.Core` が単一所有します。
 
-#### 1.6.1 `ScreenVisibleArea`
+#### 1.5.1 `ScreenVisibleArea`
 
 仮想画面（全モニタの外接矩形）に基づくウィンドウ位置の補正を提供します。
 `EsUtil.Platform.Core` の `WinVirtualScreen`（物理ピクセルの取得）と `EsWindowPlacementMath`（補正ロジック）を
@@ -189,12 +154,12 @@ UI フレームワークに依存しないため Core に配置しています�
 | `ToPhysical(double dip, double scale)` | `int` | DIP を物理ピクセルへ換算（四捨五入）。丸め規則は `EsUtil.Platform.Core` の `EsWindowPlacementMath` に従う |
 | `ToDip(int physical, double scale)` | `double` | 物理ピクセルを DIP へ換算 |
 
-### 1.7 アイコンデータ（`EsUtil.ZenHanConverter.App.Core.Icons`）
+### 1.6 アイコンデータ（`EsUtil.ZenHanConverter.App.Core.Icons`）
 
 UI フレームワークに依存しないため Core に配置しています。SVG ファイルをアイコン形状の唯一の定義元とし、`Icons` フォルダの SVG を埋め込みリソースとして登録します。
 SVG の読み込み（埋め込みリソースの検索・XML の解釈・パスデータの抽出・キャッシュ）は `EsUtil.Platform.Core` の `SvgIconSource` が単一所有します。
 
-#### 1.7.1 `FluentIconData`
+#### 1.6.1 `FluentIconData`
 
 Fluent Icons の SVG から抽出したパスデータ（`<path>` の `d` 属性の値）を提供します。形状の生成は各 UI フレームワーク側で行います（Avalonia UI は `Geometry.Parse`、MewUI は `PathGeometry.Parse`、WinUI 3 は `SvgPathParser` / `SvgPathRasterizer` で画素へ展開して `ImageIcon` に渡す、WinForms は `SvgPathInterop` で `GraphicsPath` へ変換する）。
 
