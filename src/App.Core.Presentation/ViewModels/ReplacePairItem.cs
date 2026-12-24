@@ -1,5 +1,5 @@
-using EsUtil.ZenHanConverter.App.Core.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
+using EsUtil.Feature.ZenHan;
 
 namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 
@@ -29,9 +29,9 @@ public sealed partial class ReplacePairItem : ObservableObject
     {
     }
 
-    /// <summary>ReplacePair から値をコピーして ReplacePairItem を作成します。</summary>
-    /// <param name="pair">コピー元の置換ペア。</param>
-    public ReplacePairItem(ReplacePair pair)
+    /// <summary>ZenHanReplacementRule から値をコピーして ReplacePairItem を作成します。</summary>
+    /// <param name="pair">コピー元の置換ルール。</param>
+    public ReplacePairItem(ZenHanReplacementRule pair)
     {
         Search = pair.Search;
         Replace = pair.Replace;
@@ -40,21 +40,31 @@ public sealed partial class ReplacePairItem : ObservableObject
 
     /// <summary>バリデーションを実行し、エラーメッセージを返します。正常時は null。</summary>
     /// <returns>エラーメッセージ。バリデーション成功時は null。</returns>
-    /// <remarks>検証ロジックは <see cref="ReplacePair.TryValidate"/> に委譲します。</remarks>
+    /// <remarks>空要素の文言は利用側が所有し、正規表現の検証は EsUtil の置換ルールへ委譲します。</remarks>
     public string? Validate()
     {
-        if (!ReplacePair.TryValidate(Search, Replace, IsRegex, out var error))
+        if (string.IsNullOrEmpty(Search))
         {
-            return ErrorMessage = error;
+            return ErrorMessage = "検索文字列は必須です";
+        }
+
+        if (string.IsNullOrEmpty(Replace))
+        {
+            return ErrorMessage = "置換文字列は必須です";
+        }
+
+        if (IsRegex && !ZenHanReplacementRule.TryValidate(Search, true, out _))
+        {
+            return ErrorMessage = "正規表現の形式が正しくありません";
         }
 
         ErrorMessage = null;
         return null;
     }
 
-    /// <summary>現在の値を ReplacePair に変換します。</summary>
-    /// <returns>現在の設定を反映した新しい ReplacePair インスタンス。</returns>
+    /// <summary>現在の値を <see cref="ZenHanReplacementRule"/> に変換します。</summary>
+    /// <returns>現在の設定を反映した新しい <see cref="ZenHanReplacementRule"/> インスタンス。</returns>
     /// <remarks>変換前に Validate の呼び出しが必要です。<br/>
-    /// 未検証のデータで ToPair を呼び出すと不正な ReplacePair が生成される可能性があります。</remarks>
-    public ReplacePair ToPair() => new(Search, Replace, IsRegex);
+    /// 未検証のデータで ToPair を呼び出すと不正な置換ルールが生成される可能性があります。</remarks>
+    public ZenHanReplacementRule ToPair() => new(Search, Replace, IsRegex);
 }

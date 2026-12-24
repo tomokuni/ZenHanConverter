@@ -7,7 +7,7 @@ namespace EsUtil.ZenHanConverter.App.Core.Interfaces;
 public interface ITextConverter
 {
     /// <summary>テキスト変換を実行します。</summary>
-    /// <param name="text">変換対象のテキスト。null の場合は null を返す。</param>
+    /// <param name="text">変換対象のテキスト。null の場合は空文字へ正規化します。</param>
     /// <returns>変換結果のテキスト</returns>
-    string Convert(string text);
+    string Convert(string? text);
 }

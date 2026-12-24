@@ -61,7 +61,7 @@ classDiagram
     }
     class ConvertConfig {
         +IsZenHanEnabled bool
-        +ReplacePairs List~ReplacePair~
+        +ReplacePairs List~ZenHanReplacementRule~
         +GetPresetNames() string[]
         +SavePreset(string) void
         +LoadPreset(string) bool
@@ -80,11 +80,10 @@ classDiagram
         +Set Action~ConvertConfig,object~
         +ToZenValue object?
     }
-    class ReplacePair {
+    class ZenHanReplacementRule {
         +Search string
         +Replace string
         +IsRegex bool
-        +TryValidate(...) bool
     }
     class SettingsPersistenceBase~T~ {
         +Initialize() void
@@ -111,8 +110,8 @@ classDiagram
     ConvertConfig --|> SettingsPersistenceBase~T~
     CharConverter --> ConvertConfig
     CharConverter --> ZenHanConversionEngine : 変換を委譲
-    CharConverter ..> ReplacePair
-    ConvertConfig ..> ReplacePair
+    CharConverter ..> ZenHanReplacementRule
+    ConvertConfig ..> ZenHanReplacementRule
 ```
 
 ## 5. 変換フロー
@@ -128,9 +127,8 @@ flowchart TD
 
 `CharConverter.Convert` の処理順序:
 
-1. null / 空文字チェック
-2. `ConvertConfig` の EsUtil 共有モード設定を `ZenHanConversionEngine.Convert` へ委譲する（正規化・変換ペアによる置換・連続スペースの整形・ユーザー定義の置換ルールをこの順に適用する）
-3. 上記は常に実行する（`ConvertConfig.IsZenHanEnabled` は参照しない）
+1. `ConvertConfig` の EsUtil 共有モード設定を `ZenHanConversionEngine.Convert` へ委譲する（正規化・変換ペアによる置換・連続スペースの整形・ユーザー定義の置換ルールをこの順に適用する）
+2. null / 空文字と変換モードの正規化は EsUtil エンジンが行う（`ConvertConfig.IsZenHanEnabled` は参照しない）
 
 ユーザー定義置換のうち正規表現の規則は、変換エンジンが**パターンごとに 1 回だけ組み立てた `Regex` を使い回します**。 パターンの検証・既定タイムアウト・タイムアウト検証は `EsUtil.Feature.ZenHan.Core` の `ZenHanReplacementRule` が所有します。 不正なパターンは変換エンジンが初回に判定して「置換しない」で固定します（毎回例外を投げ直しません）。
 
@@ -150,7 +148,6 @@ flowchart TD
 | --- | --- |
 | `Logic/CharConverterTests` | 変換モード別の変換（EsUtil の変換エンジンへの委譲）、置換ルール、ペアのキャッシュと破棄 |
 | `Models/ConvertConfigTests` | 既定値、`Mode` アクセサ、プリセット、エクスポート/インポート |
-| `Models/ReplacePairTests` | 検証ロジックと値の等価性 |
 | `Models/AppSettingTests` | 既定値と JSON からの復元 |
 | `Models/SettingsPersistenceBaseTests` | JSON 入出力とリソース解放 |
 | `Helpers/AppVersionTests` | アプリの版と EsUtil の版の整形 |

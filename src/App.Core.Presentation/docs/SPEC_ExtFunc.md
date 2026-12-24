@@ -105,7 +105,7 @@ UI 側から `ValidateItemAndSync` を呼ぶ必要はありません（公開し
 - `bool IsRegex` — 正規表現を使用するかどうか
 - `string? ErrorMessage` — バリデーションエラーメッセージ（null ならエラーなし）
 - `string? Validate()` — バリデーションの実行（正常時は null）
-- `ReplacePair ToPair()` — `ReplacePair` への変換（事前に `Validate` の呼び出しが必要）
+- `ZenHanReplacementRule ToPair()` — EsUtil の置換ルールへの変換（事前に `Validate` の呼び出しが必要）
 
 #### 2.1.6 `PresetEditDialogViewModel : ObservableObject`
 

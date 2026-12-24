@@ -1,5 +1,6 @@
 using EsUtil.ZenHanConverter.App.Core.Logic;
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.Feature.ZenHan;
 using System;
 using Xunit;
 
@@ -32,9 +33,9 @@ public sealed class CharConverterTests : IDisposable
     }
 
     [Fact]
-    internal void Convert_nullを渡すとnullを返す()
+    internal void Convert_nullを渡すと空文字を返す()
     {
-        Assert.Null(_converter.Convert(null!));
+        Assert.Equal(string.Empty, _converter.Convert(null!));
     }
 
     [Theory]
@@ -254,7 +255,7 @@ public sealed class CharConverterTests : IDisposable
     [Fact]
     internal void Convert_ユーザー定義の通常置換を適用する()
     {
-        _config.ReplacePairs = [new ReplacePair("aaa", "bbb")];
+        _config.ReplacePairs = [new ZenHanReplacementRule("aaa", "bbb")];
 
         Assert.Equal("bbb", _converter.Convert("aaa"));
     }
@@ -262,7 +263,7 @@ public sealed class CharConverterTests : IDisposable
     [Fact]
     internal void Convert_ユーザー定義の正規表現置換を適用する()
     {
-        _config.ReplacePairs = [new ReplacePair(@"\d+", "NUM", IsRegex: true)];
+        _config.ReplacePairs = [new ZenHanReplacementRule(@"\d+", "NUM", IsRegex: true)];
 
         Assert.Equal("NUM", _converter.Convert("123"));
     }
@@ -270,7 +271,7 @@ public sealed class CharConverterTests : IDisposable
     [Fact]
     internal void Convert_検索文字列が空の置換ルールはスキップする()
     {
-        _config.ReplacePairs = [new ReplacePair("", "bbb")];
+        _config.ReplacePairs = [new ZenHanReplacementRule("", "bbb")];
 
         Assert.Equal("aaa", _converter.Convert("aaa"));
     }
@@ -278,7 +279,7 @@ public sealed class CharConverterTests : IDisposable
     [Fact]
     internal void Convert_不正な正規表現の置換ルールは無視して処理を継続する()
     {
-        _config.ReplacePairs = [new ReplacePair("[invalid", "bbb", IsRegex: true)];
+        _config.ReplacePairs = [new ZenHanReplacementRule("[invalid", "bbb", IsRegex: true)];
 
         var ex = Record.Exception(() => _converter.Convert("aaa"));
 
@@ -291,8 +292,8 @@ public sealed class CharConverterTests : IDisposable
     {
         _config.ReplacePairs =
         [
-            new ReplacePair("aaa", "bbb"),
-            new ReplacePair("bbb", "ccc"),
+            new ZenHanReplacementRule("aaa", "bbb"),
+            new ZenHanReplacementRule("bbb", "ccc"),
         ];
 
         Assert.Equal("ccc", _converter.Convert("aaa"));

@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using EsUtil.Feature.ZenHan;
 
 namespace EsUtil.ZenHanConverter.App.Core.Models;
 
@@ -414,7 +415,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
     /// <summary>ユーザー定義の置換ルール一覧。</summary>
     /// <remarks>設定画面の DataGrid で編集され、CharConverter が変換エンジンの置換ルールとして変換時に適用します。</remarks>
     [ObservableProperty]
-    public partial List<ReplacePair> ReplacePairs { get; set; } = [];
+    public partial List<ZenHanReplacementRule> ReplacePairs { get; set; } = [];
 
     /// <summary>組み込みプリセット「全力会計」の定数名。</summary>
     public const string BuiltInPresetAccountingPower = "全力会計（Built-in）";

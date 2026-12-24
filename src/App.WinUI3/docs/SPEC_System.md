@@ -349,8 +349,8 @@ DI コンテナへのサービス登録拡張メソッド。
 
 **メソッド**:
 
-- `Validate()` → `string?` — バリデーション実行（ReplacePair.TryValidate に委譲）
-- `ToPair()` → `ReplacePair` — ViewModel からモデルへの変換
+- `Validate()` → `string?` — バリデーション実行（空要素の文言は利用側が所有し、正規表現の検証は EsUtil の `ZenHanReplacementRule.TryValidate`へ委譲）
+- `ToPair()` → `ZenHanReplacementRule` — ViewModel から EsUtil の置換ルールへ変換
 
 ---
 
@@ -434,11 +434,6 @@ DI コンテナへのサービス登録拡張メソッド。
    - 8つの変換カテゴリ（数字/英字/かな/記号/その他）
    - 文字列の置換（DataGrid）
 
-**内部メソッド** (`internal static`):
-
-- `ContainsInvalidFileNameChars(string name)` → `bool` — ファイル名に使用できない文字が含まれるかの判定
-- `ContainsBuiltInKeyword(string name)` → `bool` — built-in/builtin キーワードを含むかの判定（NFKC 正規化 + 小文字変換後）
-
 **イベントハンドラ**:
 
 - `OnEditPresetClick` — プリセット編集ダイアログ表示（編集可能 ComboBox + 保存/削除/閉じる）
@@ -458,7 +453,7 @@ DI コンテナへのサービス登録拡張メソッド。
 - `double RowSpace` — 行間スペース（ピクセル、既定値 8.0）
 - `double ColumnSpace` — 列間スペース（ピクセル、既定値 8.0）
 - `int ColumnLimit` — 最大列数（既定値 10）
-- `ColumnPacker.Method Method` — 配置アルゴリズム（`DynamicProgramming` / `BinarySearch` / `Greedy`、既定値 `BinarySearch`）
+- `ColumnPackingAlgorithm Method` — 配置アルゴリズム（`DynamicProgramming` / `BinarySearch` / `Greedy`、既定値 `BinarySearch`）
 - `object? ItemsSource` / `DataTemplate? ItemTemplate` — `ItemsControl` 互換の項目指定
 - 直近の配置結果（読み取り専用、未計算時は null）
 

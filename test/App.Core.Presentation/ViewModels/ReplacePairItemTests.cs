@@ -1,5 +1,5 @@
-using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+using EsUtil.Feature.ZenHan;
 using System.Collections.Generic;
 using Xunit;
 
@@ -20,9 +20,9 @@ public sealed class ReplacePairItemTests
     }
 
     [Fact]
-    internal void ReplacePairからのコピーで値が設定される()
+    internal void ZenHanReplacementRuleからのコピーで値が設定される()
     {
-        var pair = new ReplacePair("検索", "置換", true);
+        var pair = new ZenHanReplacementRule("検索", "置換", true);
 
         var item = new ReplacePairItem(pair);
 

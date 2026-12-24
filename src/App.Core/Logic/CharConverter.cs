@@ -3,7 +3,6 @@ using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.Feature.ZenHan;
 using System;
 using System.ComponentModel;
-using System.Linq;
 
 namespace EsUtil.ZenHanConverter.App.Core.Logic;
 
@@ -55,17 +54,13 @@ public partial class CharConverter : ITextConverter, IDisposable
     /// <summary>テキスト変換を実行します。</summary>
     /// <remarks>
     /// 処理内容は <see cref="ZenHanConversionEngine.Convert"/> に委譲します。<br/>
-    /// 空文字と null はそのまま返します。
+    /// null と空文字の正規化も EsUtil が所有します。
     /// </remarks>
-    /// <param name="text">変換対象のテキスト。null の場合は null を返す。</param>
+    /// <param name="text">変換対象のテキスト。null の場合は空文字へ正規化します。</param>
     /// <returns>変換結果のテキスト</returns>
-    public string Convert(string text)
+    public string Convert(string? text)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-
-        if (string.IsNullOrEmpty(text))
-            return text;
-
         return GetEngine().Convert(text);
     }
 
@@ -127,6 +122,6 @@ public partial class CharConverter : ITextConverter, IDisposable
         TabSpaceMode = Config.ConvertModeEtcTabSpace,
         NewlineMode = Config.ConvertModeEtcNewline,
         MultiSpaceMode = Config.ConvertModeEtcMultiSpace,
-        ReplacementRules = [.. Config.ReplacePairs.Select(pair => new ZenHanReplacementRule(pair.Search, pair.Replace, pair.IsRegex))],
+        ReplacementRules = [.. Config.ReplacePairs],
     };
 }

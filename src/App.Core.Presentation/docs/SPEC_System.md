@@ -105,7 +105,7 @@ classDiagram
     }
     class ConvertConfig
     class SegmentDefinitions
-    class ReplacePair
+    class ZenHanReplacementRule
 
     SettingsViewModel --> ZenHanConvertItem : 生成
     SettingsViewModel --> ReplacePairItem : 監視
@@ -114,8 +114,8 @@ classDiagram
     PresetEditDialogViewModel --> SettingsViewModel : 保存・削除を委譲
     ZenHanConvertItem --> SegmentOption : 生成
     ZenHanConvertItem --> ConvertConfig : 選択値を反映
-    ReplacePairItem --> ReplacePair : 変換
-    ReplacePairItem ..> ReplacePair : 検証を委譲
+    ReplacePairItem --> ZenHanReplacementRule : 変換
+    ReplacePairItem ..> ZenHanReplacementRule : 正規表現の検証を委譲
 ```
 
 ## 5. コンポーネント構成
@@ -181,7 +181,7 @@ sequenceDiagram
     Item->>VM: PropertyChanged
     VM->>Item: Validate()
     Note right of VM: エラーメッセージ自身の変更では<br/>再検証しない（無限ループ防止）
-    VM->>Config: 有効な行のみを ReplacePairs へ反映
+    VM->>Config: 有効な行のみを EsUtil の ReplacePairs へ反映
     Item->>UI: ErrorMessage の変更通知（バインドで表示）
 ```
 

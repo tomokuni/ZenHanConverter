@@ -95,7 +95,7 @@ public sealed class MultiColumnPanel : Panel
             Math.Max(0, RowSpace),
             Math.Max(0, ColumnSpace),
             Math.Max(1, ColumnLimit),
-            ColumnPacker.Method.BinarySearch);
+            ColumnPackingAlgorithm.BinarySearch);
         _itemLayouts = result.ItemLayouts;
 
         return new Size(result.UsedWidth, result.MinHeight).Inflate(Padding);

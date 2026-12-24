@@ -11,7 +11,7 @@
     - [1.2.1 `ConvertConfig`](#121-convertconfig)
     - [1.2.2 組み込みプリセットの内容](#122-組み込みプリセットの内容)
     - [1.2.3 `ModePropDef`](#123-modepropdef)
-    - [1.2.4 `ReplacePair`](#124-replacepair)
+    - [1.2.4 `ZenHanReplacementRule`](#124-zenhanreplacementrule)
     - [1.2.5 `AppSetting`](#125-appsetting)
     - [1.2.6 `SettingsPersistenceBase<TSettings>`](#126-settingspersistencebasetsettings)
   - [1.3 インターフェース（`EsUtil.ZenHanConverter.App.Core.Interfaces`）](#13-インターフェースesutilzenhanconverterappcoreinterfaces)
@@ -48,7 +48,7 @@
 
 - `bool IsZenHanEnabled` — 全角/半角変換の有効/無効（既定 `false`）。4 つの UI 版とも参照せず、全角/半角変換は常に有効です（設定ファイル上の値として保持し、プリセット適用時に `true` になります）
 - 各種 `ConvertMode*` プロパティ — 文字カテゴリごとの変換モード
-- `List<ReplacePair> ReplacePairs` — ユーザー定義の置換ルール一覧
+- `List<ZenHanReplacementRule> ReplacePairs` — EsUtil のユーザー定義の置換ルール一覧
 - `string[] GetPresetNames()` — 利用可能なプリセット名一覧
 - `void SavePreset(string name)` / `bool LoadPreset(string name)` / `void DeletePreset(string name)`
 - `static string PresetDirectory` — ユーザープリセットの保存ディレクトリ（既定 `%LOCALAPPDATA%\ZenHanConverter\Presets`、既定値は設定で切替可能）
@@ -77,17 +77,15 @@
 | Set | `Action<ConvertConfig, object>` | 値を設定するデリゲート |
 | ToZenValue | `object?` | 「全力会計」プリセットで全角にする値（null は全角設定の対象外） |
 
-#### 1.2.4 `ReplacePair`
+#### 1.2.4 `ZenHanReplacementRule`
 
-ユーザー定義の文字列置換ペア（`record`）。
+EsUtil が提供するユーザー定義の文字列置換ルール（`record`）。
 
 | プロパティ | 型 | 説明 |
 | --- | --- | --- |
 | Search | string | 置換元（正規表現可） |
 | Replace | string | 置換先 |
 | IsRegex | bool | 正規表現として扱うか |
-
-- `static bool TryValidate(string search, string replace, bool isRegex, out string? errorMessage)` — 検証
 
 #### 1.2.5 `AppSetting`
 

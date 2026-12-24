@@ -1,4 +1,5 @@
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.Feature.ZenHan;
 using System;
 using System.IO;
 using Xunit;
@@ -117,7 +118,7 @@ public sealed class ConvertConfigTests : IDisposable
         var source = CreateConfig("source.json");
         source.ConvertModeNumber = ZenHanMode.ToZen;
         source.ConvertModeKanaHan = ZenHanKanaMode.ToZenKatakana;
-        source.ReplacePairs = [new ReplacePair("aaa", "bbb")];
+        source.ReplacePairs = [new ZenHanReplacementRule("aaa", "bbb")];
         var file = Path.Combine(_tempDirectory, "import-source.json");
         source.ExportToFile(file);
 
@@ -134,7 +135,7 @@ public sealed class ConvertConfigTests : IDisposable
     internal void ImportFromFile_置換ルールは複製される()
     {
         var source = CreateConfig("source.json");
-        source.ReplacePairs = [new ReplacePair("aaa", "bbb")];
+        source.ReplacePairs = [new ZenHanReplacementRule("aaa", "bbb")];
         var file = Path.Combine(_tempDirectory, "copy-source.json");
         source.ExportToFile(file);
 
