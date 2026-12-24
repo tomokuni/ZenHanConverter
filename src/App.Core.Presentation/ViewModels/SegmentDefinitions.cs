@@ -1,12 +1,13 @@
+using EsUtil.ZenHanConverter.App.Core.Models;
 
-namespace EsUtil.ZenHanConverter.App.Core.Models;
+namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 
 /// <summary>設定画面のセグメントコントロール定義を提供する静的クラス。</summary>
 /// <remarks>提供機能: <br/>
 /// - 各変換カテゴリ（数字/英字/かな/記号/約物/BS/YEN/特殊）の SegmentDefine 配列の提供<br/><br/>
 /// 特徴: <br/>
 /// - ラベルとセグメント項目の定義を単一所有し、画面側での定義重複を排除<br/>
-/// - UI フレームワークに依存しないため Core 層に配置し、MewUI / WinUI3 の双方で共有<br/>
+/// - UI フレームワークに依存しないため Presentation 層に配置し、4つのUIで共有<br/>
 /// - バインド先は ConvertConfig.Mode（型安全なアクセサ定義）を直接参照し、プロパティ名文字列による実行時名前解決を避ける（NativeAOT 対応）</remarks>
 public static class SegmentDefinitions
 {

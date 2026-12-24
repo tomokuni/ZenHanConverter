@@ -35,7 +35,7 @@ UI フレームワークに依存しないため、4 つの UI 版（Avalonia UI
 ```text
 src/App.Core
 ├── Enums/        変換モード列挙型（値オブジェクト）
-├── Models/       データモデル（ConvertConfig ほか）と変換カテゴリ定義（SegmentDefinitions）
+├── Models/       データモデル（ConvertConfig、プリセット名検証ほか）
 ├── Interfaces/   抽象化（DIP 用）
 ├── Logic/        変換ロジック（CharConverter。変換は EsUtil の変換エンジンへ委譲）
 ├── Helpers/      版の整形、上下分割比率
@@ -80,20 +80,6 @@ classDiagram
         +Set Action~ConvertConfig,object~
         +ToZenValue object?
     }
-    class SegmentDefinitions {
-        <<static>>
-        +NumberDefs SegmentDefine[]
-        +AlphabetDefs SegmentDefine[]
-        +KanaDefs SegmentDefine[]
-        +SymbolDefs SegmentDefine[]
-    }
-    class SegmentDefine {
-        <<record>>
-        +Label string
-        +Mode ModePropDef
-        +Height double
-        +Segments SegmentItem[]?
-    }
     class ReplacePair {
         +Search string
         +Replace string
@@ -127,9 +113,6 @@ classDiagram
     CharConverter --> ZenHanConversionEngine : 変換を委譲
     CharConverter ..> ReplacePair
     ConvertConfig ..> ReplacePair
-    SegmentDefinitions ..> SegmentDefine
-    SegmentDefine ..> ModePropDef
-    SegmentDefine ..> SegmentItem
 ```
 
 ## 5. 変換フロー
@@ -168,10 +151,9 @@ flowchart TD
 | `Logic/CharConverterTests` | 変換モード別の変換（EsUtil の変換エンジンへの委譲）、置換ルール、ペアのキャッシュと破棄 |
 | `Models/ConvertConfigTests` | 既定値、`Mode` アクセサ、プリセット、エクスポート/インポート |
 | `Models/ReplacePairTests` | 検証ロジックと値の等価性 |
-| `Models/SegmentItemTests` | `SegmentItem` / `SegmentDefine` の値の保持 |
 | `Models/AppSettingTests` | 既定値と JSON からの復元 |
 | `Models/SettingsPersistenceBaseTests` | JSON 入出力とリソース解放 |
-| `Models/SegmentDefinitionsTests` | セグメント定義の項目・ラベル・モード接続 |
+| `Models/PresetNameValidationTests` | プリセット名の正規化・組込み・禁止文字・予約語・既存名 |
 | `Helpers/AppVersionTests` | アプリの版と EsUtil の版の整形 |
 | `Helpers/SplitLayoutTests` | 上下分割比率の換算と上下限の補正（純粋ロジック） |
 | `Native/ScreenVisibleAreaTests` | DIP ⇔ 物理ピクセルの換算と丸め規則 |

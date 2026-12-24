@@ -2,6 +2,7 @@ using EsUtil.ZenHanConverter.App.Core.Interfaces;
 using EsUtil.ZenHanConverter.App.Core.Logic;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+using EsUtil.ZenHanConverter.App.Core.Helpers;
 using EsUtil.Platform.Core.Native;
 using System;
 using System.Threading.Tasks;
@@ -175,6 +176,43 @@ public sealed class HomeViewModelTests : IDisposable
         _clipboard.RaiseContentChanged();
 
         Assert.Equal("ABC", _clipboard.SetTextArg);
+    }
+
+    [Fact]
+    internal void SplitRatio_既定値は上下等分する()
+    {
+        Assert.Equal(SplitLayout.DefaultRatio, _viewModel.SplitRatio);
+    }
+
+    [Fact]
+    internal void SplitRatio_上下限へ補正する()
+    {
+        _viewModel.SetSplitRatio(1);
+        Assert.Equal(SplitLayout.MaxRatio, _viewModel.SplitRatio);
+
+        _viewModel.SetSplitRatio(0);
+        Assert.Equal(SplitLayout.MinRatio, _viewModel.SplitRatio);
+    }
+
+    [Fact]
+    internal void SplitRatio_前回通知からの移動量で更新する()
+    {
+        _viewModel.SetSplitRatio(0.5);
+
+        _viewModel.UpdateSplitRatioFromDelta(100, 400);
+
+        Assert.Equal(0.75, _viewModel.SplitRatio, 10);
+    }
+
+    [Fact]
+    internal void SplitRatio_ドラッグ開始点からの移動量で更新する()
+    {
+        _viewModel.SetSplitRatio(0.5);
+        _viewModel.BeginSplitRatioDrag();
+
+        _viewModel.UpdateSplitRatioFromDragStart(-200, 400);
+
+        Assert.Equal(SplitLayout.MinRatio, _viewModel.SplitRatio);
     }
 
     [Fact]

@@ -1,9 +1,9 @@
-using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 using System;
 using System.Linq;
 using Xunit;
 
-namespace EsUtil.ZenHanConverter.Tests.App.Core.Models;
+namespace EsUtil.ZenHanConverter.Tests.App.Core.Presentation.ViewModels;
 
 /// <summary><see cref="SegmentDefinitions"/> の定義内容を検証します。</summary>
 public sealed class SegmentDefinitionsTests

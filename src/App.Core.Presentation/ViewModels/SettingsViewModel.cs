@@ -17,7 +17,7 @@ namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 /// - プリセットの保存/読み込み/削除/一覧表示<br/>
 /// - 設定の JSON ファイルへのエクスポート/インポート<br/><br/>
 /// 特徴: <br/>
-/// - Core の SegmentDefinitions が提供するセグメント定義配列から動的に <see cref="ZenHanConvertItem"/> を生成する<br/>
+/// - Presentation の SegmentDefinitions が提供するセグメント定義配列から動的に <see cref="ZenHanConvertItem"/> を生成する<br/>
 /// - 置換ルールの編集は <see cref="ReplacePairItem"/> の変更通知を購読して即時検証し、設定へ反映する
 ///   （UI 側での検証呼び出しが不要）<br/>
 /// - プリセット選択は <see cref="SelectedPresetName"/> を単一所有元とし、タイトルバーと設定画面が共有する<br/><br/>

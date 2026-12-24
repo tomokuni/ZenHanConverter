@@ -44,13 +44,14 @@ UI フレームワークの型を一切参照せず、`src/App.Core` と `Commun
 │ Presentation 層（本プロジェクト・UI フレームワーク非依存）    │
 │   HomeViewModel（IUiDispatcher 経由で UI スレッドへ委譲）     │
 │   SettingsViewModel / ZenHanConvertItem / SegmentOption       │
+│   SegmentItem / SegmentDefine / SegmentDefinitions            │
 │   ReplacePairItem / PresetEditDialogViewModel                 │
 │   HomeDisplayText（共有する表示文言）                         │
 └───────────────────────────┬──────────────────────────────────┘
                             │ 一方向依存（参照のみ）
 ┌───────────────────────────▼──────────────────────────────────┐
 │ Core 層（UI フレームワーク非依存）                            │
-│   ConvertConfig / SegmentDefinitions / CharConverter          │
+│   ConvertConfig / CharConverter                              │
 │   ScreenVisibleArea / FluentIconData ほか                     │
 └──────────────────────────────────────────────────────────────┘
 ```
@@ -124,6 +125,8 @@ classDiagram
 | `SettingsViewModel` | 8 カテゴリの変換設定、置換ルール、プリセット、JSON 入出力の状態を保持し、`ConvertConfig` と同期する |
 | `ZenHanConvertItem` | 1 つの変換設定に対応する表示項目。排他選択の確定を単一所有する |
 | `SegmentOption` | 排他選択の表示状態のみを持つ（設定値は持たない） |
+| `SegmentItem` / `SegmentDefine` | セグメント選択肢と1変換項目の表示定義を保持する |
+| `SegmentDefinitions` | 8カテゴリのセグメント表示定義を一括提供する |
 | `ReplacePairItem` | 置換ルール 1 行の編集値と検証結果を保持する |
 | `PresetEditDialogViewModel` | プリセット名の検証と保存・削除の可否を判断する |
 | `HomeDisplayText` | ホーム画面が共有する表示文言の単一所有元 |

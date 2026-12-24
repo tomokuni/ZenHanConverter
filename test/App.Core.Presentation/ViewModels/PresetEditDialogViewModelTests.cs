@@ -217,20 +217,4 @@ public sealed class PresetEditDialogViewModelTests : IDisposable
         Assert.True(closed);
     }
 
-    [Theory]
-    [InlineData("abc", false)]
-    [InlineData("a:b", true)]
-    [InlineData("a/b", true)]
-    internal void ContainsInvalidFileNameChars_使用不可文字を判定する(string name, bool expected)
-        => Assert.Equal(expected, PresetEditDialogViewModel.ContainsInvalidFileNameChars(name));
-
-    [Theory]
-    [InlineData("abc", false)]
-    [InlineData("built-in", true)]
-    [InlineData("Built-In", true)]
-    [InlineData("builtin", true)]
-    [InlineData("ＢＵＩＬＴＩＮ", true)]
-    [InlineData("プリセット", false)]
-    internal void ContainsBuiltInKeyword_正規化して判定する(string name, bool expected)
-        => Assert.Equal(expected, PresetEditDialogViewModel.ContainsBuiltInKeyword(name));
 }

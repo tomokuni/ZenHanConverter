@@ -3,6 +3,7 @@ using EsUtil.Platform.Core.Native;
 using EsUtil.ZenHanConverter.App.Core.Interfaces;
 using EsUtil.ZenHanConverter.App.Core.Logging;
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.ZenHanConverter.App.Core.Helpers;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Runtime.InteropServices;
@@ -58,6 +59,43 @@ public partial class HomeViewModel : ObservableObject, IDisposable
 
     /// <summary>Dispose 済みフラグ。</summary>
     private bool _disposed;
+
+    /// <summary>ドラッグ開始時の分割比率。</summary>
+    private double _splitRatioDragStart = SplitLayout.DefaultRatio;
+
+    /// <summary>現在の分割比率（上ペインが占める割合）。</summary>
+    [ObservableProperty]
+    public partial double SplitRatio { get; set; } = SplitLayout.DefaultRatio;
+
+    /// <summary>分割比率を上下限へ補正して設定します。</summary>
+    /// <param name="ratio">設定する分割比率。</param>
+    public void SetSplitRatio(double ratio) => SplitRatio = SplitLayout.ClampRatio(ratio);
+
+    /// <summary>分割比率のプロパティ変更時に上下限へ補正します。</summary>
+    /// <param name="value">変更後の分割比率。</param>
+    partial void OnSplitRatioChanged(double value)
+    {
+        var clamped = SplitLayout.ClampRatio(value);
+        if (!double.Equals(SplitRatio, clamped))
+        {
+            SplitRatio = clamped;
+        }
+    }
+
+    /// <summary>分割バーのドラッグ開始時に現在の比率を保持します。</summary>
+    public void BeginSplitRatioDrag() => _splitRatioDragStart = SplitRatio;
+
+    /// <summary>ドラッグ開始点からの移動量で分割比率を更新します。</summary>
+    /// <param name="deltaY">ドラッグ開始点からの垂直移動量（下方が正）。</param>
+    /// <param name="trackHeight">上下ペインの合計高さ。</param>
+    public void UpdateSplitRatioFromDragStart(double deltaY, double trackHeight)
+        => SetSplitRatio(SplitLayout.RatioFromDrag(_splitRatioDragStart, deltaY, trackHeight));
+
+    /// <summary>前回通知からの移動量で分割比率を更新します。</summary>
+    /// <param name="deltaY">前回通知からの垂直移動量（下方が正）。</param>
+    /// <param name="trackHeight">上下ペインの合計高さ。</param>
+    public void UpdateSplitRatioFromDelta(double deltaY, double trackHeight)
+        => SetSplitRatio(SplitLayout.RatioFromDrag(SplitRatio, deltaY, trackHeight));
 
     /// <summary>変換前のテキストを取得または設定します。</summary>
     /// <remarks>クリップボードからの取り込み、または変換前テキストの編集で更新されます。<br/>

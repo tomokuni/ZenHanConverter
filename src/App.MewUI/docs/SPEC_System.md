@@ -61,7 +61,7 @@ src/App.MewUI
 │   └── Global.cs            メインウィンドウへのアクセサ
 ├── Helpers/
 │   └── FluentIcons.cs         Core のパスデータから MewUI のアイコン形状を生成
-└── (変換カテゴリ定義は src/App.Core/Models/SegmentDefinitions、ウィンドウ位置補正は EsUtil.Platform.Core の EsWindowPlacementMath が所有)
+└── (変換カテゴリ定義は src/App.Core.Presentation/ViewModels/SegmentDefinitions、ウィンドウ位置補正は EsUtil.Platform.Core の EsWindowPlacementMath が所有)
 ```
 
 ## 4. 依存関係

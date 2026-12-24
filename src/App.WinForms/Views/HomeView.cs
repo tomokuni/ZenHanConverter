@@ -34,17 +34,11 @@ public sealed class HomeView : UserControl
     /// <summary>上下分割のレイアウト。</summary>
     private readonly TableLayoutPanel _layout;
 
-    /// <summary>現在の分割比率（上が占める割合）。</summary>
-    private double _splitRatio = SplitLayout.DefaultRatio;
-
     /// <summary>分割バーをドラッグ中かどうか。</summary>
     private bool _isDraggingSplitter;
 
     /// <summary>ドラッグ開始時のマウス Y 座標（レイアウト座標）。</summary>
     private int _splitterDragStartY;
-
-    /// <summary>ドラッグ開始時の分割比率。</summary>
-    private double _splitterDragStartRatio;
 
     /// <summary>ホーム画面の ViewModel を取得します。</summary>
     public HomeViewModel ViewModel { get; }
@@ -70,7 +64,7 @@ public sealed class HomeView : UserControl
         _layout.Controls.Add(CreatePane("変更後：", CreateTextBox(isEditable: false)), 0, 2);
 
         Controls.Add(_layout);
-        ApplyRatio(_splitRatio);
+        ApplyRatio(ViewModel.SplitRatio);
     }
 
     /// <summary>分割比率を上下の行へ反映します。</summary>
@@ -78,9 +72,9 @@ public sealed class HomeView : UserControl
     /// <remarks>割合で保持するため、ウィンドウの高さが変化しても比率が維持されます。</remarks>
     private void ApplyRatio(double ratio)
     {
-        _splitRatio = SplitLayout.ClampRatio(ratio);
-        _layout.RowStyles[0].Height = (float)(SplitLayout.TopWeight(_splitRatio) * 100);
-        _layout.RowStyles[2].Height = (float)(SplitLayout.BottomWeight(_splitRatio) * 100);
+        ViewModel.SetSplitRatio(ratio);
+        _layout.RowStyles[0].Height = (float)(SplitLayout.TopWeight(ViewModel.SplitRatio) * 100);
+        _layout.RowStyles[2].Height = (float)(SplitLayout.BottomWeight(ViewModel.SplitRatio) * 100);
     }
 
     /// <summary>分割バーを作成します。</summary>
@@ -117,7 +111,7 @@ public sealed class HomeView : UserControl
 
         _isDraggingSplitter = true;
         _splitterDragStartY = _layout.PointToClient(Cursor.Position).Y;
-        _splitterDragStartRatio = _splitRatio;
+        ViewModel.BeginSplitRatioDrag();
         _splitter.Capture = true;
     }
 
@@ -133,7 +127,8 @@ public sealed class HomeView : UserControl
 
         var trackHeight = heights[0] + heights[2];
         var delta = _layout.PointToClient(Cursor.Position).Y - _splitterDragStartY;
-        ApplyRatio(SplitLayout.RatioFromDrag(_splitterDragStartRatio, delta, trackHeight));
+        ViewModel.UpdateSplitRatioFromDragStart(delta, trackHeight);
+        ApplyRatio(ViewModel.SplitRatio);
     }
 
     /// <summary>分割バーのドラッグを終了します。</summary>

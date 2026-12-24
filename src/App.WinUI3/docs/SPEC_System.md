@@ -496,9 +496,9 @@ SegmentedItem の有効/無効状態に応じたスタイルセレクター。
 
 ### 5.16 共有コアに移動した要素
 
-次の要素は `src/App.WinUI3` ではなく `src/App.Core` に配置されています（MewUI 版と共有するため）。詳細は `../../App.Core/docs/SPEC_System.md` を参照してください。
+次の要素は `src/App.WinUI3` ではなく共有プロジェクトに配置されています（MewUI 版と共有するため）。
 
-- `SegmentDefinitions` — 変換カテゴリのセグメント定義（`Core.Models`）
+- `SegmentDefinitions` — 変換カテゴリのセグメント定義（`App.Core.Presentation.ViewModels`）
 - `INavigationService` を除くコア抽象（`ITextConverter` と EsUtil Platform Core の `IClipboardService` / `IClipboardChangeMonitor`）
 - 変換ロジック（`Core.Logic.CharConverter`。 変換は EsUtil の `ZenHanConversionEngine` へ委譲）とモデル（`Core.Models`）
 

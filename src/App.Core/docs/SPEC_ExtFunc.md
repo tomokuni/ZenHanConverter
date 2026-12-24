@@ -12,10 +12,9 @@
     - [1.2.2 組み込みプリセットの内容](#122-組み込みプリセットの内容)
     - [1.2.3 `ModePropDef`](#123-modepropdef)
     - [1.2.4 `ReplacePair`](#124-replacepair)
-    - [1.2.5 `SegmentItem` / `SegmentDefine`](#125-segmentitem--segmentdefine)
-    - [1.2.6 `SegmentDefinitions`](#126-segmentdefinitions)
-    - [1.2.7 `AppSetting`](#127-appsetting)
-    - [1.2.8 `SettingsPersistenceBase<TSettings>`](#128-settingspersistencebasetsettings)
+    - [1.2.5 `PresetNameValidation` / `PresetNameValidator`](#125-presetnamevalidation--presetnamevalidator)
+    - [1.2.6 `AppSetting`](#126-appsetting)
+    - [1.2.7 `SettingsPersistenceBase<TSettings>`](#127-settingspersistencebasetsettings)
   - [1.3 インターフェース（`EsUtil.ZenHanConverter.App.Core.Interfaces`）](#13-インターフェースesutilzenhanconverterappcoreinterfaces)
     - [1.3.1 `ITextConverter`](#131-itextconverter)
     - [1.3.2 `IUiDispatcher`](#132-iuidispatcher)
@@ -93,30 +92,17 @@
 
 - `static bool TryValidate(string search, string replace, bool isRegex, out string? errorMessage)` — 検証
 
-#### 1.2.5 `SegmentItem` / `SegmentDefine`
+#### 1.2.5 `PresetNameValidation` / `PresetNameValidator`
 
-UI セグメントコントロールの定義レコード。
+プリセット名の検証と正規化を一括で所有します。
 
-- `SegmentItem(string Content, object Value, bool IsEnabled = true)` — 個別セグメント（表示テキスト / 値 / 有効状態）
-- `SegmentDefine(string Label, ModePropDef Mode, double Height = NaN, SegmentItem[]? Segments = null, bool? ForceEnableState = null)` — 1 変換項目の定義。`Mode` でバインド先モードを型安全に参照
+- `PresetNameValidationKind` — `Valid` / `Empty` / `BuiltIn` / `InvalidFileNameChars` / `ReservedKeyword` / `ExistingUserPreset`
+- `PresetNameValidation` — `Kind` / `Name` / `IsExistingUserPreset`
+- `static PresetNameValidation Validate(string? name, IEnumerable<string>? userPresetNames = null)` — 名前を正規化して検証します。
+- `static bool ContainsInvalidFileNameChars(string name)` — ファイル名に使用できない文字を含むか判定します。
+- `static bool ContainsBuiltInKeyword(string name)` — `built-in` / `builtin` を正規化して判定します。
 
-#### 1.2.6 `SegmentDefinitions`
-
-設定画面の変換カテゴリ定義を提供する静的クラス。UI フレームワークに依存しないため Core に配置しています。
-
-| メンバー | 型 | 説明 |
-| --- | --- | --- |
-| `NumberDefs` / `AlphabetDefs` | `SegmentDefine[]` | 数字・英字の変換項目 |
-| `KanaDefs` | `SegmentDefine[]` | かな（半角カナ / 全角カタカナ / 全角ひらがな）の変換項目 |
-| `SymbolDefs` | `SegmentDefine[]` | 記号（括弧 / 引用符 / 演算子）とかな記号の変換項目 |
-| `EtcZenHanAsciiDefs` | `SegmentDefine[]` | かな約物（長音 / 読点 / 句点）の変換項目 |
-| `EtcBackslashYenDefs` | `SegmentDefine[]` | バックスラッシュ / 円記号の変換項目 |
-| `EtcSpecialDefs` | `SegmentDefine[]` | 特殊文字（タブ / 改行）の変換項目 |
-| `EtcMultiSpaceDefs` | `SegmentDefine[]` | 連続スペースの変換項目 |
-
-各項目はバインド先を `ConvertConfig.Mode`（`ModePropDef`）で参照するため、実行時のプロパティ名解決を行いません。
-
-#### 1.2.7 `AppSetting`
+#### 1.2.6 `AppSetting`
 
 アプリケーションのウィンドウ設定とクリップボード連携設定。`SettingsPersistenceBase<AppSetting>` を継承。
 
@@ -124,7 +110,7 @@ UI セグメントコントロールの定義レコード。
 - `double? WindowX` / `double? WindowY` — ウィンドウ左上の位置（画面座標・DIP、null は未保存）
 - `bool IsClipboardConvertEnabled` — クリップボード変換（コピーの検知・変換結果の書き戻し）の有効/無効。false の場合はクリップボードを読み書きしません
 
-#### 1.2.8 `SettingsPersistenceBase<TSettings>`
+#### 1.2.7 `SettingsPersistenceBase<TSettings>`
 
 設定の JSON ファイルへの自動永続化を提供する基底クラス（`AppSetting` / `ConvertConfig` が継承）。
 

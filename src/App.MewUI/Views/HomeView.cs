@@ -1,6 +1,7 @@
 using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+using EsUtil.ZenHanConverter.App.Core.Helpers;
 
 namespace EsUtil.ZenHanConverter.App.MewUI.Views;
 
@@ -56,8 +57,8 @@ public sealed class HomeView(HomeViewModel viewModel) : UserControl
         return new SplitPanel()
             .Vertical()
             .SplitterThickness(SplitterThickness)
-            .FirstLength(GridLength.Star)
-            .SecondLength(GridLength.Star)
+            .FirstLength(GridLength.Stars(SplitLayout.TopWeight(_viewModel.SplitRatio) * 100))
+            .SecondLength(GridLength.Stars(SplitLayout.BottomWeight(_viewModel.SplitRatio) * 100))
             .MinFirst(MinPaneHeight)
             .MinSecond(MinPaneHeight)
             .Margin(ContentMargin)

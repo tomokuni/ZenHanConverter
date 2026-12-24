@@ -1,7 +1,8 @@
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 using Xunit;
 
-namespace EsUtil.ZenHanConverter.Tests.App.Core.Models;
+namespace EsUtil.ZenHanConverter.Tests.App.Core.Presentation.ViewModels;
 
 /// <summary><see cref="SegmentItem"/> / <see cref="SegmentDefine"/> の値の保持を検証します。</summary>
 public sealed class SegmentItemTests

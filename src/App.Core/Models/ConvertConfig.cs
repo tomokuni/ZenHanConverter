@@ -40,7 +40,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
 
     /// <summary>全モードプロパティの型安全なアクセサ定義（Canonical Source）。</summary>
     /// <remarks>ConvertConfig の各モードプロパティへアクセスする Get/Set デリゲートを一元管理します。<br/>
-    /// SegmentDefinitions はこの定義を直接参照することで、プロパティ名文字列による実行時名前解決を避けます（NativeAOT 互換）。<br/>
+    /// Presentation の SegmentDefinitions はこの定義を直接参照することで、プロパティ名文字列による実行時名前解決を避けます（NativeAOT 互換）。<br/>
     /// All はコピー・比較・全角設定の一括適用に使用する全定義の集合です。</remarks>
     public static class Mode
     {
