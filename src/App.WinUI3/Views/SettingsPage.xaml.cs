@@ -166,9 +166,7 @@ public sealed partial class SettingsPage : Page
         };
 
         // 組込みプリセットを除いたユーザープリセットのみをリスト
-        var userPresets = ViewModel.PresetNames
-            .Where(n => !ConvertConfig.IsBuiltInPreset(n))
-            .ToList();
+        var userPresets = ConvertConfig.GetUserPresetNames().ToList();
         foreach (var name in userPresets)
             comboBox.Items.Add(name);
 

@@ -14,6 +14,7 @@
     - [1.2.4 `ZenHanReplacementRule`](#124-zenhanreplacementrule)
     - [1.2.5 `AppSetting`](#125-appsetting)
     - [1.2.6 `SettingsPersistenceBase<TSettings>`](#126-settingspersistencebasetsettings)
+    - [1.2.7 `PresetNameValidationKind` / `PresetNameValidation` / `PresetNameValidator`](#127-presetnamevalidationkind--presetnamevalidation--presetnamevalidator)
   - [1.3 インターフェース（`EsUtil.ZenHanConverter.App.Core.Interfaces`）](#13-インターフェースesutilzenhanconverterappcoreinterfaces)
     - [1.3.1 `ITextConverter`](#131-itextconverter)
     - [1.3.2 `IUiDispatcher`](#132-iuidispatcher)
@@ -50,6 +51,7 @@
 - 各種 `ConvertMode*` プロパティ — 文字カテゴリごとの変換モード
 - `List<ZenHanReplacementRule> ReplacePairs` — EsUtil のユーザー定義の置換ルール一覧
 - `string[] GetPresetNames()` — 利用可能なプリセット名一覧
+- `string[] GetUserPresetNames()` — 組み込みプリセットを除いたユーザープリセット名一覧
 - `void SavePreset(string name)` / `bool LoadPreset(string name)` / `void DeletePreset(string name)`
 - `static string PresetDirectory` — ユーザープリセットの保存ディレクトリ（既定 `%LOCALAPPDATA%\ZenHanConverter\Presets`、既定値は設定で切替可能）
 - `bool IsBuiltInPreset(string name)`
@@ -110,6 +112,18 @@ EsUtil が提供するユーザー定義の文字列置換ルール（`record`�
 | `LoadFromJsonFile(string filePath)` | `void` | 指定パスから読み込んで適用する |
 
 `SaveNow` はアプリの終了時など、デバウンス（300ms）の完了を待てない場面で使用します。
+
+#### 1.2.7 `PresetNameValidationKind` / `PresetNameValidation` / `PresetNameValidator`
+
+プリセット名の正規化・組込み判定・禁止文字・予約語・既存名を検証するための型と純粋検証入口です。
+
+- `PresetNameValidationKind` — `Valid` / `Empty` / `BuiltIn` / `InvalidFileNameChars` / `ReservedKeyword` / `ExistingUserPreset`
+- `PresetNameValidation` — `Kind` / `Name` / `IsExistingUserPreset`
+- `static PresetNameValidation Validate(string? name, IEnumerable<string>? userPresetNames = null)` — 名前を正規化して検証します。
+- `static bool ContainsInvalidFileNameChars(string name)` — ファイル名に使用できない文字を含むか判定します。
+- `static bool ContainsBuiltInKeyword(string name)` — `built-in` / `builtin` を正規化して判定します。
+
+組込みプリセット名の判定には `ConvertConfig` を参照します。ユーザープリセット名の既定値一覧は `ConvertConfig.GetUserPresetNames()` を使用します。
 終了直前はプロセスが停止するため、非同期保存では書き込みが完了しません。
 
 ### 1.3 インターフェース（`EsUtil.ZenHanConverter.App.Core.Interfaces`）

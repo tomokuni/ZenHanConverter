@@ -17,8 +17,7 @@
     - [2.1.7 `HomeDisplayText`（静的クラス）](#217-homedisplaytext静的クラス)
     - [2.1.8 `SegmentItem` / `SegmentDefine`（レコード）](#218-segmentitem--segmentdefineレコード)
     - [2.1.9 `SegmentDefinitions`（静的クラス）](#219-segmentdefinitions静的クラス)
-    - [2.1.10 `PresetNameValidationKind` / `PresetNameValidation` / `PresetNameValidator`](#2110-presetnamevalidationkind--presetnamevalidation--presetnamevalidator)
-    - [2.1.11 `SplitLayout`（静的クラス）](#2111-splitlayout静的クラス)
+    - [2.1.10 `SplitLayout`（静的クラス）](#2110-splitlayout静的クラス)
 
 ## 1. 共有コア
 
@@ -117,7 +116,7 @@ UI 側から `ValidateItemAndSync` を呼ぶ必要はありません（公開し
 - `void SetCloseAction(Action closeAction)` — ダイアログを閉じるアクションの登録
 - `IRelayCommand SaveCommand` / `DeleteCommand` / `CloseCommand`
 
-プリセット名の検証・正規化は本プロジェクトの `PresetNameValidator` が所有し、この ViewModel は検証結果をメッセージとボタンの有効/無効へ写します。
+プリセット名の検証・正規化は App.Core の `PresetNameValidator` が所有し、この ViewModel は検証結果をメッセージとボタンの有効/無効へ写します。
 
 検証結果の組み合わせは次のとおりです。
 
@@ -157,19 +156,7 @@ UI 側から `ValidateItemAndSync` を呼ぶ必要はありません（公開し
 | `EtcZenHanAsciiDefs` / `EtcBackslashYenDefs` | `SegmentDefine[]` | 約物・バックスラッシュ・円記号の変換項目 |
 | `EtcSpecialDefs` / `EtcMultiSpaceDefs` | `SegmentDefine[]` | 特殊文字・連続スペースの変換項目 |
 
-#### 2.1.10 `PresetNameValidationKind` / `PresetNameValidation` / `PresetNameValidator`
-
-プリセット編集のViewModelがプリセット名を検証するための型と純粋検証入口です。
-
-- `PresetNameValidationKind` — `Valid` / `Empty` / `BuiltIn` / `InvalidFileNameChars` / `ReservedKeyword` / `ExistingUserPreset`
-- `PresetNameValidation` — `Kind` / `Name` / `IsExistingUserPreset`
-- `static PresetNameValidation Validate(string? name, IEnumerable<string>? userPresetNames = null)` — 名前を正規化して検証します。
-- `static bool ContainsInvalidFileNameChars(string name)` — ファイル名に使用できない文字を含むか判定します。
-- `static bool ContainsBuiltInKeyword(string name)` — `built-in` / `builtin` を正規化して判定します。
-
-組込みプリセット名の判定には `App.Core.Models.ConvertConfig` を参照します。
-
-#### 2.1.11 `SplitLayout`（静的クラス）
+#### 2.1.10 `SplitLayout`（静的クラス）
 
 上下 2 分割レイアウトの分割比率を Presentation 層で扱います。
 

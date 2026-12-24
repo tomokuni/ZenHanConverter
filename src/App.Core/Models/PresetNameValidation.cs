@@ -1,4 +1,4 @@
-namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+namespace EsUtil.ZenHanConverter.App.Core.Models;
 
 /// <summary>プリセット名の検証結果。</summary>
 /// <param name="Kind">検証結果の種類。</param>

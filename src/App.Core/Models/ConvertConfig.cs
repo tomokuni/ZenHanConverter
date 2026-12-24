@@ -623,6 +623,13 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
         return [.. names];
     }
 
+    /// <summary>ユーザープリセット名の一覧を取得します。</summary>
+    /// <returns>組み込みプリセットを除いたユーザープリセット名の配列。名前の昇順です。</returns>
+    public static string[] GetUserPresetNames()
+        => [.. GetPresetNames()
+            .Where(n => !IsBuiltInPreset(n))
+            .OrderBy(n => n, StringComparer.Ordinal)];
+
     /// <summary>現在の設定をプリセットとして保存します。</summary>
     /// <param name="name">プリセット名。空または空白の場合は何もしない。</param>
     /// <remarks>保存先: %LOCALAPPDATA%\ZenHanConverter\Presets\{name}.json</remarks>

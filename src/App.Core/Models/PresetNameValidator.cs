@@ -1,12 +1,11 @@
-using EsUtil.ZenHanConverter.App.Core.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+namespace EsUtil.ZenHanConverter.App.Core.Models;
 
-/// <summary>プリセット編集のViewModelが使用するプリセット名検証を単一所有する。</summary>
+/// <summary>プリセット名検証の正規化・組込み判定・禁止文字・予約語・既存名判定を単一所有する。</summary>
 public static class PresetNameValidator
 {
     /// <summary>プリセット名を検証します。</summary>
@@ -37,7 +36,7 @@ public static class PresetNameValidator
         }
 
         string[] existingNames = userPresetNames is null
-            ? [.. ConvertConfig.GetPresetNames().Where(n => !ConvertConfig.IsBuiltInPreset(n))]
+            ? ConvertConfig.GetUserPresetNames()
             : [.. userPresetNames.Where(n => !ConvertConfig.IsBuiltInPreset(n))];
         var isExisting = existingNames.Contains(normalizedName, StringComparer.Ordinal);
 

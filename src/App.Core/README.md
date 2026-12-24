@@ -23,7 +23,7 @@ var converted = converter.Convert("ＡＢＣ１２３");
 ## 3. 構成
 
 - EsUtil の変換モード列挙型（`EsUtil.Feature.ZenHan`。アプリ側へ同名の列挙型を複製しない）
-- `Models/` — `ConvertConfig`, `ZenHanReplacementRule`（EsUtil の型を設定へ保持）, `AppSetting`, `SettingsPersistenceBase`
+- `Models/` — `ConvertConfig`, `PresetNameValidator` / `PresetNameValidation`, `ZenHanReplacementRule`（EsUtil の型を設定へ保持）, `AppSetting`, `SettingsPersistenceBase`
 - `Interfaces/` — `ITextConverter`, `IUiDispatcher`（クリップボードは `EsUtil.Platform.Core.Native.IClipboardService` を使う）
 - `Logic/` — `CharConverter`（`ConvertConfig` を EsUtil の変換エンジンへ写して変換を委譲）
 - `Helpers/` — `AppVersion`（版の文字列整形）

@@ -63,6 +63,7 @@ classDiagram
         +IsZenHanEnabled bool
         +ReplacePairs List~ZenHanReplacementRule~
         +GetPresetNames() string[]
+        +GetUserPresetNames() string[]
         +SavePreset(string) void
         +LoadPreset(string) bool
         +FindMatchingPreset() string?
@@ -84,6 +85,17 @@ classDiagram
         +Search string
         +Replace string
         +IsRegex bool
+    }
+    class PresetNameValidationKind
+    class PresetNameValidation {
+        +Kind PresetNameValidationKind
+        +Name string
+        +IsExistingUserPreset bool
+    }
+    class PresetNameValidator {
+        +Validate(string, IEnumerable~string~?) PresetNameValidation
+        +ContainsInvalidFileNameChars(string) bool
+        +ContainsBuiltInKeyword(string) bool
     }
     class SettingsPersistenceBase~T~ {
         +Initialize() void

@@ -228,6 +228,31 @@ public sealed class ConvertConfigTests : IDisposable
     }
 
     [Fact]
+    internal void GetUserPresetNames_組み込みプリセットを除いて昇順に返す()
+    {
+        var originalPresetDirectory = ConvertConfig.PresetDirectory;
+        var presetDirectory = Path.Combine(_tempDirectory, "UserPresets");
+        ConvertConfig.PresetDirectory = presetDirectory;
+        Directory.CreateDirectory(presetDirectory);
+
+        try
+        {
+            File.WriteAllText(Path.Combine(presetDirectory, "Beta.json"), "{}");
+            File.WriteAllText(Path.Combine(presetDirectory, "Alpha.json"), "{}");
+
+            var names = ConvertConfig.GetUserPresetNames();
+
+            Assert.Equal(["Alpha", "Beta"], names);
+            Assert.DoesNotContain(ConvertConfig.BuiltInPresetAccountingPower, names, StringComparer.Ordinal);
+            Assert.DoesNotContain(ConvertConfig.BuiltInPresetAlphanumericHanKanaZen, names, StringComparer.Ordinal);
+        }
+        finally
+        {
+            ConvertConfig.PresetDirectory = originalPresetDirectory;
+        }
+    }
+
+    [Fact]
     internal void LoadPreset_英数記号半角かな全角プリセットを適用する()
     {
         var config = TestHelper.CreateDefaultConfig();

@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 
@@ -15,7 +14,7 @@ namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 /// - 閉じる要求の通知<br/><br/>
 /// 特徴: <br/>
 /// - 検証は名前の変更時にリアルタイム実行し、メッセージと各ボタンの有効/無効を更新<br/>
-/// - 検証ロジックは本プロジェクトの <see cref="PresetNameValidator"/> が所有し、UI なしでテスト可能<br/><br/>
+/// - 検証ロジックは App.Core の <see cref="PresetNameValidator"/> が所有し、UI なしでテスト可能<br/><br/>
 /// 状態遷移: <br/>
 /// | 条件 | メッセージ | 保存 | 削除 |<br/>
 /// | --- | --- | --- | --- |<br/>
@@ -149,6 +148,6 @@ public partial class PresetEditDialogViewModel : ObservableObject
     /// <summary>組込みプリセットを除いたユーザー定義プリセット名の一覧を返します。</summary>
     /// <returns>ユーザー定義プリセット名の一覧。</returns>
     private static List<string> UserPresetNames()
-        => [.. ConvertConfig.GetPresetNames().Where(n => !ConvertConfig.IsBuiltInPreset(n))];
+        => [.. ConvertConfig.GetUserPresetNames()];
 
 }

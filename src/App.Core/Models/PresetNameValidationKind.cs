@@ -1,4 +1,4 @@
-namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+namespace EsUtil.ZenHanConverter.App.Core.Models;
 
 /// <summary>プリセット名検証の結果の種類。</summary>
 public enum PresetNameValidationKind
