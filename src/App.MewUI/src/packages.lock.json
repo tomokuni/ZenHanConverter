@@ -1,0 +1,356 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net11.0-windows10.0.17763": {
+      "Aprillz.MewUI.Windows": {
+        "type": "Direct",
+        "requested": "[0.23.0, )",
+        "resolved": "0.23.0",
+        "contentHash": "0jDTYrv4CqQGY9I9lnOMOVs+Z8SG7YZqj9IJsjvRoCp1it7jyhqxZEEV3831iun0z32lt0ei5ZmcGWBkVQ3K7g==",
+        "dependencies": {
+          "Aprillz.MewUI.Backend.Direct2D": "0.23.0",
+          "Aprillz.MewUI.Backend.Gdi": "0.23.0",
+          "Aprillz.MewUI.Backend.MewVG.Win32": "0.23.0",
+          "Aprillz.MewUI.Core": "0.23.0",
+          "Aprillz.MewUI.Platform.Win32": "0.23.0"
+        }
+      },
+      "CommunityToolkit.Mvvm": {
+        "type": "Direct",
+        "requested": "[8.4.2, )",
+        "resolved": "8.4.2",
+        "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
+      },
+      "EsUtil.Feature.ColumnPacking.Core": {
+        "type": "Direct",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "xbkncIU26HcbnKUsSvNsT5PO41psry07pnfA+T+qL9lm3nddwrhTWsmAkSAEw+p1nfZiMIT2Y6kA+UQRRG/ipg=="
+      },
+      "EsUtil.Ui.MewUI.Interop": {
+        "type": "Direct",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "rUucWt6dt6LRsDuD04k1o+5yTvrgR1CM/5kXqzKXAUgK95bg1cb+Wft5JZhM93EJ5ZFyzeodUNEwQikvq4ac0g==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0",
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "Meziantou.Analyzer": {
+        "type": "Direct",
+        "requested": "[3.0.355, )",
+        "resolved": "3.0.355",
+        "contentHash": "MVFGOHOsHCqPPp3Bzmkzrp36/fNQFzl7Sz6Dt5BXGlLa1vWsSMxxJNn981pzY3mJT/H9NbpOHPA+mZXzsCcv5Q=="
+      },
+      "Microsoft.CodeAnalysis.BannedApiAnalyzers": {
+        "type": "Direct",
+        "requested": "[5.6.0, )",
+        "resolved": "5.6.0",
+        "contentHash": "Kcobt3pnOdO0A+6CKiMHZdTEluJpsfxiV20axtZdmfBQnDmiWTKPJADlgAfdTuKNAnVarrkJa0UEGwuOo91muw=="
+      },
+      "Microsoft.Extensions.Hosting": {
+        "type": "Direct",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "AwYoi4WHTDQ+oY6hQllukVmLXYnlPa3pJ3PEm7D8qOqL86xzYQUcraoZNzfD9JkVQCO0/cmtXusZa06saIlijg==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "11.0.1",
+          "Microsoft.Extensions.Configuration.Binder": "11.0.1",
+          "Microsoft.Extensions.Configuration.CommandLine": "11.0.1",
+          "Microsoft.Extensions.Configuration.EnvironmentVariables": "11.0.1",
+          "Microsoft.Extensions.Configuration.FileExtensions": "11.0.1",
+          "Microsoft.Extensions.Configuration.Json": "11.0.1",
+          "Microsoft.Extensions.Configuration.UserSecrets": "11.0.1",
+          "Microsoft.Extensions.DependencyInjection": "11.0.1",
+          "Microsoft.Extensions.Diagnostics": "11.0.1",
+          "Microsoft.Extensions.FileProviders.Physical": "11.0.1",
+          "Microsoft.Extensions.Logging": "11.0.1",
+          "Microsoft.Extensions.Logging.Configuration": "11.0.1",
+          "Microsoft.Extensions.Logging.Console": "11.0.1",
+          "Microsoft.Extensions.Logging.Debug": "11.0.1",
+          "Microsoft.Extensions.Logging.EventLog": "11.0.1",
+          "Microsoft.Extensions.Logging.EventSource": "11.0.1"
+        }
+      },
+      "Microsoft.VisualStudio.Threading.Analyzers": {
+        "type": "Direct",
+        "requested": "[18.13.4, )",
+        "resolved": "18.13.4",
+        "contentHash": "R/EkzNp9FRxDC5m81PVtytvlXgy04CKEv6YL4gvcooK1/UcfFfMyN6dec27O4kcmRc7dhooZZ2jkRsE2Ajv9uw=="
+      },
+      "Aprillz.MewUI.Backend.Direct2D": {
+        "type": "Transitive",
+        "resolved": "0.23.0",
+        "contentHash": "2g2Rls7Ap7Ov6/iJD0FJTXgsmjCr40Hs5tgKTFdGXNUCD/2pnU1lCb5ZTfpxV8R6vctW0T3gh07biw1ohgZzww==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0",
+          "Aprillz.MewUI.Platform.Win32": "0.23.0"
+        }
+      },
+      "Aprillz.MewUI.Backend.Gdi": {
+        "type": "Transitive",
+        "resolved": "0.23.0",
+        "contentHash": "dmzPFsFarYi8zsIVG/pqD9/1F/YkMLnyZ4QTf+igrTlsG2rXaRhrrJHIbMw3iwn80TZgRC4sDJWVF1qyjaWGig==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0",
+          "Aprillz.MewUI.Platform.Win32": "0.23.0"
+        }
+      },
+      "Aprillz.MewUI.Backend.MewVG.Win32": {
+        "type": "Transitive",
+        "resolved": "0.23.0",
+        "contentHash": "9mDPcQs+8yli3d7XSDFV9bOAkxqRKuRzgPenT3gZqjb+LYV5MgFUZx9eI3uRVuon+M3q4TIgUx1mAYouBxHw1w==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0",
+          "Aprillz.MewUI.Platform.Win32": "0.23.0",
+          "Aprillz.MewVG.Core": "0.11.1",
+          "Aprillz.MewVG.GL": "0.11.1"
+        }
+      },
+      "Aprillz.MewUI.Core": {
+        "type": "Transitive",
+        "resolved": "0.23.0",
+        "contentHash": "urhh90nxfLmVzJESAt60MKBXFbbtTdqfQdqpyl+XLjBznzNDxaX18Dz9dnietviOvbNevra8lVF0GiXUYDmoBQ=="
+      },
+      "Aprillz.MewUI.Platform.Win32": {
+        "type": "Transitive",
+        "resolved": "0.23.0",
+        "contentHash": "yfkpFfEjXKg6K5YcqQYoB2+OueT2KrVNxyvJC4U7UxkTMdjXsqLwCHQMO+Qutc05uwH+Ca3prHxCLEuCEpe2Ng==",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "0.23.0"
+        }
+      },
+      "Aprillz.MewVG.Core": {
+        "type": "Transitive",
+        "resolved": "0.11.1",
+        "contentHash": "uSuSQoREiTgaFiQ3eik1HriOjD+SV0WfAa7kLEI8Qdwmm+bcdBRABK4LV7ZsLrOfowmrbu3jflWjSRSLah/Lkg=="
+      },
+      "Aprillz.MewVG.GL": {
+        "type": "Transitive",
+        "resolved": "0.11.1",
+        "contentHash": "zpny7ehUf1gHtHT4hjQBejmVCHANXBviCvieoMFp9tviljgMHyrY/C4vWvDxuPmlXNPL8TlQcOinZMWtMz643Q==",
+        "dependencies": {
+          "Aprillz.MewVG.Core": "0.11.1"
+        }
+      },
+      "Microsoft.Extensions.Configuration": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "/VjBdcu01co8cRUu3MUcuqMSSXQzE03eP1r4awWVvMnuF9e8JLcEz+80NowgNtYXH4tkXM8Iqsa4onUueQq/DA=="
+      },
+      "Microsoft.Extensions.Configuration.Binder": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "H3EzAXLouOgHWykxMOhZso9g4+VR1nn/Wut0xzNerVdNDtaypiIFw6lCV+mChstHLv09LMvrtAV93VRRj2HPSw==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Configuration.CommandLine": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "y8mdtfZeyYbE7o7xSVsb/bIggDLDgT63Bobqq6PSQdOUHbbXimh89td1OdchwHyLbmE3+q84LbCSeBKkxzn5mw==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Configuration.EnvironmentVariables": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "kC6KLiUgExGzMOEX6iTLiPBuN4I7s/yk31Du2R7izMMIBa+W7+Mcpet5JQf5qtPpQqBRpxf8cljRv0KNerH4iw==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Configuration.FileExtensions": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "ek73qRRfVnYNfYPc0suYuVA1QgsrRfBeHREMuwauDPwmtqU7NMtd0UoA4UwTBAhuJpn9E+vX/xVY3dOlMGpX3A==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "11.0.1",
+          "Microsoft.Extensions.FileProviders.Physical": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Configuration.Json": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "H2sXdCb1BcdtX1Zj5IlgQ89m9UJQOBOBny/1tT2EULNkUSCqzO/ZUMpApvMmF+j5GLDkc4KNH0s15ryGrfg0TA==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "11.0.1",
+          "Microsoft.Extensions.Configuration.FileExtensions": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Configuration.UserSecrets": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "HOKyZ1ndHCQZTuFhxf+dWKkzA+Os0sbLl25N70tKSXldJI3VOUx2gSAdwrXwwbdcH/nVr6pugvZhWgNmRyhrLQ==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Json": "11.0.1",
+          "Microsoft.Extensions.FileProviders.Physical": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "jP60yZEsYAVbGHSGHF8oi/QBdDo+X1D0iH21/19Wv5BcUxhCILwjNS3qMAn+IDLiAceN9wXCvBx1VWUaT6Z4YQ=="
+      },
+      "Microsoft.Extensions.Diagnostics": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "Il0fR2QKoHk06YPID/TXaAeEl4G47tENOjYaDQjeqHnIn2msZlB+G6rmskrCUCVgVy2ip75M7KhWfd36hUgDFg==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "11.0.1",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.FileProviders.Physical": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "MOzDh4okptxwQ7V9551qO7FCaAE0onapFxgmceS90Tv0vfTWrBsQGJhc2/1VI7JSR3RXNt5uwDypr4lEMmaj8A==",
+        "dependencies": {
+          "Microsoft.Extensions.FileSystemGlobbing": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.FileSystemGlobbing": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "7PcrseiFGDHt8LAGL1gq8CcGvHH/64/UByj8chrbg1UpI11nIg1vxG03UgbWtMZRA36OPbHd1tft/YaN5CXbWg=="
+      },
+      "Microsoft.Extensions.Logging.Configuration": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "j4vIvA1ijmZQuKqh+iANYfc2aXIU+4p9XObsDnY3Ooy0TejW5abfPGG+a5zP6jgYFi4gKsrc1vCOZgyC+YEaAg==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "11.0.1",
+          "Microsoft.Extensions.Configuration.Binder": "11.0.1",
+          "Microsoft.Extensions.Logging": "11.0.1",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Logging.Console": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "1yGKDsiTifaBWpFWvqMu/4D69Q5B+SIyTtVHNJLag2mxH0oHGGTq2iPfFGzEYJ5BD/x2IYVTIYhhPa2Nlo/gjw==",
+        "dependencies": {
+          "Microsoft.Extensions.Logging": "11.0.1",
+          "Microsoft.Extensions.Logging.Configuration": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Logging.Debug": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "0IshyxiWKjxbM0ceIE96k7zTnMCWBR60TvGiQITTJrPFjeE5jR/7HMP1xoAjlWamoFDtcedg1MC4uZSsDlo2RQ==",
+        "dependencies": {
+          "Microsoft.Extensions.Logging": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Logging.EventLog": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "GFHmRU6OM63Qroac7pUQmjAVBViH4utpByTNaonVdTaqD5J4SkuqojwkFAP3pAuv3F57kh7TN5/H/lftT82svg==",
+        "dependencies": {
+          "Microsoft.Extensions.Logging": "11.0.1",
+          "Microsoft.Extensions.Logging.Configuration": "11.0.1",
+          "System.Diagnostics.EventLog": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Logging.EventSource": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "Rdf+LHQOn55kkvT0pfpHNs03PqMLTtHwEJ7O5m48ME4GRtLCAbKws7qUaRDAVSH50SOplo+HW1r/VbZoLHWQBQ==",
+        "dependencies": {
+          "Microsoft.Extensions.Logging": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Options.ConfigurationExtensions": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "lUDBVPCPaLANlCJ9HUk/NuifUgzLMF/OpJTnrrY3Dzp4xBZXRKjBDYgEIzdLeFzLtSLdnH/9GK886WdkuZ1HqA==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Binder": "11.0.1"
+        }
+      },
+      "System.Diagnostics.EventLog": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "Wv979ZuULHO6tPZKue5W5BHfDUQ5CraE5R5YlcFyzruqTssOT4ePSmo1Y6aTCHZu3WF6LukqeXQ+OOKwsgvxXg=="
+      },
+      "ZenHanConverter.App.Core": {
+        "type": "Project",
+        "dependencies": {
+          "CommunityToolkit.Mvvm": "[8.4.2, )",
+          "EsUtil.Feature.StyledText.Core": "[0.16.0, )",
+          "EsUtil.Feature.ZenHan.Core": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
+          "Microsoft.Extensions.Logging": "[11.0.1, )",
+          "Serilog": "[4.4.2, )",
+          "Serilog.Extensions.Logging": "[11.0.1, )",
+          "Serilog.Sinks.File": "[8.0.0, )"
+        }
+      },
+      "ZenHanConverter.App.Core.Presentation": {
+        "type": "Project",
+        "dependencies": {
+          "CommunityToolkit.Mvvm": "[8.4.2, )",
+          "ZenHanConverter.App.Core": "[0.7.8, )"
+        }
+      },
+      "EsUtil.Feature.StyledText.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "JqEyQyvU81NjAtYRe2jqEkNEypiVaRFAygZHvuJXMAiqMZjTU+C2cV5Ixl42GceFwSsiOqdvblNTsivll4tFig==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Feature.ZenHan.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "3zjIGY7u3TUAbbVTm5r2nSPb2idlg5W8A270vEpe07Dzk5HgQwtn9fkZ+5ToDAnadqJMx3MPPRBpT2weXf1fjg=="
+      },
+      "EsUtil.Platform.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "EzN+CYuv9lbVqXMUVS5reOrLY1xzVPUniODR31qJyyKD5MIsJAtTEpUliKfJVF2hbdxB9RK/GsxrsfdNFSWIdg=="
+      },
+      "Microsoft.Extensions.Logging": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "nhyQtnOfPUumnAzPRRHLUFh9IbKMdjpFnJNVxwTA3k8Z8jgMMb7eUGPNyQgwDwMop+UQUPyuo1D7au4hZYqrPQ==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection": "11.0.1"
+        }
+      },
+      "Serilog": {
+        "type": "CentralTransitive",
+        "requested": "[4.4.2, )",
+        "resolved": "4.4.2",
+        "contentHash": "EHiwlKBDv4JwehMjA9PAFyWVLAuWaxQIwj22mDsBuNC4CQlSWNld7G4b/zI945Im/sgcW+IcBzljCGg8D9kkng=="
+      },
+      "Serilog.Extensions.Logging": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "yOHX3lLRqGeajJAGxP4/fYXhRAvKt3nLY8L5LX6GXIvTdn0vJExDuK0XKRBI5gvfPUphNLKCCeq7XGYL32f6/Q==",
+        "dependencies": {
+          "Microsoft.Extensions.Logging": "11.0.0",
+          "Serilog": "4.4.2"
+        }
+      },
+      "Serilog.Sinks.File": {
+        "type": "CentralTransitive",
+        "requested": "[8.0.0, )",
+        "resolved": "8.0.0",
+        "contentHash": "qqLAP6BHLoOLsrwC/zsAFu/D60EyCUNyeYKtXkfF1nP6wVcJIlWRrE8hSZhpjeRrHgpL53lB+BSd1iKgITJ6AA==",
+        "dependencies": {
+          "Serilog": "4.4.2"
+        }
+      }
+    }
+  }
+}

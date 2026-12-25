@@ -205,17 +205,17 @@ sequenceDiagram
 
 ## 9. テストプロジェクト
 
-`test/App.Core.Presentation` が本プロジェクトの単体テストを持ちます。
+`src/App.Core.Presentation/tests` が本プロジェクトの単体テストを持ちます。
 
 ```text
-test/App.Core.Presentation
+src/App.Core.Presentation/tests
 ├── AssemblyInfo.cs                          並列実行の無効化（プリセット保存先がプロセス全体で共有されるため）
 └── ViewModels/
-    ├── SettingsViewModelTests.cs            項目生成・設定同期・置換ルール・プリセット・JSON 入出力
-    ├── ZenHanConvertItemTests.cs            排他選択・設定同期・通知・破棄
-    ├── ReplacePairItemTests.cs              既定値・検証・変換・変更通知
-    ├── PresetEditDialogViewModelTests.cs    名前の検証状態遷移・保存・削除
-    └── SettingsInitPerformanceTests.cs      初期化と Expression.Compile のコスト計測
+    ├── SettingsViewModel.Tests.cs            項目生成・設定同期・置換ルール・プリセット・JSON 入出力
+    ├── ZenHanConvertItem.Tests.cs            排他選択・設定同期・通知・破棄
+    ├── ReplacePairItem.Tests.cs              既定値・検証・変換・変更通知
+    ├── PresetEditDialogViewModel.Tests.cs    名前の検証状態遷移・保存・削除
+    └── SettingsInitPerformance.Tests.cs      初期化と Expression.Compile のコスト計測
 ```
 
 ファイルを書き込むテストは、実ユーザーの設定を汚さないよう

@@ -76,10 +76,10 @@ MewUI は XAML を使わず**コードで画面を構築する** UI フレーム
 dotnet build ZenHanConverter.slnx
 
 # アプリを実行
-dotnet run --project src/App.MewUI/App.MewUI.csproj
+dotnet run --project src/App.MewUI/src/App.MewUI.csproj
 
 # テストを実行
-dotnet test --project test/App.MewUI/App.MewUI.Tests.csproj
+dotnet test --project src/App.MewUI/tests/App.MewUI.Tests.csproj
 ```
 
 ### 4.1 配布ビルド（Native AOT）
@@ -183,7 +183,8 @@ dotnet test --project test/App.MewUI/App.MewUI.Tests.csproj
 | `src/App.MewUI` | 本アプリ（MewUI） |
 | `src/App.Core` | UI に依存しない共有ライブラリ（設定モデル・変換設定の写像・カテゴリ定義・Win32 API・アイコン。変換エンジンは EsUtil） |
 | `src/App.Core.Presentation` | UI 非依存の ViewModel（設定画面） |
-| `src/App.MewUI/uitests` | 本アプリの単体テスト |
+| `src/App.MewUI/tests` | 本アプリの単体テスト |
+| `src/App.MewUI/uitests` | 手動確認項目（`SPEC_ManualTest.md`） |
 
 ## 13. ドキュメント
 
@@ -197,7 +198,7 @@ dotnet test --project test/App.MewUI/App.MewUI.Tests.csproj
 
 ## 14. テスト
 
-テストは `src/App.MewUI/uitests` にあります。 リポジトリ ルートで次を実行します（合否基準は [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md)）。
+テストは `src/App.MewUI/tests` にあります。 リポジトリ ルートで次を実行します（合否基準は [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md)）。
 
 ```powershell
 dotnet test --solution ZenHanConverter.slnx -c Release

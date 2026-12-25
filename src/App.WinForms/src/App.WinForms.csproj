@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <TargetFramework>net11.0-windows10.0.17763.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!--
+      他 UI と同じ DPI の扱いにする。ApplicationConfiguration.Initialize() が
+      この MSBuild プロパティを読み取って Application.SetHighDpiMode 等を生成する。
+    -->
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <RootNamespace>EsUtil.ZenHanConverter.App.WinForms</RootNamespace>
+    <AssemblyName>ZenHanConverter.WinForms</AssemblyName>
+    <Product>ZenHanConverter</Product>
+    <Description>ZenHanConverter (WinForms) - full-width / half-width text converter</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\App.Core\src\App.Core.csproj" />
+    <ProjectReference Include="..\..\App.Core.Presentation\src\App.Core.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 検証ロジック（internal static）をテストから参照するため -->
+    <InternalsVisibleTo Include="ZenHanConverter.Tests.App.WinForms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="EsUtil.Ui.WinForms.Interop" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+
+</Project>

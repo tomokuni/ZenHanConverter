@@ -168,7 +168,7 @@ flowchart TD
 
 ## 7. テスト
 
-`test/App.Core` 配下にソースファイル每の単体テストを置きます（xUnit v3 の 4 系 / Microsoft Testing Platform）。
+`src/App.Core/tests` 配下にソースファイル每の単体テストを置きます（xUnit v3 の 4 系 / Microsoft Testing Platform）。
 ファイルを書き込むテストでは、実ユーザーの設定ファイルを汚さないよう `AutoSaveFileName` を一時ディレクトリへ差し替えます。
 
 | テスト | 対象 |

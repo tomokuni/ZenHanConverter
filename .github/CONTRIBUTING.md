@@ -35,25 +35,12 @@
 │   ├── publish_WinForms.bat        # WinForms 版（自己完結・単一 exe）
 │   └── BannedSymbols.txt           # 使用を禁止する API の一覧（アナライザーが読む）
 ├── src/
-│   ├── App.MewUI/           # MewUI アプリ本体（MewUI 依存）
-│   │   ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
-│   ├── App.WinUI3/          # WinUI 3 アプリ本体（WinUI 3 依存）
-│   │   ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
-│   ├── App.AvaloniaUI/      # Avalonia UI アプリ本体（Avalonia UI 依存）
-│   │   ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
-│   ├── App.WinForms/        # WinForms アプリ本体（Windows Forms 依存）
-│   │   ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
-│   ├── App.Core/            # 共有コア（設定モデル・変換設定の EsUtil への写像・カテゴリ定義・Win32 API・アイコン。UI 非依存）
-│   │   ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
-│   └── App.Core.Presentation/   # 共有プレゼンテーション層（設定画面の ViewModel。UI 非依存）
-│       ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
-└── test/                    # 単体テスト（xUnit v3 の 4 系 / Microsoft Testing Platform）
-    ├── App.MewUI/           # App.MewUI のテスト
-    ├── App.WinUI3/          # App.WinUI3 のテスト
-    ├── App.AvaloniaUI/      # App.AvaloniaUI のテスト
-    ├── App.WinForms/        # App.WinForms のテスト
-    ├── App.Core/            # App.Core のテスト（UI フレームワーク非依存）
-    └── App.Core.Presentation/   # App.Core.Presentation のテスト（UI フレームワーク非依存。ホーム画面と設定画面の共有 ViewModel）
+│   ├── App.MewUI/           # MewUI アプリ本体（README / docs / src / tests / uitests）
+│   ├── App.WinUI3/          # WinUI 3 アプリ本体（README / docs / src / tests / uitests）
+│   ├── App.AvaloniaUI/      # Avalonia UI アプリ本体（README / docs / src / tests / uitests）
+│   ├── App.WinForms/        # WinForms アプリ本体（README / docs / src / tests / uitests）
+│   ├── App.Core/            # 共有コア（README / docs / src / tests）
+│   └── App.Core.Presentation/   # 共有プレゼンテーション層（README / docs / src / tests）
 ```
 
 ## プロジェクト
@@ -66,12 +53,13 @@
 | `src/App.WinUI3` | WinUI 3 アプリ本体。同上。 |
 | `src/App.AvaloniaUI` | Avalonia UI アプリ本体。同上。 |
 | `src/App.WinForms` | Windows Forms アプリ本体。同上。 |
-| `test/App.Core` | `src/App.Core` の単体テスト。ソースファイル 1 つにつき `{対象ソースファイル名}Tests.cs` を作成する。 |
-| `src/App.MewUI/uitests` | `src/App.MewUI` の手動確認項目（`SPEC_ManualTest.md`）。UIUnitTestプロジェクトはまだ持たない。 |
-| `src/App.WinUI3/uitests` | `src/App.WinUI3` の手動確認項目（`SPEC_ManualTest.md`）。UIUnitTestプロジェクトはまだ持たない。 |
-| `src/App.AvaloniaUI/uitests` | `src/App.AvaloniaUI` の手動確認項目（`SPEC_ManualTest.md`）。UIUnitTestプロジェクトはまだ持たない。 |
-| `src/App.WinForms/uitests` | `src/App.WinForms` の手動確認項目（`SPEC_ManualTest.md`）。UIUnitTestプロジェクトはまだ持たない。 |
-| `test/App.Core.Presentation` | `src/App.Core.Presentation` の単体テスト。 |
+| `src/App.Core/tests` | `src/App.Core/src` の単体テスト。ソースファイル 1 つにつき `{対象ソースファイル名}Tests.cs` を作成する。 |
+| `src/App.MewUI/tests` | `src/App.MewUI/src` の単体テスト。 |
+| `src/App.WinUI3/tests` | `src/App.WinUI3/src` の単体テスト。 |
+| `src/App.AvaloniaUI/tests` | `src/App.AvaloniaUI/src` の単体テスト。 |
+| `src/App.WinForms/tests` | `src/App.WinForms/src` の単体テスト。 |
+| `src/App.Core.Presentation/tests` | `src/App.Core.Presentation/src` の単体テスト。 |
+| `src/App.*/uitests` | GUI プロジェクトの手動確認項目（`SPEC_ManualTest.md`）。 |
 
 ## ビルド
 
@@ -119,12 +107,12 @@ dotnet test --solution ZenHanConverter.slnx
 pwsh -NoProfile -File .github/verify/verify.ps1 -UiTests
 
 # 個別に実行する場合（プロジェクトは --project で指定する）
-dotnet test --project test\App.Core\App.Core.Tests.csproj
-dotnet test --project test\App.Core.Presentation\App.Core.Presentation.Tests.csproj
-dotnet test --project test\App.MewUI\App.MewUI.Tests.csproj
-dotnet test --project test\App.WinUI3\App.WinUI3.Tests.csproj
-dotnet test --project test\App.AvaloniaUI\App.AvaloniaUI.Tests.csproj
-dotnet test --project test\App.WinForms\App.WinForms.Tests.csproj
+dotnet test --project src\App.Core\tests\App.Core.Tests.csproj
+dotnet test --project src\App.Core.Presentation\tests\App.Core.Presentation.Tests.csproj
+dotnet test --project src\App.MewUI\tests\App.MewUI.Tests.csproj
+dotnet test --project src\App.WinUI3\tests\App.WinUI3.Tests.csproj
+dotnet test --project src\App.AvaloniaUI\tests\App.AvaloniaUI.Tests.csproj
+dotnet test --project src\App.WinForms\tests\App.WinForms.Tests.csproj
 ```
 
 **対象の指定には `--solution` / `--project` を使ってください。** xunit.v3 4 系は Microsoft.Testing.Platform（MTP）で
@@ -143,8 +131,8 @@ UI 型の実処理（`DispatcherQueue.GetForCurrentThread()` など）は Window
 有効にすると、このアセンブリを読み込むテストが Windows App Runtime の無い CI で導入ダイアログ待ちのまま
 停止します。テスト用プロジェクト側は `WindowsAppSdkAutoInitialize=false` で自動初期化を無効にしています。
 
-`test/App.Core` は `src/App.Core` のみを参照し、UI フレームワークに依存しないことを保証します。  
-`test/App.Core.Presentation` は `src/App.Core.Presentation` のみを参照し、同じく UI フレームワークに依存しないことを保証します。  
+`src/App.Core/tests` は `src/App.Core/src` のみを参照し、UI フレームワークに依存しないことを保証します。  
+`src/App.Core.Presentation/tests` は `src/App.Core.Presentation/src` のみを参照し、同じく UI フレームワークに依存しないことを保証します。  
 設定ファイルを書き込むテストは、実ユーザーの `%LOCALAPPDATA%` 配下を汚さないよう
 自動保存先を一時ディレクトリへ差し替えます。
 
@@ -152,16 +140,16 @@ UI 型の実処理（`DispatcherQueue.GetForCurrentThread()` など）は Window
 
 ```powershell
 # MewUI 版
-dotnet run --project src/App.MewUI/App.MewUI.csproj
+dotnet run --project src/App.MewUI/src/App.MewUI.csproj
 
 # WinUI 3 版
-dotnet run --project src/App.WinUI3/App.WinUI3.csproj
+dotnet run --project src/App.WinUI3/src/App.WinUI3.csproj
 
 # Avalonia UI 版
-dotnet run --project src/App.AvaloniaUI/App.AvaloniaUI.csproj
+dotnet run --project src/App.AvaloniaUI/src/App.AvaloniaUI.csproj
 
 # WinForms 版
-dotnet run --project src/App.WinForms/App.WinForms.csproj
+dotnet run --project src/App.WinForms/src/App.WinForms.csproj
 ```
 
 ### 配布用ビルド
@@ -193,10 +181,10 @@ dotnet run --project src/App.WinForms/App.WinForms.csproj
 
 | スクリプト（`buildScript/` 配下） | 対象 | 出力先 |
 | --- | --- | --- |
-| `publish_MewUI.bat` | MewUI 版 | `src\App.MewUI\bin\Release\net11.0-windows10.0.17763.0\` |
-| `publish_WinUI3.bat` | WinUI 3 版 | `src\App.WinUI3\bin\Release\net11.0-windows10.0.19041.0\win-x64\` |
-| `publish_AvaloniaUI.bat` | Avalonia UI 版 | `src\App.AvaloniaUI\bin\Release\net11.0-windows10.0.17763.0\` |
-| `publish_WinForms.bat` | WinForms 版 | `src\App.WinForms\bin\Release\net11.0-windows10.0.17763.0\` |
+| `publish_MewUI.bat` | MewUI 版 | `src\App.MewUI\src\bin\Release\net11.0-windows10.0.17763.0\` |
+| `publish_WinUI3.bat` | WinUI 3 版 | `src\App.WinUI3\src\bin\Release\net11.0-windows10.0.19041.0\win-x64\` |
+| `publish_AvaloniaUI.bat` | Avalonia UI 版 | `src\App.AvaloniaUI\src\bin\Release\net11.0-windows10.0.17763.0\` |
+| `publish_WinForms.bat` | WinForms 版 | `src\App.WinForms\src\bin\Release\net11.0-windows10.0.17763.0\` |
 
 - 生成物はフレームワーク依存のため、実行には .NET 11 ランタイムが必要です。
   - ただし **WinUI 3 版は .NET ランタイムが自己完結**（`SelfContained`）です。 Windows App Runtime は同梱せず、
@@ -234,7 +222,7 @@ UI を追加・変更する場合は、**`release-config.json` の `uis` を編�
 publish と同等の条件（クリーンな状態）で事前確認する場合:
 
 ```powershell
-git clean -xdf -- src test
+git clean -xdf -- src
 dotnet restore ZenHanConverter.slnx
 dotnet build ZenHanConverter.slnx -c Release --no-restore
 dotnet test --solution ZenHanConverter.slnx -c Release --no-build

@@ -302,7 +302,7 @@ Add-Info '名前空間' 'ビルドの IDE0130 が強制する（不一致はビ�
 Write-Output '== 8. 文書の引用（実在の確認） =='
 $tracked = @{}
 $trackedNames = @{}
-foreach ($f in (Get-GitList @('ls-files'))) {
+foreach ($f in (Get-GitList @('-c', 'core.quotepath=false', 'ls-files', '--cached', '--others', '--exclude-standard'))) {
     $tracked[$f] = $true
     $trackedNames[[IO.Path]::GetFileName($f)] = $true
 }
@@ -1393,7 +1393,7 @@ $solutionMissing | Select-Object -First 10 | ForEach-Object { "      $_（.slnx 
 #      ファイル名は `{対象}.Tests.cs`、クラス名は `{対象}Tests` とする（命名規約）。 クラス名だけから
 #      作った `{対象}Tests.cs` は、ファイル名とクラス名の対応が崩れる（実測: 17 ファイルを統一した）
 $testNameIssues = [System.Collections.Generic.List[string]]::new()
-foreach ($f in (Get-GitList @('-c', 'core.quotepath=false', 'ls-files'))) {
+foreach ($f in (Get-GitList @('-c', 'core.quotepath=false', 'ls-files', '--cached', '--others', '--exclude-standard'))) {
     if ($f -notmatch '/tests/' -or $f -notmatch '\.cs$') { continue }
     $name = [IO.Path]::GetFileName($f)
     if (-not $name.EndsWith('Tests.cs')) { continue }

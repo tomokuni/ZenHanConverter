@@ -75,8 +75,8 @@ flowchart LR
 ### 4.1 通常ビルド
 
 ```powershell
-dotnet build src/App.AvaloniaUI/App.AvaloniaUI.csproj
-dotnet run --project src/App.AvaloniaUI/App.AvaloniaUI.csproj
+dotnet build src/App.AvaloniaUI/src/App.AvaloniaUI.csproj
+dotnet run --project src/App.AvaloniaUI/src/App.AvaloniaUI.csproj
 ```
 
 ### 4.2 配布用ビルド（Native AOT）
@@ -143,7 +143,7 @@ src/App.AvaloniaUI
 │   ├── MessageDialog.axaml(.cs)
 │   └── Controls/
 │       └── CategorySection.axaml(.cs)
-└── (変換カテゴリ定義は src/App.Core.Presentation/ViewModels/SegmentDefinitions、ウィンドウ位置補正は EsUtil.Platform.Core の EsWindowPlacementMath が所有)
+└── (変換カテゴリ定義は src/App.Core.Presentation/src/ViewModels/SegmentDefinitions.cs、ウィンドウ位置補正は EsUtil.Platform.Core の EsWindowPlacementMath が所有)
 ```
 
 ## 6. コンポーネント構成
@@ -268,7 +268,7 @@ sequenceDiagram
 ## 12. アイコンアセット
 
 使用するアイコンの形状は SVG ファイル（Fluent Icons 24px regular）を唯一の定義元とし、パスデータの二重管理を排除します。
-SVG は `src/App.Core/Icons` が埋め込みリソースとして所有し、`EsUtil.ZenHanConverter.App.Core.Icons.FluentIconData` が `EsUtil.Platform.Core` の `SvgIconSource` を通じて
+SVG は `src/App.Core/src/Icons` が埋め込みリソースとして所有し、`EsUtil.ZenHanConverter.App.Core.Icons.FluentIconData` が `EsUtil.Platform.Core` の `SvgIconSource` を通じて
 初回アクセス時にパスデータ（d 属性の値）を抽出して保持します。
 Avalonia 側の `FluentIcons` がそのパスデータを `Geometry.Parse` でベクター形状へ変換して保持します。
 アイコンデータを Core に置くことで 3 つの UI で同じアイコン形状を利用できます。
@@ -344,13 +344,13 @@ Avalonia 側の `FluentIcons` がそのパスデータを `Geometry.Parse` で�
 ### 18.1 フォルダ構成
 
 ```text
-src/App.AvaloniaUI/uitests/
+src/App.AvaloniaUI/tests/
 ├── AssemblyInfo.cs                     並列実行の無効化（プリセット保存先がプロセス全体で共有されるため）
 └── Converters/
-    └── StringNotEmptyToBoolConverterTests.cs
+    └── StringNotEmptyToBoolConverter.Tests.cs
 ```
 
-- ホーム画面と設定画面の ViewModel は 4 UI で共有するため、テストは `test/App.Core.Presentation` にあります。
+- ホーム画面と設定画面の ViewModel は 4 UI で共有するため、テストは `src/App.Core.Presentation/tests` にあります。
 
 - ファイルを書き込むテストは `AutoSaveFileName` と `ConvertConfig.PresetDirectory` を一時ディレクトリへ差し替え、実ユーザーの `%LOCALAPPDATA%` 配下を汚しません。
 - `ConvertConfig.PresetDirectory` はプロセス全体で共有される静的状態のため、このアセンブリでは並列実行を無効にしています。

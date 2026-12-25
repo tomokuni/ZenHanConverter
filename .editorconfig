@@ -335,7 +335,7 @@ dotnet_diagnostic.VSTHRD002.severity = none
 # （グローバルな opt-out より後に置く。 上記の注意を参照）。
 # 到達不能な防御の判別が実装の意図と合わない箇所（
 # テスト ヘルパーの null 許容でないプロパティを「常に真」と誤検出する）。
-[{test/TestHelper.cs}]
+[{src/**/tests/TestHelper.cs}]
 dotnet_diagnostic.CA1508.severity = none
 # `ZenHanMode` などの enum メンバーは UI の選択肢名と揃える規約があるため、
 # 型名と同名のメンバーを許可する（.github/命名規約.md の「UI フレームワークの enum と同じ意味ならメンバー名を揃える」）。
@@ -367,5 +367,5 @@ dotnet_diagnostic.MA0006.severity = none
 #   WinForms 版は `WindowsFormsSynchronizationContext` を捕捉して Post する（Microsoft.VisualStudio.Threading の
 #   ランタイム（JoinableTaskFactory）は導入していない）。 導入するとアプリ全体の起動経路へ手を入れることになり、
 #   得られる保証（デッドロック回避）は本アプリの使い方（イベントから投げるだけ）では不要と判断した。
-[{src/App.WinForms/Services/SynchronizationContextUiDispatcher.cs}]
+[{src/App.WinForms/src/Services/SynchronizationContextUiDispatcher.cs}]
 dotnet_diagnostic.VSTHRD001.severity = none

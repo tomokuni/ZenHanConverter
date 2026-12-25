@@ -86,10 +86,10 @@
 dotnet build ZenHanConverter.slnx
 
 # アプリを実行
-dotnet run --project src/App.WinUI3/App.WinUI3.csproj
+dotnet run --project src/App.WinUI3/src/App.WinUI3.csproj
 
 # テストを実行
-dotnet test --project test/App.WinUI3/App.WinUI3.Tests.csproj
+dotnet test --project src/App.WinUI3/tests/App.WinUI3.Tests.csproj
 ```
 
 - .NET ランタイムは自己完結です。Windows App Runtime は **AOT 版では同梱せず**、起動時に有無を確認して無ければ `EsUtil.Ui.WinUI3.Interop` の `WindowsAppRuntimeBootstrap` が導入します（**下限 2.7.2**）。 **Single 版は同梱しているため導入不要です**。
@@ -282,7 +282,8 @@ Windows App SDK では Native AOT で発行できます。次の 3 点が条件�
 | `src/App.WinUI3` | 本アプリ（WinUI 3） |
 | `src/App.Core` | UI に依存しない共有ライブラリ（設定モデル・変換設定の写像・カテゴリ定義・Win32 API・アイコン。変換エンジンは EsUtil） |
 | `src/App.Core.Presentation` | UI 非依存の ViewModel（設定画面） |
-| `src/App.WinUI3/uitests` | 本アプリの単体テスト |
+| `src/App.WinUI3/tests` | 本アプリの単体テスト |
+| `src/App.WinUI3/uitests` | 手動確認項目（`SPEC_ManualTest.md`） |
 
 ## 14. ドキュメント
 
@@ -296,7 +297,7 @@ Windows App SDK では Native AOT で発行できます。次の 3 点が条件�
 
 ## 15. テスト
 
-テストは `src/App.WinUI3/uitests` にあります。 リポジトリ ルートで次を実行します（合否基準は [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md)）。
+テストは `src/App.WinUI3/tests` にあります。 リポジトリ ルートで次を実行します（合否基準は [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md)）。
 
 ```powershell
 dotnet test --solution ZenHanConverter.slnx -c Release

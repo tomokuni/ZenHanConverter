@@ -51,15 +51,15 @@ App（App.MewUI / App.WinUI3 / App.AvaloniaUI / App.WinForms）
 ## 5. ビルド
 
 ```powershell
-dotnet build src/App.Core.Presentation/App.Core.Presentation.csproj
+dotnet build src/App.Core.Presentation/src/App.Core.Presentation.csproj
 ```
 
 ## 6. テスト
 
-`test/App.Core.Presentation` が本プロジェクトの単体テストを持ちます。
+`src/App.Core.Presentation/tests` が本プロジェクトの単体テストを持ちます。
 
 ```powershell
-dotnet test --project test/App.Core.Presentation/App.Core.Presentation.Tests.csproj
+dotnet test --project src/App.Core.Presentation/tests/App.Core.Presentation.Tests.csproj
 ```
 
 詳細な設計は `docs/SPEC_System.md`、公開 API は `docs/SPEC_ExtFunc.md` を参照してください。

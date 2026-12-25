@@ -21,11 +21,11 @@ rem      release job would either fail on a clean machine or package a stale AOT
 rem      A managed single file publish must be a separate, explicit entry point.
 rem
 rem  Windows App Runtime is not bundled (WindowsAppSDKSelfContained is false).
-rem  src\App.WinUI3\Program.cs asks EsUtil.Ui.WinUI3.Interop's WindowsAppRuntimeBootstrap
+rem  src\App.WinUI3\src\Program.cs asks EsUtil.Ui.WinUI3.Interop's WindowsAppRuntimeBootstrap
 rem  to check and install the runtime before WinUI starts (measured to start with the
 rem  runtime installed, 2026-11-07).
 rem
-rem  EnableMsixTooling is owned by src\App.WinUI3\App.WinUI3.csproj: without the generated
+rem  EnableMsixTooling is owned by src\App.WinUI3\src\App.WinUI3.csproj: without the generated
 rem  resources.pri the published exe fails at startup in Microsoft.UI.Xaml.dll with
 rem  exception code 0xc000027b (measured 2026-11-07).
 rem
@@ -65,17 +65,17 @@ rem ---- Shape 1: Native AOT in a folder ----
 set "SE_MODES=aot"
 set "SE_AOT_ARGS=-p:PublishAot=true -p:PublishSingleFile=false"
 set "SE_SINGLE_ARGS="
-call "%~dp0publish_ui.bat" winui3 "src\App.WinUI3\App.WinUI3.csproj" %*
+call "%~dp0publish_ui.bat" winui3 "src\App.WinUI3\src\App.WinUI3.csproj" %*
 set "RESULT_AOT=%ERRORLEVEL%"
 set "SE_AOT_ARGS="
 
 rem ---- Shape 2: one exe with the Windows App Runtime bundled ----
-rem  `ZenHanConverterSelfContained` bundles the Windows App Runtime (see src\App.WinUI3\App.WinUI3.csproj).
+rem  `ZenHanConverterSelfContained` bundles the Windows App Runtime (see src\App.WinUI3\src\App.WinUI3.csproj).
 rem  `IncludeNativeLibrariesForSelfExtract` keeps the native libraries inside the exe and extracts them
 rem  at start (required by the Windows App SDK single file support).
 set "SE_MODES=single"
 set "SE_SINGLE_ARGS=-p:ZenHanConverterSelfContained=true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true"
-call "%~dp0publish_ui.bat" winui3 "src\App.WinUI3\App.WinUI3.csproj" %*
+call "%~dp0publish_ui.bat" winui3 "src\App.WinUI3\src\App.WinUI3.csproj" %*
 set "RESULT_SINGLE=%ERRORLEVEL%"
 
 popd

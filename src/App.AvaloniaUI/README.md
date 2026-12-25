@@ -76,10 +76,10 @@
 dotnet build ZenHanConverter.slnx
 
 # アプリを実行
-dotnet run --project src/App.AvaloniaUI/App.AvaloniaUI.csproj
+dotnet run --project src/App.AvaloniaUI/src/App.AvaloniaUI.csproj
 
 # テストを実行
-dotnet test --project test/App.AvaloniaUI/App.AvaloniaUI.Tests.csproj
+dotnet test --project src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj
 ```
 
 ### 4.1 配布ビルド（Native AOT）
@@ -202,7 +202,8 @@ Avalonia の Windows 既定は `AngleEgl`（GPU）→ `Software`（CPU）の順�
 | `src/App.AvaloniaUI` | 本アプリ（Avalonia UI） |
 | `src/App.Core` | UI に依存しない共有ライブラリ（設定モデル・変換設定の写像・カテゴリ定義・Win32 API・アイコン。変換エンジンは EsUtil） |
 | `src/App.Core.Presentation` | UI 非依存の ViewModel（設定画面） |
-| `src/App.AvaloniaUI/uitests` | 本アプリの単体テスト |
+| `src/App.AvaloniaUI/tests` | 本アプリの単体テスト |
+| `src/App.AvaloniaUI/uitests` | 手動確認項目（`SPEC_ManualTest.md`） |
 
 ## 13. ドキュメント
 
@@ -216,7 +217,7 @@ Avalonia の Windows 既定は `AngleEgl`（GPU）→ `Software`（CPU）の順�
 
 ## 14. テスト
 
-テストは `src/App.AvaloniaUI/uitests` にあります。 リポジトリ ルートで次を実行します（合否基準は [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md)）。
+テストは `src/App.AvaloniaUI/tests` にあります。 リポジトリ ルートで次を実行します（合否基準は [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md)）。
 
 ```powershell
 dotnet test --solution ZenHanConverter.slnx -c Release
