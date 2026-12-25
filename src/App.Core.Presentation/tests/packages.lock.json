@@ -157,9 +157,9 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.StyledText.Core": "[0.16.0, )",
-          "EsUtil.Feature.ZenHan.Core": "[0.16.0, )",
-          "EsUtil.Platform.Core": "[0.16.0, )",
+          "EsUtil.Feature.StyledText.Core": "[0.16.2, )",
+          "EsUtil.Feature.ZenHan.Core": "[0.16.2, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
@@ -181,24 +181,24 @@
       },
       "EsUtil.Feature.StyledText.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.16.0, )",
-        "resolved": "0.16.0",
-        "contentHash": "JqEyQyvU81NjAtYRe2jqEkNEypiVaRFAygZHvuJXMAiqMZjTU+C2cV5Ixl42GceFwSsiOqdvblNTsivll4tFig==",
+        "requested": "[0.16.2, )",
+        "resolved": "0.16.2",
+        "contentHash": "dW9YR0TM74ocwFU99APosBkmdL5EJamMdJ4aM6tC6SMsQR8ZKWCAoH1EVViXXbV4cwGmV1p6hjlVL/XFevw7PA==",
         "dependencies": {
-          "EsUtil.Platform.Core": "0.16.0"
+          "EsUtil.Platform.Core": "0.16.2"
         }
       },
       "EsUtil.Feature.ZenHan.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.16.0, )",
-        "resolved": "0.16.0",
-        "contentHash": "3zjIGY7u3TUAbbVTm5r2nSPb2idlg5W8A270vEpe07Dzk5HgQwtn9fkZ+5ToDAnadqJMx3MPPRBpT2weXf1fjg=="
+        "requested": "[0.16.2, )",
+        "resolved": "0.16.2",
+        "contentHash": "bzzZw6nJGW3HrBQzmFIgp07YP6gyyqdwCvh10Om+N1dS2WXf9ThQWqzNbBG7hAfcb9V+iBVzLYs2p3SsaArXTg=="
       },
       "EsUtil.Platform.Core": {
         "type": "CentralTransitive",
-        "requested": "[0.16.0, )",
-        "resolved": "0.16.0",
-        "contentHash": "EzN+CYuv9lbVqXMUVS5reOrLY1xzVPUniODR31qJyyKD5MIsJAtTEpUliKfJVF2hbdxB9RK/GsxrsfdNFSWIdg=="
+        "requested": "[0.16.2, )",
+        "resolved": "0.16.2",
+        "contentHash": "5rci0D6aiu/wqly6YjkoxV9uQWc941Mx0VIvbg2HqXj/bJxSnrsMuAKGRpZ9X626t4+C05k9hUREqzEmYexRfA=="
       },
       "Microsoft.Extensions.Logging": {
         "type": "CentralTransitive",

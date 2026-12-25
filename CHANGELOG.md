@@ -7,11 +7,11 @@
 
 ### 変更
 
-- **EsUtil を 0.16.0 へ更新しました**。 デバウンスの即時実行、複数列レイアウトの結果保持、タスクバーのグループ化 API へ追随させました。 本アプリが使う API の破壊的な変更はなく、通常の操作で見える変化はありません。
+- **EsUtil を 0.16.2 へ更新しました**。 デバウンスの即時実行、複数列レイアウトの結果保持、タスクバーのグループ化 API へ追随させました。 本アプリが使う API の破壊的な変更はなく、通常の操作で見える変化はありません。
 - **タスクバーとウィンドウ左上のアイコンを Text Fontへ統一しました**。 4つのUI版で同じ `ic_fluent_text_font_24_filled.svg` を使い、タスクバーのボタンも一つの製品へグループ化します。
 - **変換ロジックの本体を EsUtil の変換エンジンへ移しました**。 `CharConverter` は `ConvertConfig` の設定を `EsUtil.Feature.ZenHan.Core` の `ZenHanConversionOptions` へ写し、`ZenHanConversionEngine` へ委譲します。 利用者に見える変換結果の変化はありません。
 - **`ZenHanConverterExtensions` を削除しました**。 変換ペアの解決は EsUtil の `ZenHanConversionEngine` が担います。
-- **EsUtil を公開パッケージへ戻しました**。 EsUtil の参照を 0.16.0 の `PackageReference` に統一し、隣のリポジトリのソースへ依存しない構成へ戻しました。 利用者に見える動作の変化はありません。
+- **EsUtil を公開パッケージへ戻しました**。 EsUtil の参照を 0.16.2 の `PackageReference` に統一し、隣のリポジトリのソースへ依存しない構成へ戻しました。 利用者に見える動作の変化はありません。
 - **共通処理を EsUtil の API へ置き換えました**。 SVG アイコンの読み込みを `SvgIconSource` へ、WinUI 3 のアイコン描画を `SvgPathParser` / `SvgPathRasterizer` と `ImageIcon` へ、ウィンドウ位置補正を `EsWindowPlacementMath` へ、Win32 のウィンドウ操作を `WinWindowDrag` / `WinWindowDpi` へ、クリップボード変更検出を `WinClipboardChangeDetector` へ移しました。 利用者に見える動作の変化はありません。
 
 ## 0.7.7（2026-12-19）
