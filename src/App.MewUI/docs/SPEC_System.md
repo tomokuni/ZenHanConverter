@@ -74,7 +74,8 @@ src/App.MewUI
 | プロジェクト | `ZenHanConverter.App.Core` | 設定モデル・変換設定の EsUtil への写像・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
 | パッケージ | `Aprillz.MewUI.Windows` | UI フレームワーク |
-| プロジェクト | `EsUtil.Feature.ColumnPacking.Core` | マルチカラム配置の計算（EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
+| パッケージ | `EsUtil.Feature.ColumnPacking.Core` | マルチカラム配置の計算 |
+| パッケージ | `EsUtil.Ui.MewUI.Interop` | MewUI と EsUtil の型・幾何・色・ウィンドウ状態・画像の相互変換 |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
 | パッケージ | `Microsoft.Extensions.Hosting` | DI コンテナ |
 

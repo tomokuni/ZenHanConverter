@@ -34,9 +34,9 @@ var converted = converter.Convert("ＡＢＣ１２３");
 ## 4. 依存
 
 - `CommunityToolkit.Mvvm` — ObservableProperty 生成・変更通知
-- `EsUtil.Feature.ZenHan.Core`（プロジェクト参照。 EsUtil の未公開 API を使うため一時的に隣のリポジトリを参照）— 全角/半角変換エンジンと変換ペア
-- `EsUtil.Feature.StyledText.Core`（プロジェクト参照。 EsUtil の未公開 API を使うため一時的に隣のリポジトリを参照）— 本文の改行正規化（`TextInput.Normalize`）
-- `EsUtil.Platform.Core`（プロジェクト参照。 同上）— 幾何型（`EsPoint` / `EsSize` / `EsRect`）・DPI 換算・ウィンドウ位置補正・SVG の読み込み・クリップボードと仮想画面の Win32 実装
+- `EsUtil.Feature.ZenHan.Core`（PackageReference）— 全角/半角変換エンジンと変換ペア
+- `EsUtil.Feature.StyledText.Core`（PackageReference）— 本文の改行正規化（`TextInput.Normalize`）
+- `EsUtil.Platform.Core`（PackageReference）— 幾何型（`EsPoint` / `EsSize` / `EsRect`）・DPI 換算・ウィンドウ位置補正・SVG の読み込み・クリップボードと仮想画面の Win32 実装
 
 UI フレームワークには依存しません。 Win32 API の呼び出しは `EsUtil.Platform.Core` の `Native.Win` が単一所有します。
 

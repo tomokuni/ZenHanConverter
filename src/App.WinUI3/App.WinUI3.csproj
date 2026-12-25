@@ -92,11 +92,9 @@
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" />
     <PackageReference Include="CommunityToolkit.WinUI.UI.Controls.DataGrid" />
     <!-- マルチカラム配置パネル。配置の計算は EsUtil.Feature.ColumnPacking.Core が単一所有する -->
-    <!-- 一時的にプロジェクト参照（EsUtil の未公開 API を使うため） -->
-    <ProjectReference Include="..\..\..\EsUtil\EsUtil.Ui.WinUI3\ColumnPacking\src\EsUtil.Ui.WinUI3.ColumnPacking.csproj" />
+    <PackageReference Include="EsUtil.Ui.WinUI3.ColumnPacking" />
     <!-- Windows App Runtime の用意（確認と導入）を担う -->
-    <!-- 一時的にプロジェクト参照（EsUtil の未公開 API を使うため） -->
-    <ProjectReference Include="..\..\..\EsUtil\EsUtil.Ui.WinUI3\Interop\src\EsUtil.Ui.WinUI3.Interop.csproj" />
+    <PackageReference Include="EsUtil.Ui.WinUI3.Interop" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />

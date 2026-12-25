@@ -447,7 +447,7 @@ DI コンテナへのサービス登録拡張メソッド。
 ### 5.13 マルチカラム配置パネル（`EsUtil.Ui.WinUI3.ColumnPacking.ColumnPackingPanel`）
 
 子要素を縦方向の複数列へ配置し、配置に必要なサイズを算出するパネル。`ItemsControl` の `ItemsPanel` を置き換えられます。
-**同梱ソースは持たず**、EsUtil のパネルをプロジェクト参照で使います（EsUtil の未公開 API を使うため一時的。配置計算は `EsUtil.Feature.ColumnPacking.Core` が単一所有）。
+**同梱ソースは持たず**、EsUtil のパネルを公開パッケージで使います（配置計算は `EsUtil.Feature.ColumnPacking.Core` が単一所有）。
 
 **プロパティ**:
 
@@ -634,8 +634,8 @@ WinUI の `AppWindow.Position` / `Size` は物理ピクセルを扱うため、�
 | --- | --- | --- |
 | プロジェクト | `ZenHanConverter.App.Core` | 設定モデル・変換設定の EsUtil への写像・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
-| プロジェクト | `EsUtil.Ui.WinUI3.ColumnPacking` | マルチカラム配置パネル（配置計算は `EsUtil.Feature.ColumnPacking.Core`。 EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
-| プロジェクト | `EsUtil.Ui.WinUI3.Interop` | Windows App Runtime の確認と導入・UI 型との相互変換（同上） |
+| パッケージ | `EsUtil.Ui.WinUI3.ColumnPacking` | マルチカラム配置パネル（配置計算は `EsUtil.Feature.ColumnPacking.Core`） |
+| パッケージ | `EsUtil.Ui.WinUI3.Interop` | Windows App Runtime の確認と導入・UI 型との相互変換 |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
 | パッケージ | `CommunityToolkit.WinUI.Controls.*` / `CommunityToolkit.WinUI.UI.Controls.DataGrid` | Segmented / SettingsControls / Primitives / DataGrid |
 | パッケージ | `Microsoft.Extensions.Hosting` | DI コンテナ |

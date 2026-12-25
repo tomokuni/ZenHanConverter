@@ -190,9 +190,9 @@ flowchart TD
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| プロジェクト | `EsUtil.Feature.ZenHan.Core` | モード変換エンジン・変換ペア・記号表（EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
-| プロジェクト | `EsUtil.Feature.StyledText.Core` | 本文の改行正規化（EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
-| プロジェクト | `EsUtil.Platform.Core` | 幾何型・DPI 換算・ウィンドウ位置補正・SVG の読み込み・Win32 のクリップボード／仮想画面（同上） |
+| パッケージ | `EsUtil.Feature.ZenHan.Core` | モード変換エンジン・変換ペア・記号表 |
+| パッケージ | `EsUtil.Feature.StyledText.Core` | 本文の改行正規化 |
+| パッケージ | `EsUtil.Platform.Core` | 幾何型・DPI 換算・ウィンドウ位置補正・SVG の読み込み・Win32 のクリップボード／仮想画面 |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
 | パッケージ | `Microsoft.Extensions.Logging` / `Serilog` / `Serilog.Extensions.Logging` / `Serilog.Sinks.File` | ログの出力とファイル書き込み |
 

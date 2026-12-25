@@ -322,7 +322,7 @@ sequenceDiagram
 | --- | --- | --- |
 | プロジェクト | `ZenHanConverter.App.Core` | 設定モデル・変換設定の EsUtil への写像・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
-| プロジェクト | `EsUtil.Ui.WinForms.Interop` | SVG パスデータの解析と GDI+ への変換（EsUtil の未公開 API を使うため一時的にプロジェクト参照） |
+| パッケージ | `EsUtil.Ui.WinForms.Interop` | SVG パスデータの解析と GDI+ への変換 |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
 | パッケージ | `Microsoft.Extensions.Hosting` | DI コンテナ |
 

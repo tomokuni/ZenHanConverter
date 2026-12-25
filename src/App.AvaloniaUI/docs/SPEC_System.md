@@ -66,7 +66,7 @@ flowchart LR
     AppMewUI[src/App.MewUI (MewUI)] -->|参照| Core[src/App.Core (UI 非依存)]
     AppWinUI3[src/App.WinUI3 (WinUI 3)] -->|参照| Core
     AppAvalonia[src/App.AvaloniaUI (Avalonia UI)] -->|参照| Core
-    Core -->|ProjectReference（一時的）| EsUtil[EsUtil.Feature.ZenHan.Core]
+    Core -->|PackageReference| EsUtil[EsUtil.Feature.ZenHan.Core]
     AppAvalonia -->|PackageReference| Avalonia[Avalonia UI]
 ```
 

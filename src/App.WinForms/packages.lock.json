@@ -8,6 +8,15 @@
         "resolved": "8.4.2",
         "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
       },
+      "EsUtil.Ui.WinForms.Interop": {
+        "type": "Direct",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "bqqhXuvIf1gSAP8OwakXUuSQrTzOosUnyL/FwcBy4kOqSJRBpfP1aMtSOC5AyobSgxxnmGq/qxvt2V3wPur/Rg==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
       "Meziantou.Analyzer": {
         "type": "Direct",
         "requested": "[3.0.355, )",
@@ -186,24 +195,6 @@
           "Microsoft.Extensions.Configuration.Binder": "11.0.1"
         }
       },
-      "esutil.feature.styledtext.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.0, )"
-        }
-      },
-      "esutil.feature.zenhan.core": {
-        "type": "Project"
-      },
-      "esutil.platform.core": {
-        "type": "Project"
-      },
-      "esutil.ui.winforms.interop": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.0, )"
-        }
-      },
       "ZenHanConverter.App.Core": {
         "type": "Project",
         "dependencies": {
@@ -223,6 +214,27 @@
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "ZenHanConverter.App.Core": "[0.7.7, )"
         }
+      },
+      "EsUtil.Feature.StyledText.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "JqEyQyvU81NjAtYRe2jqEkNEypiVaRFAygZHvuJXMAiqMZjTU+C2cV5Ixl42GceFwSsiOqdvblNTsivll4tFig==",
+        "dependencies": {
+          "EsUtil.Platform.Core": "0.16.0"
+        }
+      },
+      "EsUtil.Feature.ZenHan.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "3zjIGY7u3TUAbbVTm5r2nSPb2idlg5W8A270vEpe07Dzk5HgQwtn9fkZ+5ToDAnadqJMx3MPPRBpT2weXf1fjg=="
+      },
+      "EsUtil.Platform.Core": {
+        "type": "CentralTransitive",
+        "requested": "[0.16.0, )",
+        "resolved": "0.16.0",
+        "contentHash": "EzN+CYuv9lbVqXMUVS5reOrLY1xzVPUniODR31qJyyKD5MIsJAtTEpUliKfJVF2hbdxB9RK/GsxrsfdNFSWIdg=="
       },
       "Microsoft.Extensions.Logging": {
         "type": "CentralTransitive",

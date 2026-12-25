@@ -37,8 +37,7 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
-    <!-- 一時的にプロジェクト参照（EsUtil の未公開 API を使うため） -->
-    <ProjectReference Include="..\..\..\EsUtil\EsUtil.Ui.WinForms\Interop\src\EsUtil.Ui.WinForms.Interop.csproj" />
+    <PackageReference Include="EsUtil.Ui.WinForms.Interop" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
 
