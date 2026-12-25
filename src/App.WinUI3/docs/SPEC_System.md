@@ -374,7 +374,8 @@ DI コンテナへのサービス登録拡張メソッド。
 クリップボード変換スイッチ（`AppSetting.IsClipboardConvertEnabled` に双方向バインド）と、
 プリセット選択の `ComboBox`。プリセットは `SettingsViewModel.SelectedPresetName` を単一所有元とし、
 設定画面のドロップダウンと同じ値を双方向に同期します（`BindPresetSelector` / `SyncPresetSelection`）。
-戻るボタン・副題（Subtitle）・アプリ名左のアイコン（`TitleBar.IconSource`）は使用しません。
+アプリ名の左側には `AppIdentity.IconFileName` が示す共有 `TextFont` SVGから生成した16 DIPのアイコンを配置します。
+戻るボタン・副題（Subtitle）は使用しません。
 スイッチとラベルは詰めて並べます（`Spacing` 0・スイッチの `Padding` 0）。
 
 `TitleBar.Content` は `Grid`（`ColumnDefinitions="Auto,Auto"`・`ColumnSpacing=24`）とし、

@@ -213,6 +213,7 @@ sequenceDiagram
 | 外周の各辺・各角（8 個の `Border`） | `ResizeN` / `ResizeS` / `ResizeE` / `ResizeW` / `ResizeNE` / `ResizeNW` / `ResizeSE` / `ResizeSW` | リサイズ |
 
 - タイトルバーの高さは 36 DIP、境界は `Grid` の行定義で確保します。
+- タイトルバーの左端では、アプリ名の前に共有の `TextFont` アイコンを16 DIPで表示します。タスクバーとウィンドウアイコンも同じSVGから生成します。
 - 操作系コントロールを含む領域に `User` を指定しない場合、タイトルバー（ドラッグ領域）が入力を横取りし、
   スイッチやコンボボックスが反応しません。
 - ウィンドウ操作ボタンは自前の `Click` ハンドラーで `WindowState` と `Close` を操作します。

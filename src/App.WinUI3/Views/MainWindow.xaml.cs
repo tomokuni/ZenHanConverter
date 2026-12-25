@@ -56,6 +56,12 @@ public sealed partial class MainWindow : Window
         this.AppSetting = appSetting;
         _settingsViewModel = settingsViewModel;
 
+        AppIconImage.Source = FluentIcons.TextFont;
+        if (WindowIconFile.Ensure() is { Length: > 0 } iconPath)
+        {
+            AppWindow?.SetIcon(iconPath);
+        }
+
         ApplyNavigationIcons();
         BindPresetSelector();
         UpdateVersionText();

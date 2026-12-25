@@ -24,6 +24,10 @@ public static class FluentIcons
     /// <value>16px で展開した Convert Range のアイコン画像。</value>
     public static ImageSource ConvertRange => Create(FluentIconData.ConvertRange);
 
+    /// <summary>Fluent Icons の「Text Font」アイコンの画像を取得します。</summary>
+    /// <value>16px で展開した Text Font のアイコン画像。</value>
+    public static ImageSource TextFont => Create(FluentIconData.TextFont);
+
     /// <summary>Fluent Icons の「Settings」アイコンの画像を取得します。</summary>
     /// <value>16px で展開した Settings のアイコン画像。</value>
     public static ImageSource Settings => Create(FluentIconData.Settings);

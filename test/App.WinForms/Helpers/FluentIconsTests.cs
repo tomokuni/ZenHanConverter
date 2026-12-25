@@ -17,10 +17,25 @@ public sealed class FluentIconsTests
         => AssertIcon(FluentIcons.Settings);
 
     [Fact]
+    internal void TextFont_は16x16で透明でない画素を持つ()
+        => AssertIcon(FluentIcons.TextFont);
+
+    [Fact]
     internal void Get_は種別に対応するアイコンを返す()
     {
         Assert.Same(FluentIcons.ConvertRange, FluentIcons.Get(NavigationIcon.ConvertRange));
         Assert.Same(FluentIcons.Settings, FluentIcons.Get(NavigationIcon.Settings));
+    }
+
+    [Fact]
+    internal void CreateWindowIcon_は指定サイズのアイコンを返す()
+    {
+        var first = FluentIcons.CreateWindowIcon(32);
+        var second = FluentIcons.CreateWindowIcon(32);
+
+        Assert.Equal(32, first.Width);
+        Assert.Equal(32, first.Height);
+        Assert.NotSame(first, second);
     }
 
     /// <summary>アイコンの大きさと、描画されていること（透明でない画素があること）を確かめます。</summary>

@@ -56,7 +56,7 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "ビルド（App.WinUI3）",
-            "program": "${workspaceFolder}/src/App.WinUI3/bin/Debug/net11.0-windows10.0.17763.0/win-x64/ZenHanConverter.WinUI3.exe",
+            "program": "${workspaceFolder}/src/App.WinUI3/bin/Debug/net11.0-windows10.0.19041.0/win-x64/ZenHanConverter.WinUI3.exe",
             "cwd": "${workspaceFolder}",
             "console": "internalConsole",
             "stopAtEntry": false,

@@ -2,10 +2,12 @@ using EsUtil.Platform.Core.Window;
 using Avalonia;
 using Avalonia.Controls;
 using EsUtil.ZenHanConverter.App.AvaloniaUI.Services;
+using EsUtil.ZenHanConverter.App.AvaloniaUI.Helpers;
 using EsUtil.ZenHanConverter.App.AvaloniaUI.ViewModels;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.ZenHanConverter.App.Core.Helpers;
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.ZenHanConverter.App.Core.Services;
 using EsUtil.ZenHanConverter.App.Core.Native;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using System;
@@ -63,6 +65,9 @@ public partial class MainWindow : Window
     public MainWindow(MainWindowViewModel viewModel, AppSetting appSetting, INavigationService navigation)
     {
         InitializeComponent();
+
+        Icon = IconLoader.LoadWindowIcon(AppIdentity.IconFileName);
+        AppIconImage.Data = IconLoader.LoadGeometry(AppIdentity.IconFileName);
 
         ViewModel = viewModel;
         AppSetting = appSetting;

@@ -14,6 +14,7 @@
 - [7. テスト](#7-テスト)
 - [8. 依存関係](#8-依存関係)
 - [9. 例外処理ポリシー](#9-例外処理ポリシー)
+- [10. タスクバーとウィンドウアイコン](#10-タスクバーとウィンドウアイコン)
 
 ## 1. システム概要
 
@@ -40,7 +41,8 @@ src/App.Core
 ├── Logic/        変換ロジック（CharConverter。変換は EsUtil の変換エンジンへ委譲）
 ├── Helpers/      版の整形
 ├── Native/       仮想画面と DIP ⇔ 物理ピクセルの換算（補正は EsUtil.Platform.Core に委譲）
-└── Icons/        Fluent Icons の SVG アセットとパスデータ提供（読み込みは EsUtil.Platform.Core に委譲）
+├── Icons/        Fluent Icons の SVG アセットとパスデータ提供（読み込みは EsUtil.Platform.Core に委譲）
+└── Services/     製品アイデンティティとタスクバーのグループ化
 ```
 
 依存方向は単一方向（Helpers → なし、Logic → Enums/Models/Interfaces/EsUtil.Feature.ZenHan.Core、Native → EsUtil.Platform.Core、Icons → EsUtil.Platform.Core、UI の改行正規化 → EsUtil.Feature.StyledText.Core）です。
@@ -115,6 +117,18 @@ classDiagram
         +ConvertRange string
         +Settings string
     }
+    class AppIdentity {
+        <<static>>
+        +ProductName string
+        +AppUserModelId string
+        +IconFileName string
+        +LocalAppDataFolder string
+        +TempFolder string
+    }
+    class TaskbarIdentity {
+        <<static>>
+        +Apply() void
+    }
     class ZenHanConversionEngine {
         +Convert(string) string
         +GetConvertPairs() ConvertPairs
@@ -188,3 +202,10 @@ flowchart TD
 
 - 設定ファイルの読み書き失敗（IOException / UnauthorizedAccessException / JsonException）は握り潰し、アプリ動作を継続。
 - ユーザー定義の正規表現が不正な場合は該当ルールをスキップして処理継続。
+
+## 10. タスクバーとウィンドウアイコン
+
+- `AppIdentity` が製品名、共有アイコン、タスクバーのアプリ ユーザー モデル ID（AUMID）を一か所で保持します。
+- `TaskbarIdentity` が EsUtil Platform Core の `WinAppUserModelId` へ AUMID を設定します。
+- 4 つの UI 版は起動時に同じ AUMID を設定するため、Windows のタスクバーで別の実行ファイルとして分離せず、1 つのアプリとして重ねて表示します。
+- ウィンドウの左上とタスクバー、Alt+Tab は共有する `TextFont` SVG（`ic_fluent_text_font_24_filled.svg`）を使います。

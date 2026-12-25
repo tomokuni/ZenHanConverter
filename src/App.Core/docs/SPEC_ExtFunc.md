@@ -24,6 +24,9 @@
     - [1.5.1 `ScreenVisibleArea`](#151-screenvisiblearea)
   - [1.6 アイコンデータ（`EsUtil.ZenHanConverter.App.Core.Icons`）](#16-アイコンデータesutilzenhanconverterappcoreicons)
     - [1.6.1 `FluentIconData`](#161-fluenticondata)
+  - [1.7 製品アイデンティティ（`EsUtil.ZenHanConverter.App.Core.Services`）](#17-製品アイデンティティesutilzenhanconverterappcoreservices)
+    - [1.7.1 `AppIdentity`](#171-appidentity)
+    - [1.7.2 `TaskbarIdentity`](#172-taskbaridentity)
 
 ## 1. 公開型一覧
 
@@ -179,5 +182,28 @@ Fluent Icons の SVG から抽出したパスデータ（`<path>` の `d` 属性
 | --- | --- | --- |
 | `ConvertRange` | `string` | ホーム項目用「Convert Range」アイコンの SVG パスデータ（24px グリッド） |
 | `Settings` | `string` | 設定項目用「Settings」アイコンの SVG パスデータ（24px グリッド） |
+| `TextFont` | `string` | ウィンドウとタスクバー用「Text Font」アイコンの SVG パスデータ（24px グリッド） |
+| `Source` | `SvgIconSource` | 埋め込み SVG を読み込む共有のアイコン読み込み元 |
 
 読み込みは初回アクセスの一度だけ行い、以降は抽出済みの文字列を返却します。
+
+### 1.7 製品アイデンティティ（`EsUtil.ZenHanConverter.App.Core.Services`）
+
+4 つの UI 版が共有する製品名、アイコン、タスクバーのグループ化情報を提供します。
+
+#### 1.7.1 `AppIdentity`
+
+| メンバー | 型 | 説明 |
+| --- | --- | --- |
+| `ProductName` | `string` | 製品名（既定: `ZenHanConverter`） |
+| `AppUserModelId` | `string` | タスクバーのグループ化に使う逆ドメイン形式の AUMID |
+| `IconFileName` | `string` | ウィンドウとタスクバーの共通アイコン（`ic_fluent_text_font_24_filled.svg`） |
+| `LocalAppDataFolder` | `string` | 設定・ログを置くフォルダー |
+| `TempFolder` | `string` | 実行時に組み立てるアイコンファイルを置くフォルダー |
+
+#### 1.7.2 `TaskbarIdentity`
+
+| メンバー | 型 | 説明 |
+| --- | --- | --- |
+| `Apply()` | `void` | プロセスへ `AppIdentity.AppUserModelId` を設定する |
+| `Apply(string)` | `bool` | 指定した AUMID を設定し、成功可否を返す（失敗時も例外にしない） |

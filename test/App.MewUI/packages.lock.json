@@ -351,7 +351,7 @@
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.15.0, )"
+          "EsUtil.Platform.Core": "[0.16.0, )"
         }
       },
       "esutil.feature.zenhan.core": {
@@ -364,16 +364,16 @@
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )"
+          "EsUtil.Platform.Core": "[0.16.0, )"
         }
       },
       "ZenHanConverter.App.Core": {
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.StyledText.Core": "[0.15.0, )",
-          "EsUtil.Feature.ZenHan.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Feature.StyledText.Core": "[0.16.0, )",
+          "EsUtil.Feature.ZenHan.Core": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
@@ -392,8 +392,8 @@
         "dependencies": {
           "Aprillz.MewUI.Windows": "[0.23.0, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.ColumnPacking.Core": "[0.15.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )",
+          "EsUtil.Feature.ColumnPacking.Core": "[0.16.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.16.0, )",
           "Microsoft.Extensions.Hosting": "[11.0.1, )",
           "ZenHanConverter.App.Core": "[0.7.7, )",
           "ZenHanConverter.App.Core.Presentation": "[0.7.7, )"

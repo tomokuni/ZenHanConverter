@@ -441,7 +441,7 @@
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.15.0, )"
+          "EsUtil.Platform.Core": "[0.16.0, )"
         }
       },
       "esutil.feature.zenhan.core": {
@@ -453,8 +453,8 @@
       "esutil.ui.winui3.columnpacking": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.ColumnPacking.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Feature.ColumnPacking.Core": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
@@ -462,7 +462,7 @@
       "esutil.ui.winui3.interop": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
@@ -471,9 +471,9 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "EsUtil.Feature.StyledText.Core": "[0.15.0, )",
-          "EsUtil.Feature.ZenHan.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Feature.StyledText.Core": "[0.16.0, )",
+          "EsUtil.Feature.ZenHan.Core": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Extensions.Logging": "[11.0.1, )",
@@ -495,8 +495,8 @@
           "CommunityToolkit.WinUI.Controls.Segmented": "[8.3.261208, )",
           "CommunityToolkit.WinUI.Controls.SettingsControls": "[8.3.261208, )",
           "CommunityToolkit.WinUI.UI.Controls.DataGrid": "[7.1.2, )",
-          "EsUtil.Ui.WinUI3.ColumnPacking": "[0.15.0, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.15.0, )",
+          "EsUtil.Ui.WinUI3.ColumnPacking": "[0.16.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.16.0, )",
           "Microsoft.Extensions.Hosting": "[11.0.1, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.3231, )",
           "Microsoft.WindowsAppSDK": "[2.7.2, )",

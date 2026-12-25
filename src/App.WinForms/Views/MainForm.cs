@@ -54,6 +54,9 @@ public sealed class MainForm : Form
 
     /// <summary>プリセット選択ドロップダウンの文字幅に加える付加幅（矢印・余白、論理ピクセル）。</summary>
     private const int PresetComboChromeWidth = 32;
+
+    /// <summary>タイトルバー左端のアプリアイコンの一辺（論理ピクセル）。</summary>
+    private const int AppIconSize = 16;
     /// <summary>ナビゲーション項目のアイコンサイズ（論理ピクセル）。</summary>
     private const int NavIconSize = 16;
 
@@ -112,6 +115,9 @@ public sealed class MainForm : Form
     /// <summary>ナビゲーションペインの開閉ボタン。</summary>
     private readonly Button _navToggleButton = new();
 
+    /// <summary>タイトルバー左端に表示するアプリアイコン。</summary>
+    private readonly PictureBox _appIconPicture = new();
+
     /// <summary>ナビゲーションペインが展開されているかどうか。</summary>
     private bool _isNavPaneExpanded = true;
 
@@ -140,6 +146,7 @@ public sealed class MainForm : Form
         _presetCombo = new PresetComboBox(viewModel.Settings);
 
         Text = WindowTitle;
+        Icon = FluentIcons.CreateWindowIcon();
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = appSetting.WindowX is null || appSetting.WindowY is null
             ? FormStartPosition.CenterScreen
@@ -208,6 +215,10 @@ public sealed class MainForm : Form
         _appNameLabel.Font = AppTheme.CreateSectionHeaderFont();
         _appNameLabel.AutoSize = true;
 
+        _appIconPicture.Image = FluentIcons.TextFont;
+        _appIconPicture.SizeMode = PictureBoxSizeMode.Zoom;
+        _appIconPicture.BackColor = AppTheme.TitleBarBackground;
+
         _clipboardToggle.Checked = AppSetting.IsClipboardConvertEnabled;
         _clipboardToggle.AccessibleName = ClipboardToggleLabelText;
         _clipboardToggle.Anchor = AnchorStyles.Left;
@@ -230,6 +241,7 @@ public sealed class MainForm : Form
         _navToggleButton.Click += (_, _) => ToggleNavigationPane();
 
         _titleBar.Controls.Add(_navToggleButton);
+        _titleBar.Controls.Add(_appIconPicture);
         _titleBar.Controls.Add(_appNameLabel);
         _titleBar.Controls.Add(_clipboardToggle);
         _titleBar.Controls.Add(_clipboardToggleLabel);
@@ -367,6 +379,9 @@ public sealed class MainForm : Form
         _navToggleButton.SetBounds(0, 0, navToggleWidth, barHeight);
 
         var x = navToggleWidth + spacing;
+        var appIconSize = (int)Math.Round(AppIconSize * scale);
+        _appIconPicture.SetBounds(x, (barHeight - appIconSize) / 2, appIconSize, appIconSize);
+        x += appIconSize + spacing;
         PlaceVertically(_appNameLabel, x, barHeight);
         x += _appNameLabel.Width + spacing;
 

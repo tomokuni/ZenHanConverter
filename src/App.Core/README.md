@@ -29,6 +29,7 @@ var converted = converter.Convert("ＡＢＣ１２３");
 - `Helpers/` — `AppVersion`（版の文字列整形）
 - `Native/` — 仮想画面と DIP ⇔ 物理ピクセルの換算（`ScreenVisibleArea`。 補正は `EsUtil.Platform.Core` の `EsWindowPlacementMath` へ委譲）
 - `Icons/` — Fluent Icons の SVG アセットとパスデータ提供（`FluentIconData`。 SVG の読み込みは `EsUtil.Platform.Core` の `SvgIconSource` へ委譲）
+- `Services/` — 製品アイデンティティとタスクバーのグループ化（`AppIdentity` / `TaskbarIdentity`）
 
 ## 4. 依存
 
@@ -45,6 +46,8 @@ UI フレームワークには依存しません。 Win32 API の呼び出しは
 - `CharConverter` — `ConvertConfig` の設定を EsUtil の変換エンジンへ写してテキストを変換
 - `ScreenVisibleArea` — 仮想画面の取得（`EsUtil.Platform.Core` の `WinVirtualScreen`）と DIP ⇔ 物理ピクセルの換算
 - `FluentIconData` — Fluent Icons の SVG パスデータ（MewUI / WinUI3 の双方で利用可能。 読み込みは `EsUtil.Platform.Core` の `SvgIconSource`）
+- `AppIdentity` — 製品名・共有アイコン・タスクバーのアプリ ユーザー モデル ID
+- `TaskbarIdentity` — 4 UI が同じ AUMID をプロセスへ設定する
 
 ## 6. テスト
 

@@ -2,13 +2,16 @@ using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using Aprillz.MewUI.Rendering;
 using EsUtil.ZenHanConverter.App.MewUI.Helpers;
+using EsUtil.ZenHanConverter.App.MewUI.Icons;
 using EsUtil.ZenHanConverter.App.MewUI.Services;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Helpers;
 using EsUtil.ZenHanConverter.App.Core.Native;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+using EsUtil.ZenHanConverter.App.Core.Services;
 using EsUtil.Ui.MewUI.Interop;
+using MewUIColor = Aprillz.MewUI.Color;
 
 namespace EsUtil.ZenHanConverter.App.MewUI.Views;
 
@@ -108,6 +111,10 @@ public sealed class MainWindow : Window
         _appSetting = appSetting;
         _navigation = navigation;
         _settingsViewModel = settingsViewModel;
+        this.Icon = IconLoader.LoadWindowIcon(
+            AppIdentity.IconFileName,
+            32,
+            MewUIColor.Black);
         _clipboardConvertEnabled = new ObservableValue<bool>(appSetting.IsClipboardConvertEnabled, v => v);
         _lastNormalClientSize = new EsSize(appSetting.WindowWidth, appSetting.WindowHeight).ToMewUISize();
         _lastNormalPosition = new EsPoint(appSetting.WindowX ?? 0, appSetting.WindowY ?? 0).ToMewUIPoint();
@@ -243,6 +250,20 @@ public sealed class MainWindow : Window
             .OnMouseDown(OnTitleBarMouseDown)
             .OnMouseDoubleClick(OnTitleBarMouseDoubleClick);
 
+        var titleIcon = new Image
+        {
+            Source = IconLoader.LoadImage(AppIdentity.IconFileName, 16, MewUIColor.Black),
+            Width = 16,
+            Height = 16,
+        }.CenterVertical();
+
+        var titleGroup = new StackPanel()
+            .Column(0)
+            .Horizontal()
+            .Spacing(6)
+            .CenterVertical()
+            .Children(titleIcon, titleLabel);
+
         // スイッチとそのラベルは 1 つの操作単位として狭い間隔で並べる
         var convertToggle = new StackPanel()
             .Horizontal()
@@ -287,7 +308,7 @@ public sealed class MainWindow : Window
             .Child(
                 new Grid()
                     .Columns("Auto,Auto,*,Auto")
-                    .Children(titleLabel, controls, dragArea, BuildWindowButtons())
+                    .Children(titleGroup, controls, dragArea, BuildWindowButtons())
             );
     }
 

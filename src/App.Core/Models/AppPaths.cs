@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using EsUtil.ZenHanConverter.App.Core.Services;
 
 namespace EsUtil.ZenHanConverter.App.Core.Models;
 
@@ -9,7 +10,7 @@ namespace EsUtil.ZenHanConverter.App.Core.Models;
 public static class AppPaths
 {
     /// <summary>現在の製品名（保存先フォルダー名にも使う）。</summary>
-    public const string ProductName = "ZenHanConverter";
+    public const string ProductName = AppIdentity.ProductName;
 
     /// <summary>旧製品名（移行元のフォルダー名）。</summary>
     private const string OldProductName = "ClipboardZenHanConverter";
