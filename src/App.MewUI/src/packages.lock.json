@@ -293,7 +293,7 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "ZenHanConverter.App.Core": "[0.7.8, )"
+          "ZenHanConverter.App.Core": "[0.7.9, )"
         }
       },
       "EsUtil.Feature.StyledText.Core": {
