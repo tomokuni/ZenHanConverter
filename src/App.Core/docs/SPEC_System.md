@@ -173,13 +173,13 @@ flowchart TD
 
 | テスト | 対象 |
 | --- | --- |
-| `Logic/CharConverterTests` | 変換モード別の変換（EsUtil の変換エンジンへの委譲）、置換ルール、ペアのキャッシュと破棄 |
-| `Models/ConvertConfigTests` | 既定値、`Mode` アクセサ、プリセット、エクスポート/インポート |
-| `Models/AppSettingTests` | 既定値と JSON からの復元 |
-| `Models/SettingsPersistenceBaseTests` | JSON 入出力とリソース解放 |
-| `Helpers/AppVersionTests` | アプリの版と EsUtil の版の整形 |
-| `Native/ScreenVisibleAreaTests` | DIP ⇔ 物理ピクセルの換算と丸め規則 |
-| `Icons/FluentIconDataTests` | SVG パスデータの抽出とキャッシュ |
+| `src/App.Core/tests/Logic/CharConverter.Tests.cs` | 変換モード別の変換（EsUtil の変換エンジンへの委譲）、置換ルール、ペアのキャッシュと破棄 |
+| `src/App.Core/tests/Models/ConvertConfig.Tests.cs` | 既定値、`Mode` アクセサ、プリセット、エクスポート/インポート |
+| `src/App.Core/tests/Models/AppSetting.Tests.cs` | 既定値と JSON からの復元 |
+| `src/App.Core/tests/Models/SettingsPersistenceBase.Tests.cs` | JSON 入出力とリソース解放 |
+| `src/App.Core/tests/Helpers/AppVersion.Tests.cs` | アプリの版と EsUtil の版の整形 |
+| `src/App.Core/tests/Native/ScreenVisibleArea.Tests.cs` | DIP ⇔ 物理ピクセルの換算と丸め規則 |
+| `src/App.Core/tests/Icons/FluentIconData.Tests.cs` | SVG パスデータの抽出とキャッシュ |
 
 変換の規則（モード別の変換・置換ルール・正規表現の扱い）は、EsUtil 側の `ZenHanConversionEngineTests` が検証します。
 クリップボードと仮想画面の Win32 実装（`EsUtil.Platform.Core`）は、EsUtil 側のテストが検証します。
