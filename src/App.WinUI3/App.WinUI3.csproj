@@ -23,6 +23,7 @@
     <TrimMode Condition="'$(PublishAot)' == 'true'">link</TrimMode>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     <!-- unsafe は CsWinRT が生成したコードに必要（AOT / Trim 対応） -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- エントリ ポイントを自前で持ち、Windows App Runtime の用意を EsUtil.Ui.WinUI3.Interop へ任せる -->
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <!--
