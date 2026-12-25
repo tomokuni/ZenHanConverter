@@ -29,7 +29,7 @@ public sealed partial class ReplacePairItem : ObservableObject
     {
     }
 
-    /// <summary>ZenHanReplacementRule から値をコピーして ReplacePairItem を作成します。</summary>
+    /// <summary>EsUtil の readonly record struct ZenHanReplacementRule から値をコピーして ReplacePairItem を作成します。</summary>
     /// <param name="pair">コピー元の置換ルール。</param>
     public ReplacePairItem(ZenHanReplacementRule pair)
     {

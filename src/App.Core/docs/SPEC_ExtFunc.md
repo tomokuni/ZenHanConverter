@@ -81,12 +81,12 @@
 
 #### 1.2.4 `ZenHanReplacementRule`
 
-EsUtil が提供するユーザー定義の文字列置換ルール（`record`）。
+EsUtil が提供するユーザー定義の文字列置換ルール（`readonly record struct`）。
 
 | プロパティ | 型 | 説明 |
 | --- | --- | --- |
 | Search | string | 置換元（正規表現可） |
-| Replace | string | 置換先 |
+| Replace | string | 置換先（正規表現置換では `$1`・`${name}` などのキャプチャ参照可） |
 | IsRegex | bool | 正規表現として扱うか |
 
 #### 1.2.5 `AppSetting`

@@ -146,6 +146,27 @@ public sealed class ConvertConfigTests : IDisposable
     }
 
     [Fact]
+    internal void ImportFromFile_正規表現置換ルールはキャプチャ情報を含めて往復する()
+    {
+        var source = CreateConfig("regex-source.json");
+        source.ReplacePairs =
+        [
+            new ZenHanReplacementRule(@"(\d+)", "[$1]", IsRegex: true),
+        ];
+        var file = Path.Combine(_tempDirectory, "regex-source.json");
+        source.ExportToFile(file);
+
+        var target = CreateConfig("regex-target.json");
+        var result = target.ImportFromFile(file);
+
+        Assert.True(result);
+        Assert.Equal(source.ReplacePairs, target.ReplacePairs);
+        Assert.Equal(@"(\d+)", target.ReplacePairs[0].Search);
+        Assert.Equal("[$1]", target.ReplacePairs[0].Replace);
+        Assert.True(target.ReplacePairs[0].IsRegex);
+    }
+
+    [Fact]
     internal void ImportFromFile_存在しないファイルはfalseを返す()
     {
         var config = CreateConfig();

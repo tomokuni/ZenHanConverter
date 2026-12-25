@@ -105,7 +105,9 @@ classDiagram
     }
     class ConvertConfig
     class SegmentDefinitions
-    class ZenHanReplacementRule
+    class ZenHanReplacementRule {
+        <<readonly record struct>>
+    }
 
     SettingsViewModel --> ZenHanConvertItem : 生成
     SettingsViewModel --> ReplacePairItem : 監視

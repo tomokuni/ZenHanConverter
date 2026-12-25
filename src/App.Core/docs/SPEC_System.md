@@ -82,6 +82,7 @@ classDiagram
         +ToZenValue object?
     }
     class ZenHanReplacementRule {
+        <<readonly record struct>>
         +Search string
         +Replace string
         +IsRegex bool
@@ -142,7 +143,7 @@ flowchart TD
 1. `ConvertConfig` の EsUtil 共有モード設定を `ZenHanConversionEngine.Convert` へ委譲する（正規化・変換ペアによる置換・連続スペースの整形・ユーザー定義の置換ルールをこの順に適用する）
 2. null / 空文字と変換モードの正規化は EsUtil エンジンが行う（`ConvertConfig.IsZenHanEnabled` は参照しない）
 
-ユーザー定義置換のうち正規表現の規則は、変換エンジンが**パターンごとに 1 回だけ組み立てた `Regex` を使い回します**。 パターンの検証・既定タイムアウト・タイムアウト検証は `EsUtil.Feature.ZenHan.Core` の `ZenHanReplacementRule` が所有します。 不正なパターンは変換エンジンが初回に判定して「置換しない」で固定します（毎回例外を投げ直しません）。
+ユーザー定義置換のルールは EsUtil の `readonly record struct ZenHanReplacementRule` として保持します。 正規表現の規則は変換エンジンの生成時にルールごとの `Regex` を一度だけ組み立てます。 置換文字列では .NET の正規表現置換形式（`$1`・`${name}` など）のキャプチャ参照を使えます。 パターンの検証・既定タイムアウト・タイムアウト検証は `EsUtil.Feature.ZenHan.Core` の `ZenHanReplacementRule` が所有します。 不正なパターンは変換エンジンが組み立て時に判定して「置換しない」で固定します（毎回例外を投げ直しません）。 連続スペースの整形は `Regex` ではなく一回の文字走査で行います。
 
 変換を実行するか否かは呼び出し側（画面側）のポリシーです。`ConvertConfig.IsZenHanEnabled` は 4 つの UI 版（Avalonia UI・MewUI・WinUI 3・WinForms）とも参照せず、変換エンジンも参照しません。
 

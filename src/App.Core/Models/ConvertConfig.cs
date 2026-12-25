@@ -413,7 +413,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
     public partial ZenHanEtcSpecial ConvertModeEtcMultiSpace { get; set; } = ZenHanEtcSpecial.None;
 
     /// <summary>ユーザー定義の置換ルール一覧。</summary>
-    /// <remarks>設定画面の DataGrid で編集され、CharConverter が変換エンジンの置換ルールとして変換時に適用します。</remarks>
+    /// <remarks>EsUtil の readonly record struct <see cref="ZenHanReplacementRule"/> を保持します。設定画面の DataGrid で編集され、CharConverter が変換エンジンの置換ルールとして変換時に適用します。</remarks>
     [ObservableProperty]
     public partial List<ZenHanReplacementRule> ReplacePairs { get; set; } = [];
 

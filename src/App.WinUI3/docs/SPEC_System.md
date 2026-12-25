@@ -622,7 +622,7 @@ WinUI の `AppWindow.Position` / `Size` は物理ピクセルを扱うため、�
 - **FrozenDictionary**: ページマップと組み込みプリセットの高速ルックアップ
 - **デバウンス保存**: 300ms のデバウンスで不要なファイル書き込みを抑制
 - **型安全なモードアクセサ**: `ConvertConfig.Mode`（`ModePropDef`）でプロパティ名文字列・リフレクションを排除
-- **GeneratedRegex**: 連続スペース検出の正規表現は EsUtil の `ZenHanConversionEngine` がコンパイル時に生成
+- **連続スペースの文字走査**: EsUtil の `ZenHanConversionEngine` が連続スペースを一回の文字走査で整形する
 - **SettingsPage の事前生成**: NavigationService.Initialize で DispatcherQueue.Low 優先度で非同期にページインスタンスを事前生成
 
 ## 12. 依存関係

@@ -269,6 +269,14 @@ public sealed class CharConverterTests : IDisposable
     }
 
     [Fact]
+    internal void Convert_ユーザー定義の正規表現置換でキャプチャを使う()
+    {
+        _config.ReplacePairs = [new ZenHanReplacementRule(@"(\d+)", "[$1]", IsRegex: true)];
+
+        Assert.Equal("A[12]B[34]", _converter.Convert("A12B34"));
+    }
+
+    [Fact]
     internal void Convert_検索文字列が空の置換ルールはスキップする()
     {
         _config.ReplacePairs = [new ZenHanReplacementRule("", "bbb")];
