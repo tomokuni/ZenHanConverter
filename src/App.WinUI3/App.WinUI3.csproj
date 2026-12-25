@@ -22,8 +22,10 @@
     <PublishTrimmed Condition="'$(PublishAot)' == 'true'">true</PublishTrimmed>
     <TrimMode Condition="'$(PublishAot)' == 'true'">link</TrimMode>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
-    <!-- unsafe は CsWinRT が生成したコードに必要（AOT / Trim 対応） -->
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Native AOT 発行では CsWinRT が生成した汎用 WinRT インターフェースへ unsafe 生成が必要。
+         例外の理由は .github/ビルド設定規約.md の付録 A が所有する。
+         通常ビルドと Single 版へ広げないため、PublishAot=true のときだけ有効化する。 -->
+    <AllowUnsafeBlocks Condition="'$(PublishAot)' == 'true'">true</AllowUnsafeBlocks>
     <!-- エントリ ポイントを自前で持ち、Windows App Runtime の用意を EsUtil.Ui.WinUI3.Interop へ任せる -->
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <!--
