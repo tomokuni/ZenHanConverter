@@ -1,16 +1,14 @@
 using System;
-using System.IO;
-using System.Text;
+using EsUtil.Platform.Core.Svg;
 
 namespace EsUtil.ZenHanConverter.App.Core.Icons;
 
 /// <summary>Fluent Icons の SVG アセットからパスデータを提供する静的クラス。</summary>
-/// <remarks>提供機能: <br/>
-/// - Icons フォルダの SVG アセットから抽出したパスデータ（d 属性の値）の提供<br/><br/>
-/// 特徴: <br/>
-/// - SVG ファイルをアイコン形状の唯一の定義元とし、パスデータの二重管理を排除<br/>
-/// - UI フレームワークに依存しないため、MewUI / WinUI3 の双方で同じアイコン形状を利用可能<br/>
-/// - 読み込みは初回アクセスの一度だけ行い、以降は抽出済みの文字列を返却</remarks>
+/// <remarks>
+/// <b>SVG の読み込みと解析は EsUtil の <see cref="SvgIconSource"/> が単一所有する</b>
+/// （埋め込みリソースの検索・SVG の XML 解釈・パスデータの取り出し・キャッシュ）。
+/// 本クラスは本アプリの埋め込みリソースの前置きとアイコン名だけを与える。
+/// </remarks>
 public static class FluentIconData
 {
     /// <summary>Convert Range アイコンの SVG ファイル名。</summary>
@@ -19,25 +17,31 @@ public static class FluentIconData
     /// <summary>Settings アイコンの SVG ファイル名。</summary>
     private const string SettingsFile = "ic_fluent_settings_24_regular.svg";
 
-    /// <summary>SVG のパスデータ属性の先頭。</summary>
-    private const string PathDataAttribute = "d=\"";
+    /// <summary>アプリのウィンドウアイコンの SVG ファイル名。</summary>
+    private const string TextFontFile = "ic_fluent_text_font_24_filled.svg";
 
-    /// <summary>埋め込みリソース名の一覧。</summary>
-    private static readonly string[] s_resourceNames = typeof(FluentIconData).Assembly.GetManifestResourceNames();
+    /// <summary>埋め込みリソースの前置き（<c>App.Core</c> の論理名と一致させる）。</summary>
+    private const string ResourcePrefix = "EsUtil.ZenHanConverter.App.Core.Icons.";
 
-    /// <summary>Convert Range アイコンのパスデータ（初回アクセス時に抽出）。</summary>
-    private static string? s_convertRange;
+    /// <summary>アイコンの読み込み元。</summary>
+    private static readonly SvgIconSource s_source =
+        SvgIconSource.FromEmbeddedResource(typeof(FluentIconData).Assembly, ResourcePrefix);
 
-    /// <summary>Settings アイコンのパスデータ（初回アクセス時に抽出）。</summary>
-    private static string? s_settings;
+    /// <summary>埋め込みアイコンの読み込み元を取得します。</summary>
+    /// <value>このアセンブリの Fluent アイコン SVG を読み込む <see cref="SvgIconSource"/>。</value>
+    public static SvgIconSource Source => s_source;
 
     /// <summary>Fluent Icons の「Convert Range」アイコンの SVG パスデータを取得します。</summary>
     /// <value>24px グリッドで描かれた Convert Range の SVG パスデータ（d 属性の値）。</value>
-    public static string ConvertRange => s_convertRange ??= Load(ConvertRangeFile);
+    public static string ConvertRange => Load(ConvertRangeFile);
 
     /// <summary>Fluent Icons の「Settings」アイコンの SVG パスデータを取得します。</summary>
     /// <value>24px グリッドで描かれた Settings の SVG パスデータ（d 属性の値）。</value>
-    public static string Settings => s_settings ??= Load(SettingsFile);
+    public static string Settings => Load(SettingsFile);
+
+    /// <summary>Fluent Icons の「Text Font」アイコンの SVG パスデータを取得します。</summary>
+    /// <value>24px グリッドで描かれた Text Font の SVG パスデータ（d 属性の値）。</value>
+    public static string TextFont => LoadAll(TextFontFile);
 
     /// <summary>指定された SVG ファイルからパスデータを読み込みます。</summary>
     /// <param name="fileName">Icons フォルダ内の SVG ファイル名。</param>
@@ -45,44 +49,20 @@ public static class FluentIconData
     /// <exception cref="InvalidOperationException">埋め込みリソースまたはパスデータが見つからない場合。</exception>
     private static string Load(string fileName)
     {
-        var resourceName = FindResourceName(fileName);
-        using var stream = typeof(FluentIconData).Assembly.GetManifestResourceStream(resourceName)
-            ?? throw new InvalidOperationException($"アイコンリソースを開けません: {resourceName}");
-
-        using var reader = new StreamReader(stream, Encoding.UTF8);
-        return ExtractPathData(reader.ReadToEnd());
+        var icon = s_source.Load(fileName);
+        return icon.PathData.Count > 0
+            ? icon.PathData[0]
+            : throw new InvalidOperationException($"アイコンのパスデータを取得できません: {fileName}");
     }
 
-    /// <summary>埋め込みリソース名から SVG ファイル名に一致するものを検索します。</summary>
-    /// <param name="fileName">Icons フォルダ内の SVG ファイル名。</param>
-    /// <returns>一致した埋め込みリソース名。</returns>
-    /// <exception cref="InvalidOperationException">一致する埋め込みリソースが存在しない場合。</exception>
-    private static string FindResourceName(string fileName)
+    /// <summary>指定された SVG ファイルのすべてのパスデータを読み込みます。</summary>
+    /// <param name="fileName">Icons フォルダー内の SVG ファイル名。</param>
+    /// <returns>アイコンを構成するすべてのパスデータを結合した文字列。</returns>
+    private static string LoadAll(string fileName)
     {
-        foreach (var name in s_resourceNames)
-        {
-            if (name.EndsWith(fileName, StringComparison.OrdinalIgnoreCase))
-                return name;
-        }
-
-        throw new InvalidOperationException($"アイコンリソースが見つかりません: {fileName}");
-    }
-
-    /// <summary>SVG の内容からパスデータ（d 属性の値）を抽出します。</summary>
-    /// <param name="svg">SVG ファイルの内容。</param>
-    /// <returns>抽出したパスデータ。</returns>
-    /// <exception cref="InvalidOperationException">パスデータ属性が存在しない、または閉じられていない場合。</exception>
-    private static string ExtractPathData(string svg)
-    {
-        var start = svg.IndexOf(PathDataAttribute, StringComparison.Ordinal);
-        if (start < 0)
-            throw new InvalidOperationException("SVG にパスデータ（d 属性）がありません。");
-
-        start += PathDataAttribute.Length;
-        var end = svg.IndexOf('"', start, StringComparison.Ordinal);
-        if (end < 0)
-            throw new InvalidOperationException("SVG のパスデータ（d 属性）が閉じられていません。");
-
-        return svg[start..end];
+        var icon = s_source.Load(fileName);
+        return icon.PathData.Count > 0
+            ? string.Join(" ", icon.PathData)
+            : throw new InvalidOperationException($"アイコンのパスデータを取得できません: {fileName}");
     }
 }

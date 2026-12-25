@@ -1,4 +1,3 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
@@ -76,6 +75,7 @@ public partial class ZenHanConvertItem : ObservableObject, IDisposable
                     _def.Mode.Set(_config, match.Value);
                     OnPropertyChanged(nameof(SelectedLabel));
                     OnPropertyChanged(nameof(SelectedOption));
+                    OnPropertyChanged(nameof(SelectedIndex));
                 }
             }
         }
@@ -95,6 +95,33 @@ public partial class ZenHanConvertItem : ObservableObject, IDisposable
         {
             if (value is null) { return; }
             SelectedLabel = value.Content;
+        }
+    }
+
+    /// <summary>現在の設定値に対応する選択肢のインデックスを取得または設定します。</summary>
+    /// <value>選択中のインデックス。該当なしの場合は0。</value>
+    public int SelectedIndex
+    {
+        get
+        {
+            for (var i = 0; i < Options.Count; i++)
+            {
+                if (Equals(Options[i].Content, SelectedLabel))
+                {
+                    return i;
+                }
+            }
+
+            return 0;
+        }
+        set
+        {
+            if (value < 0 || value >= Options.Count)
+            {
+                return;
+            }
+
+            SelectedOption = Options[value];
         }
     }
 
@@ -144,6 +171,7 @@ public partial class ZenHanConvertItem : ObservableObject, IDisposable
     {
         SyncOptionsFromConfig();
         OnPropertyChanged(nameof(SelectedLabel));
+        OnPropertyChanged(nameof(SelectedIndex));
     }
 
     /// <summary>設定値に合わせて選択肢の選択状態を更新します。</summary>
@@ -163,6 +191,7 @@ public partial class ZenHanConvertItem : ObservableObject, IDisposable
         }
 
         OnPropertyChanged(nameof(SelectedOption));
+        OnPropertyChanged(nameof(SelectedIndex));
     }
 
     /// <summary>リソースを解放します。イベント購読を解除します。</summary>

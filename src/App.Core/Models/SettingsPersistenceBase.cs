@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using EsUtil.Platform.Core.Common;
 using System;
 using System.IO;
 using System.Text.Json;
@@ -13,8 +14,8 @@ namespace EsUtil.ZenHanConverter.App.Core.Models;
 /// <remarks>
 /// プロパティ変更から300msのデバウンスで自動保存します。<br/>
 /// デバウンス中にさらに変更があった場合は、タイマーがリセットされます。<br/>
-/// 保存は CancellationTokenSource によるキャンセル制御付きの非同期パターンで行われます。<br/><br/>
-/// 書き込みは <see cref="CancellationTokenSource"/> でデバウンスし、待機は非同期で行う（UI スレッドをブロックしない）。</remarks>
+/// 保存は共通基盤の <see cref="DebounceTimer"/> によるキャンセル制御付きの非同期パターンで行われます。<br/><br/>
+/// 待機は非同期で行う（UI スレッドをブロックしない）。</remarks>
 /// <typeparam name="T">永続化対象の具象型。</typeparam>
 public abstract partial class SettingsPersistenceBase<T> : ObservableObject, IDisposable where T : class
 {
@@ -29,9 +30,9 @@ public abstract partial class SettingsPersistenceBase<T> : ObservableObject, IDi
     [JsonIgnore]
     public string AutoSaveFileName { get; set; } = string.Empty;
 
-    /// <summary>デバウンスのキャンセルトークンソース。プロパティ変更のたびに新規作成されます。</summary>
+    /// <summary>プロパティ変更からの自動保存をまとめるデバウンスタイマー。</summary>
     [JsonIgnore]
-    private CancellationTokenSource? _debounceCts;
+    private readonly DebounceTimer _debounceTimer;
 
     /// <summary>Dispose 済みフラグ。</summary>
     private bool _disposed;
@@ -40,6 +41,9 @@ public abstract partial class SettingsPersistenceBase<T> : ObservableObject, IDi
     protected SettingsPersistenceBase()
     {
         PropertyChanged += OnAnyPropertyChanged;
+        _debounceTimer = new DebounceTimer(
+            ct => SaveToJsonFileAsync(AutoSaveFileName, ct),
+            TimeSpan.FromMilliseconds(300));
     }
 
     /// <summary>設定ファイルを読み込み、自動保存を開始します。</summary>
@@ -54,20 +58,13 @@ public abstract partial class SettingsPersistenceBase<T> : ObservableObject, IDi
 
     /// <summary>保留中の自動保存をキャンセルします。</summary>
     public void CancelPendingSave()
-    {
-        _debounceCts?.Cancel();
-        _debounceCts?.Dispose();
-        _debounceCts = null;
-    }
+        => _debounceTimer.CancelPending();
 
     /// <summary>保留中の自動保存を取り消し、現在の内容を自動保存先へ同期で保存します。</summary>
     /// <remarks>アプリの終了時など、デバウンス（300ms）の完了を待てない場面で使用します。<br/>
-    /// 終了直前はプロセスが停止するため、非同期保存では書き込みが完了しません。</remarks>
+    /// EsUtil Platform Core の <see cref="DebounceTimer.RunNow"/> を通して、保留中の保存だけを直ちに完了させます。</remarks>
     public void SaveNow()
-    {
-        CancelPendingSave();
-        SaveToJsonFile(AutoSaveFileName);
-    }
+        => _debounceTimer.RunNow();
 
     /// <summary>プロパティ変更時に呼び出され、300ms のデバウンスで自動保存をスケジュールします。</summary>
     /// <remarks>デバウンス中にさらにプロパティが変更された場合、前回の保存予定はキャンセルされ、再度300msからカウントが始まります。</remarks>
@@ -75,29 +72,7 @@ public abstract partial class SettingsPersistenceBase<T> : ObservableObject, IDi
     {
         if (!IsAutoSave)
             return;
-
-        _debounceCts?.Cancel();
-        _debounceCts?.Dispose();
-        _debounceCts = new CancellationTokenSource();
-        var ct = _debounceCts.Token;
-
-        _ = SaveWithDebounceAsync(ct);
-    }
-
-    /// <summary>300msのデバウンス後に非同期で設定ファイルを保存します。</summary>
-    /// <param name="ct">キャンセルトークン。</param>
-    /// <remarks>デバウンス中にキャンセルされた場合は保存を行いません。</remarks>
-    private async Task SaveWithDebounceAsync(CancellationToken ct)
-    {
-        try
-        {
-            await Task.Delay(300, ct);
-            await SaveToJsonFileAsync(AutoSaveFileName, ct);
-        }
-        catch (OperationCanceledException)
-        {
-            // デバウンス中に別のプロパティ変更があった場合の正常なキャンセル。
-        }
+        _debounceTimer.Request();
     }
 
     /// <summary>現在の設定を JSON ファイルに非同期で保存します。</summary>
@@ -113,8 +88,8 @@ public abstract partial class SettingsPersistenceBase<T> : ObservableObject, IDi
         {
             var info = SerializeInfo;
             await using var stream = File.Create(filePath);
-            await JsonSerializer.SerializeAsync(stream, this, info.Type, info.Context, ct);
-            await stream.FlushAsync(ct);
+            await JsonSerializer.SerializeAsync(stream, this, info.Type, info.Context, ct).ConfigureAwait(false);
+            await stream.FlushAsync(ct).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -191,12 +166,11 @@ public abstract partial class SettingsPersistenceBase<T> : ObservableObject, IDi
     /// <param name="other">読み込んだ設定オブジェクト。</param>
     protected abstract void ApplyFrom(T other);
 
-    /// <summary>リソースを解放します。デバウンスのキャンセルトークンソースを破棄します。</summary>
+    /// <summary>リソースを解放します。デバウンスタイマーを破棄します。</summary>
     public void Dispose()
     {
         if (_disposed) return;
-        _debounceCts?.Cancel();
-        _debounceCts?.Dispose();
+        _debounceTimer.Dispose();
         _disposed = true;
         GC.SuppressFinalize(this);
     }

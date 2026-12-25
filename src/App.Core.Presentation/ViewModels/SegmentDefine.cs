@@ -1,4 +1,6 @@
-namespace EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.ZenHanConverter.App.Core.Models;
+
+namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 
 /// <summary>UI セグメントコントロールの定義を表します。</summary>
 /// <param name="Label">ラベルテキスト。</param>

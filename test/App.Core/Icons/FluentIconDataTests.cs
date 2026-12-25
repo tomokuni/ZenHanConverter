@@ -30,6 +30,16 @@ public sealed class FluentIconDataTests
     }
 
     [Fact]
+    internal void TextFont_SVGのパスデータを返す()
+    {
+        var pathData = FluentIconData.TextFont;
+
+        Assert.False(string.IsNullOrWhiteSpace(pathData));
+        Assert.Equal(MoveCommand, pathData[0]);
+        Assert.DoesNotContain('<', pathData);
+    }
+
+    [Fact]
     internal void ConvertRange_同一インスタンスを返す()
     {
         Assert.Same(FluentIconData.ConvertRange, FluentIconData.ConvertRange);
@@ -42,8 +52,16 @@ public sealed class FluentIconDataTests
     }
 
     [Fact]
+    internal void TextFont_同一インスタンスを返す()
+    {
+        Assert.Same(FluentIconData.TextFont, FluentIconData.TextFont);
+    }
+
+    [Fact]
     internal void アイコン毎に異なるパスデータを返す()
     {
         Assert.NotEqual(FluentIconData.ConvertRange, FluentIconData.Settings, System.StringComparer.Ordinal);
+        Assert.NotEqual(FluentIconData.TextFont, FluentIconData.ConvertRange, System.StringComparer.Ordinal);
+        Assert.NotEqual(FluentIconData.TextFont, FluentIconData.Settings, System.StringComparer.Ordinal);
     }
 }

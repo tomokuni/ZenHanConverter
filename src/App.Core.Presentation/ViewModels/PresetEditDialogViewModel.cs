@@ -3,9 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
 
 namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 
@@ -17,7 +14,7 @@ namespace EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 /// - 閉じる要求の通知<br/><br/>
 /// 特徴: <br/>
 /// - 検証は名前の変更時にリアルタイム実行し、メッセージと各ボタンの有効/無効を更新<br/>
-/// - 検証ロジックを純粋関数（internal static）として公開し、UI なしでテスト可能<br/><br/>
+/// - 検証ロジックは App.Core の <see cref="PresetNameValidator"/> が所有し、UI なしでテスト可能<br/><br/>
 /// 状態遷移: <br/>
 /// | 条件 | メッセージ | 保存 | 削除 |<br/>
 /// | --- | --- | --- | --- |<br/>
@@ -75,51 +72,42 @@ public partial class PresetEditDialogViewModel : ObservableObject
     {
         var name = PresetName;
         var userPresets = UserPresetNames();
-        var isExistingUserPreset = userPresets.Contains(name, StringComparer.Ordinal);
+        var validation = PresetNameValidator.Validate(name, userPresets);
+        var isExistingUserPreset = validation.IsExistingUserPreset;
 
-        if (string.IsNullOrWhiteSpace(name))
+        switch (validation.Kind)
         {
-            ErrorMessage = null;
-            CanSave = false;
-            CanDelete = false;
-            return;
+            case PresetNameValidationKind.Empty:
+                ErrorMessage = null;
+                CanSave = false;
+                CanDelete = false;
+                break;
+            case PresetNameValidationKind.BuiltIn:
+                ErrorMessage = "組込みプリセットです。";
+                CanSave = false;
+                CanDelete = false;
+                break;
+            case PresetNameValidationKind.InvalidFileNameChars:
+                ErrorMessage = "使用できない文字が含まれます。";
+                CanSave = false;
+                CanDelete = isExistingUserPreset;
+                break;
+            case PresetNameValidationKind.ReservedKeyword:
+                ErrorMessage = "built-in または builtin は使用できません。";
+                CanSave = false;
+                CanDelete = isExistingUserPreset;
+                break;
+            case PresetNameValidationKind.ExistingUserPreset:
+                ErrorMessage = "既に存在します。";
+                CanSave = true;
+                CanDelete = true;
+                break;
+            default:
+                ErrorMessage = null;
+                CanSave = true;
+                CanDelete = false;
+                break;
         }
-
-        if (ConvertConfig.IsBuiltInPreset(name))
-        {
-            ErrorMessage = "組込みプリセットです。";
-            CanSave = false;
-            CanDelete = false;
-            return;
-        }
-
-        if (ContainsInvalidFileNameChars(name))
-        {
-            ErrorMessage = "使用できない文字が含まれます。";
-            CanSave = false;
-            CanDelete = isExistingUserPreset;
-            return;
-        }
-
-        if (ContainsBuiltInKeyword(name))
-        {
-            ErrorMessage = "built-in または builtin は使用できません。";
-            CanSave = false;
-            CanDelete = isExistingUserPreset;
-            return;
-        }
-
-        if (isExistingUserPreset)
-        {
-            ErrorMessage = "既に存在します。";
-            CanSave = true;
-            CanDelete = true;
-            return;
-        }
-
-        ErrorMessage = null;
-        CanSave = true;
-        CanDelete = false;
     }
 
     /// <summary>現在の設定を入力された名前で保存し、ダイアログを閉じます。</summary>
@@ -127,7 +115,14 @@ public partial class PresetEditDialogViewModel : ObservableObject
     private void Save()
     {
         if (!CanSave) return;
-        _settings.SavePreset(PresetName);
+        var validation = PresetNameValidator.Validate(PresetName, UserPresetNames());
+        if (validation.Kind is not PresetNameValidationKind.Valid
+            and not PresetNameValidationKind.ExistingUserPreset)
+        {
+            return;
+        }
+
+        _settings.SavePreset(validation.Name);
         _closeAction?.Invoke();
     }
 
@@ -136,7 +131,13 @@ public partial class PresetEditDialogViewModel : ObservableObject
     private void Delete()
     {
         if (!CanDelete) return;
-        _settings.DeletePreset(PresetName);
+        var validation = PresetNameValidator.Validate(PresetName, UserPresetNames());
+        if (validation.Kind != PresetNameValidationKind.ExistingUserPreset)
+        {
+            return;
+        }
+
+        _settings.DeletePreset(validation.Name);
         _closeAction?.Invoke();
     }
 
@@ -147,21 +148,6 @@ public partial class PresetEditDialogViewModel : ObservableObject
     /// <summary>組込みプリセットを除いたユーザー定義プリセット名の一覧を返します。</summary>
     /// <returns>ユーザー定義プリセット名の一覧。</returns>
     private static List<string> UserPresetNames()
-        => [.. ConvertConfig.GetPresetNames().Where(n => !ConvertConfig.IsBuiltInPreset(n))];
+        => [.. ConvertConfig.GetUserPresetNames()];
 
-    /// <summary>ファイル名に使用できない文字が含まれているかを判定します。</summary>
-    /// <param name="name">判定する名前。</param>
-    /// <returns>使用できない文字が含まれる場合は true。</returns>
-    internal static bool ContainsInvalidFileNameChars(string name)
-        => name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0;
-
-    /// <summary>半角大文字に変換した際に "BUILT-IN" または "BUILTIN" が含まれるかを判定します。</summary>
-    /// <param name="name">判定する名前。</param>
-    /// <returns>含まれる場合は true。</returns>
-    /// <remarks>NFKC 正規化で全角英数字を半角へ変換し、ToUpperInvariant で大文字化した上で判定します（CA1308）。</remarks>
-    internal static bool ContainsBuiltInKeyword(string name)
-    {
-        var normalized = name.Normalize(NormalizationForm.FormKC).ToUpperInvariant();
-        return normalized.Contains("BUILT-IN", StringComparison.Ordinal) || normalized.Contains("BUILTIN", StringComparison.Ordinal);
-    }
 }

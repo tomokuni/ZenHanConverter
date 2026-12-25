@@ -1,4 +1,3 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 using System;
@@ -176,6 +175,14 @@ public sealed class ZenHanConvertItemTests : IDisposable
         _item.SelectedOption = null;
 
         Assert.Equal(before, _config.ConvertModeNumber);
+    }
+
+    [Fact]
+    internal void SelectedIndexは現在の設定値に対応するインデックスを返す()
+    {
+        _config.ConvertModeNumber = ZenHanMode.ToZen;
+
+        Assert.Equal(2, _item.SelectedIndex);
     }
 
     [Fact]

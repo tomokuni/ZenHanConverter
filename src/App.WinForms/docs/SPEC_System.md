@@ -46,11 +46,11 @@ UI フレームワークに **Windows Forms**（.NET 11）を使用します。
 - Windows Forms（`UseWindowsForms` / `net11.0-windows`）
 - CommunityToolkit.Mvvm（変換設定・ViewModel）
 - Microsoft.Extensions.Hosting（DI）
-- EsUtil.Feature.ZenHan.Core（変換ペア。`src/App.Core` のパッケージ参照経由）
+- EsUtil.Feature.ZenHan.Core（変換エンジンと変換ペア。`src/App.Core` 経由）
 
 ## 3. 共有コア
 
-`src/App.Core` は UI フレームワークに依存しない共有ライブラリです。モデル・変換ロジック・Win32 API・アイコンデータ・変換カテゴリ定義を提供し、
+`src/App.Core` は UI フレームワークに依存しない共有ライブラリです。設定モデル・変換設定の EsUtil への写像・Win32 API・アイコンデータ・変換カテゴリ定義を提供し、
 仕様は `../../App.Core/docs/SPEC_ExtFunc.md` と `../../App.Core/docs/SPEC_System.md` を参照してください。
 
 設定画面の ViewModel（`SettingsViewModel` など）は `src/App.Core.Presentation` が提供します。
@@ -96,7 +96,6 @@ WinUI 3 版と同じ方式です。単一 exe のサイズは .NET ランタイ�
 src/App.WinForms
 ├── Program.cs                   エントリポイント（DI 構築とメッセージループ開始）
 ├── Services/                    アプリ固有サービス
-│   ├── ClipboardService.cs      Win32 クリップボード + シーケンス番号ポーリング（IClipboardService 実装）
 │   ├── SynchronizationContextUiDispatcher.cs  UI スレッドへの委譲（IUiDispatcher 実装）
 │   ├── DependencyInjectionExtensions.cs
 │   ├── INavigationService.cs / NavigationService.cs
@@ -142,8 +141,6 @@ classDiagram
         +string? SelectedPresetName
     }
     class NavigationService
-    class ClipboardService
-    class IClipboardService
     class ITextConverter
     class CharConverter
 
@@ -162,7 +159,6 @@ classDiagram
     SettingsViewModel --> ZenHanConvertItem
     SettingsViewModel --> ReplacePairItem
     CharConverter ..|> ITextConverter
-    ClipboardService ..|> IClipboardService
 ```
 
 ## 6. コンポーネント構成
@@ -174,7 +170,7 @@ classDiagram
 | `MainWindowViewModel` | ナビゲーション項目の保持と画面解決の委譲、タイトルバーが参照する設定の公開 |
 | `HomeViewModel`（共有） | クリップボード変更の監視と自動変換、変換結果の書き戻し。実装は `App.Core.Presentation` |
 | `SettingsViewModel`（共有） | 8 カテゴリの変換設定、置換ルール、プリセット、JSON エクスポート/インポート |
-| `ClipboardService` | Win32 クリップボードの読み書きと `GetClipboardSequenceNumber` のポーリングによる変更検出 |
+| `IClipboardService` / `IClipboardChangeMonitor`（EsUtil Platform Core） | クリップボードの読み書きと変更監視。実装は `WinClipboard` と `PollingClipboardChangeMonitor` |
 | `SynchronizationContextUiDispatcher` | 捕捉した `SynchronizationContext` による `IUiDispatcher` の実装 |
 | `NavigationService` | タグからビューを解決し、インスタンスをキャッシュして再利用 |
 | `SectionStackPanel` | セクションを縦一列に配置し、内容に応じた縦スクロールを提供 |
@@ -189,7 +185,7 @@ classDiagram
 
 ```mermaid
 sequenceDiagram
-    participant Timer as ClipboardService(タイマー)
+    participant Timer as PollingClipboardChangeMonitor
     participant VM as HomeViewModel
     participant CB as クリップボード
     participant UI as HomeView
@@ -226,6 +222,7 @@ sequenceDiagram
 `FormBorderStyle=None` として装飾をアプリが描画します。
 
 - 操作系コントロールは左から「ナビゲーション開閉（☰）→ アプリ名 → クリップボード変換スイッチ + ラベル → プリセット選択」、右端に「最小化 / 最大化・復元 / 閉じる」を配置します。
+- ナビゲーション開閉ボタンとアプリ名の間に16 DIPの共有 `TextFont` アイコンを配置し、ウィンドウアイコンとタスクバーアイコンも同じSVGから生成します。
 - プリセット選択の幅は固定値ではなく、項目（プリセット名）の文字幅から求めます（最小 120／最大 300 論理ピクセル、文字幅には矢印・余白分の 32 を加算）。
   プリセットの増減で必要な幅が変わるため、一覧の変更時に配置をやり直します。
 - スイッチとラベルは詰めて並べます。スイッチは自前描画のため、トラックの外側（四隅）を背景で塗りつぶして残像を防ぎます。
@@ -238,7 +235,7 @@ sequenceDiagram
 
 | 操作 | 担当 | 実装 |
 | --- | --- | --- |
-| 移動 | タイトルバーの余白 | マウス押下で `WM_NCLBUTTONDOWN` を `HTCAPTION` 付きで送り、OS のドラッグ操作を開始する（`WindowChrome.BeginDrag`） |
+| 移動 | タイトルバーの余白 | マウス押下で `WM_NCLBUTTONDOWN` を `HTCAPTION` 付きで送り、OS のドラッグ操作を開始する（`WinWindowDrag.BeginDrag`。`EsUtil.Platform.Core`） |
 | 最大化/復元 | タイトルバーの余白 | ダブルクリックで `WindowState` を切り替える |
 | リサイズ | フォームが所有する外周 | `Padding` で枠の太さ分を確保し、`WM_NCHITTEST` に `HTLEFT` 等を返す |
 
@@ -253,7 +250,7 @@ sequenceDiagram
 
 - 上下のペインは `TableLayoutPanel` の割合（`SizeType.Percent`）で保持し、間に分割バー（`SizeType.Absolute`）を置きます。
 - 比率を割合で保持するため、**ウィンドウの高さが変化しても上下の比率が維持されます**。
-- 分割バーのドラッグ量は Core の `SplitLayout.RatioFromDrag` で比率へ換算し、上下限（0.1〜0.9）で補正します。
+- 分割バーのドラッグ量は Presentation の `SplitLayout.RatioFromDrag` で比率へ換算し、上下限（0.1〜0.9）で補正します。
 - 分割バーは 1px の区切り線のみを描き、残りの領域をドラッグの当たり判定に使用します（カーソルは上下方向のリサイズ）。
 
 ## 11. 設定画面
@@ -283,8 +280,8 @@ sequenceDiagram
 
 ## 12. アイコンアセット
 
-- アイコン形状は Core の `FluentIconData`（SVG のパスデータ）を唯一の定義元とし、MewUI 版・WinUI 3 版・Avalonia UI 版と共有します。
-- GDI+ には SVG のパーサが無いため、解析は EsUtil の `SvgPathParser`（`EsUtil.Platform.Core`）が行い、GDI+ の `GraphicsPath` への変換は `EsUtil.Ui.WinForms.Interop` の `SvgPathInterop` が行います（本アプリは解析を複製しません）。
+- アイコン形状は Core の `FluentIconData`（SVG のパスデータ。読み込みは `EsUtil.Platform.Core` の `SvgIconSource`）を唯一の定義元とし、MewUI 版・WinUI 3 版・Avalonia UI 版と共有します。
+- GDI+ には SVG のパーサが無いため、解析と GDI+ の `GraphicsPath` への変換は `EsUtil.Ui.WinForms.Interop` の `SvgPathInterop` が行います（内部で `EsUtil.Platform.Core` の `SvgPathParser` を使用します。本アプリは解析を複製しません）。
 - 塗りつぶし規則は nonzero（`FillMode.Winding`）です。SVG の既定どおり交差の向きで抜き（歯車のリング・中央の輪）を表します。
 - 生成は初回アクセスのみで、アイコンは 2 種・サイズ固定のためキャッシュは自然に上限 2 件となります。
 
@@ -303,7 +300,7 @@ sequenceDiagram
 
 ## 15. クリップボード変換
 
-- 変更検出は `System.Windows.Forms.Timer`（250ms）で `GetClipboardSequenceNumber` をポーリングし、Core の `ClipboardChangeDetector` に判定を委譲します。
+- 変更検出は `System.Windows.Forms.Timer`（250ms）で `GetClipboardSequenceNumber` をポーリングし、`EsUtil.Platform.Core` の `WinClipboardChangeDetector` に判定を委譲します。
 - タイマーは UI スレッドで動くため `ContentChanged` は常に UI スレッドで発行されます。共有の `HomeViewModel` は `IUiDispatcher` を通じて UI スレッドへ処理を戻します（本アプリの実装は `SynchronizationContextUiDispatcher`）。
 - 読み書きは `EsUtil.Platform.Core` の `WinClipboard` へ委譲し、書き込めない場合は何もせず動作を継続します。
 
@@ -323,7 +320,7 @@ sequenceDiagram
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
+| プロジェクト | `ZenHanConverter.App.Core` | 設定モデル・変換設定の EsUtil への写像・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
 | パッケージ | `EsUtil.Ui.WinForms.Interop` | SVG パスデータの解析と GDI+ への変換 |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |

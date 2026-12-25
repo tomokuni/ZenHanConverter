@@ -51,11 +51,11 @@ UI フレームワークとして Avalonia UI（クロスプラットフォー�
 - AvaloniaUI.DiagnosticsSupport（Debug 構成のみ。廃止された `Avalonia.Diagnostics` は使用しません）
 - CommunityToolkit.Mvvm（変換設定・ViewModel）
 - Microsoft.Extensions.Hosting（DI）
-- EsUtil.Feature.ZenHan.Core（変換ペア。`src/App.Core` のパッケージ参照経由）
+- EsUtil.Feature.ZenHan.Core（変換エンジンと変換ペア。`src/App.Core` 経由）
 
 ## 3. 共有コア
 
-`src/App.Core` は UI に依存しない共有ライブラリです。モデル・変換ロジック・Win32 API・アイコンデータ・変換カテゴリ定義を提供し、
+`src/App.Core` は UI に依存しない共有ライブラリです。設定モデル・変換設定の EsUtil への写像・Win32 API・アイコンデータ・変換カテゴリ定義を提供し、
 仕様は `../../App.Core/docs/SPEC_ExtFunc.md` と `../../App.Core/docs/SPEC_System.md` を参照してください。
 
 Avalonia アプリは `src/App.Core` と `src/App.Core.Presentation` のみを参照し、`src/App.MewUI` / `src/App.WinUI3` / `src/App.WinForms` とは相互依存しません。
@@ -129,7 +129,6 @@ src/App.AvaloniaUI
 │   └── FluentIcons.cs        Core のパスデータからアイコン形状を生成
 ├── Services/
 │   ├── AvaloniaUiDispatcher.cs
-│   ├── ClipboardService.cs
 │   ├── INavigationService.cs
 │   ├── NavigationService.cs
 │   └── DependencyInjectionExtensions.cs
@@ -144,14 +143,14 @@ src/App.AvaloniaUI
 │   ├── MessageDialog.axaml(.cs)
 │   └── Controls/
 │       └── CategorySection.axaml(.cs)
-└── (変換カテゴリ定義は src/App.Core/Models/SegmentDefinitions、ウィンドウ位置補正は src/App.Core/Helpers/WindowPlacement が所有)
+└── (変換カテゴリ定義は src/App.Core.Presentation/ViewModels/SegmentDefinitions、ウィンドウ位置補正は EsUtil.Platform.Core の EsWindowPlacementMath が所有)
 ```
 
 ## 6. コンポーネント構成
 
 | コンポーネント | 責務 |
 | --- | --- |
-| `ClipboardService` | クリップボード読み書き・変更監視（ポーリング）。Win32 P/Invoke は Core.Native、変更検出は Core.Logic の ClipboardChangeDetector へ委譲 |
+| `IClipboardService` / `IClipboardChangeMonitor`（EsUtil Platform Core） | クリップボードの読み書きと変更監視。実装は `WinClipboard` と `PollingClipboardChangeMonitor` |
 | `AvaloniaUiDispatcher` | `Dispatcher.UIThread` を用いた `IUiDispatcher` の実装（共有の `HomeViewModel` が UI スレッドへ処理を戻すための境界） |
 | `INavigationService` / `NavigationService` | タグからビューを解決し、キャッシュして再利用。事前生成（PreloadView）にも対応 |
 | `MainWindowViewModel` | ナビゲーション項目と選択状態の保持、選択項目に対応する画面の解決、タイトルバーが参照する設定の公開 |
@@ -168,7 +167,7 @@ src/App.AvaloniaUI
 ```mermaid
 sequenceDiagram
     participant App as 任意アプリ
-    participant CB as ClipboardService
+    participant CB as IClipboardService
     participant VM as HomeViewModel
     participant CC as CharConverter
     participant CLIP as Win32 クリップボード
@@ -214,6 +213,7 @@ sequenceDiagram
 | 外周の各辺・各角（8 個の `Border`） | `ResizeN` / `ResizeS` / `ResizeE` / `ResizeW` / `ResizeNE` / `ResizeNW` / `ResizeSE` / `ResizeSW` | リサイズ |
 
 - タイトルバーの高さは 36 DIP、境界は `Grid` の行定義で確保します。
+- タイトルバーの左端では、アプリ名の前に共有の `TextFont` アイコンを16 DIPで表示します。タスクバーとウィンドウアイコンも同じSVGから生成します。
 - 操作系コントロールを含む領域に `User` を指定しない場合、タイトルバー（ドラッグ領域）が入力を横取りし、
   スイッチやコンボボックスが反応しません。
 - ウィンドウ操作ボタンは自前の `Click` ハンドラーで `WindowState` と `Close` を操作します。
@@ -226,7 +226,7 @@ sequenceDiagram
 
 - 上下のペインは `Grid` の行の重み（`*`）で保持し、間に `Auto` 行の分割バーを置きます。
 - 比率を重みで保持するため、**ウィンドウの高さが変化しても上下の比率が維持されます**。
-- 分割バーは `Thumb` の `DragDelta` でドラッグ量を受け取り、Core の `SplitLayout.RatioFromDrag` で比率へ換算して上下限（0.1〜0.9）で補正します。
+- 分割バーは `Thumb` の `DragDelta` でドラッグ量を受け取り、Presentation の `SplitLayout.RatioFromDrag` で比率へ換算して上下限（0.1〜0.9）で補正します。
 - 分割バーは 1px の区切り線を中央に描き、残りの領域をドラッグの当たり判定に使用します（背景を `Transparent` にしてヒットテスト可能にします）。
 
 ## 11. 設定画面
@@ -268,8 +268,8 @@ sequenceDiagram
 ## 12. アイコンアセット
 
 使用するアイコンの形状は SVG ファイル（Fluent Icons 24px regular）を唯一の定義元とし、パスデータの二重管理を排除します。
-SVG は `src/App.Core/Icons` が埋め込みリソースとして所有し、`EsUtil.ZenHanConverter.App.Core.Icons.FluentIconData` が初回アクセス時に
-ファイル名一致で読み込み、パスデータ（d 属性の値）を抽出して保持します。
+SVG は `src/App.Core/Icons` が埋め込みリソースとして所有し、`EsUtil.ZenHanConverter.App.Core.Icons.FluentIconData` が `EsUtil.Platform.Core` の `SvgIconSource` を通じて
+初回アクセス時にパスデータ（d 属性の値）を抽出して保持します。
 Avalonia 側の `FluentIcons` がそのパスデータを `Geometry.Parse` でベクター形状へ変換して保持します。
 アイコンデータを Core に置くことで 3 つの UI で同じアイコン形状を利用できます。
 
@@ -314,7 +314,7 @@ Avalonia 側の `FluentIcons` がそのパスデータを `Geometry.Parse` で�
 
 処理フロー:
 
-1. `ClipboardService.ContentChanged`（UI スレッド）を受信
+1. `PollingClipboardChangeMonitor.Changed` を `IUiDispatcher`経由でUIスレッドへ委譲して受信
 2. `SemaphoreSlim` で排他制御（取得できない場合はスキップ）
 3. クリップボードからテキスト取得
 4. `BeforeText` 更新（変更通知により `ConvertedText` が自動更新）
@@ -361,7 +361,7 @@ src/App.AvaloniaUI/uitests/
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
+| プロジェクト | `ZenHanConverter.App.Core` | 設定モデル・変換設定の EsUtil への写像・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
 | パッケージ | `Avalonia` / `Avalonia.Desktop` / `Avalonia.Themes.Fluent` / `Avalonia.Fonts.Inter` | UI フレームワーク・テーマ・フォント |
 | パッケージ | `AvaloniaUI.DiagnosticsSupport` | 開発用の診断サポート（Release の配布物には含めない） |

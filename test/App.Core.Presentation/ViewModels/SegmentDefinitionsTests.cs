@@ -1,10 +1,9 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
-using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 using System;
 using System.Linq;
 using Xunit;
 
-namespace EsUtil.ZenHanConverter.Tests.App.Core.Models;
+namespace EsUtil.ZenHanConverter.Tests.App.Core.Presentation.ViewModels;
 
 /// <summary><see cref="SegmentDefinitions"/> の定義内容を検証します。</summary>
 public sealed class SegmentDefinitionsTests
@@ -118,9 +117,9 @@ public sealed class SegmentDefinitionsTests
     {
         var config = TestHelper.CreateDefaultConfig();
 
-        SegmentDefinitions.KanaDefs[0].Mode.Set(config, ZenHanKanaMode.ToZenKata);
+        SegmentDefinitions.KanaDefs[0].Mode.Set(config, ZenHanKanaMode.ToZenKatakana);
 
-        Assert.Equal(ZenHanKanaMode.ToZenKata, config.ConvertModeKanaHan);
+        Assert.Equal(ZenHanKanaMode.ToZenKatakana, config.ConvertModeKanaHan);
     }
 
     [Fact]

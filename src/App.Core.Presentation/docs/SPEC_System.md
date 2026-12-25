@@ -27,7 +27,7 @@ UI フレームワークの型を一切参照せず、`src/App.Core` と `Commun
 
 - .NET 11
 - CommunityToolkit.Mvvm（`ObservableObject` / `[ObservableProperty]` / `[RelayCommand]`）
-- `src/App.Core`（モデル・変換ロジック・カテゴリ定義）
+- `src/App.Core`（設定モデル・変換設定の EsUtil への写像・カテゴリ定義）
 
 ## 3. 位置づけ
 
@@ -44,14 +44,16 @@ UI フレームワークの型を一切参照せず、`src/App.Core` と `Commun
 │ Presentation 層（本プロジェクト・UI フレームワーク非依存）    │
 │   HomeViewModel（IUiDispatcher 経由で UI スレッドへ委譲）     │
 │   SettingsViewModel / ZenHanConvertItem / SegmentOption       │
+│   SegmentItem / SegmentDefine / SegmentDefinitions            │
 │   ReplacePairItem / PresetEditDialogViewModel                 │
+│   SplitLayout / SegmentLabelLayout                            │
 │   HomeDisplayText（共有する表示文言）                         │
 └───────────────────────────┬──────────────────────────────────┘
                             │ 一方向依存（参照のみ）
 ┌───────────────────────────▼──────────────────────────────────┐
 │ Core 層（UI フレームワーク非依存）                            │
-│   ConvertConfig / SegmentDefinitions / CharConverter          │
-│   WindowPlacement / ScreenVisibleArea / CharConverter ほか    │
+│   ConvertConfig / CharConverter                              │
+│   ScreenVisibleArea / FluentIconData ほか                     │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -103,7 +105,9 @@ classDiagram
     }
     class ConvertConfig
     class SegmentDefinitions
-    class ReplacePair
+    class ZenHanReplacementRule {
+        <<readonly record struct>>
+    }
 
     SettingsViewModel --> ZenHanConvertItem : 生成
     SettingsViewModel --> ReplacePairItem : 監視
@@ -112,8 +116,8 @@ classDiagram
     PresetEditDialogViewModel --> SettingsViewModel : 保存・削除を委譲
     ZenHanConvertItem --> SegmentOption : 生成
     ZenHanConvertItem --> ConvertConfig : 選択値を反映
-    ReplacePairItem --> ReplacePair : 変換
-    ReplacePairItem ..> ReplacePair : 検証を委譲
+    ReplacePairItem --> ZenHanReplacementRule : 変換
+    ReplacePairItem ..> ZenHanReplacementRule : 正規表現の検証を委譲
 ```
 
 ## 5. コンポーネント構成
@@ -124,8 +128,11 @@ classDiagram
 | `SettingsViewModel` | 8 カテゴリの変換設定、置換ルール、プリセット、JSON 入出力の状態を保持し、`ConvertConfig` と同期する |
 | `ZenHanConvertItem` | 1 つの変換設定に対応する表示項目。排他選択の確定を単一所有する |
 | `SegmentOption` | 排他選択の表示状態のみを持つ（設定値は持たない） |
+| `SegmentItem` / `SegmentDefine` | セグメント選択肢と1変換項目の表示定義を保持する |
+| `SegmentDefinitions` | 8カテゴリのセグメント表示定義を一括提供する |
 | `ReplacePairItem` | 置換ルール 1 行の編集値と検証結果を保持する |
 | `PresetEditDialogViewModel` | プリセット名の検証と保存・削除の可否を判断する |
+| `SplitLayout` | 分割比率の上下限・上下重量・ドラッグ換算を行う |
 | `HomeDisplayText` | ホーム画面が共有する表示文言の単一所有元 |
 
 ## 6. 排他選択の同期
@@ -175,7 +182,7 @@ sequenceDiagram
     Item->>VM: PropertyChanged
     VM->>Item: Validate()
     Note right of VM: エラーメッセージ自身の変更では<br/>再検証しない（無限ループ防止）
-    VM->>Config: 有効な行のみを ReplacePairs へ反映
+    VM->>Config: 有効な行のみを EsUtil の ReplacePairs へ反映
     Item->>UI: ErrorMessage の変更通知（バインドで表示）
 ```
 
@@ -220,7 +227,7 @@ test/App.Core.Presentation
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
+| プロジェクト | `ZenHanConverter.App.Core` | 設定モデル・変換設定の EsUtil への写像・共通基盤 |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
 
 - 依存の版は `Directory.Packages.props` が単一所有し、復元は `packages.lock.json` で固定します（`.github/CONTRIBUTING.md`）。

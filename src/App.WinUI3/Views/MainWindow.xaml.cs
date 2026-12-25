@@ -1,14 +1,16 @@
 using EsUtil.ZenHanConverter.App.WinUI3.Helpers;
 using EsUtil.ZenHanConverter.App.WinUI3.ViewModels;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Native.Win;
+using EsUtil.Platform.Core.Window;
 using EsUtil.ZenHanConverter.App.Core.Helpers;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Native;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System.Linq;
-using System.Runtime.InteropServices;
 using Windows.Graphics;
 
 namespace EsUtil.ZenHanConverter.App.WinUI3.Views;
@@ -18,7 +20,7 @@ namespace EsUtil.ZenHanConverter.App.WinUI3.Views;
 /// 特徴: <br/>
 /// - アクティブ化時に AppSetting のウィンドウサイズと位置を復元<br/>
 /// - クローズ時に現在のウィンドウサイズと位置を AppSetting に保存<br/>
-/// - 保存位置が表示領域外の場合は Core の WindowPlacement で見える位置へ補正<br/>
+/// - 保存位置が表示領域外の場合は <see cref="EsWindowPlacementMath"/> で見える位置へ補正<br/>
 /// - プリセット選択はタイトルバーが単一所有（SettingsViewModel.SelectedPresetName に同期）<br/>
 /// - MicaBackdrop による高速な背景レンダリング<br/>
 /// - タイトルバーの拡張（ExtendsContentIntoTitleBar）</remarks>
@@ -53,6 +55,12 @@ public sealed partial class MainWindow : Window
         this.ViewModel = viewModel;
         this.AppSetting = appSetting;
         _settingsViewModel = settingsViewModel;
+
+        AppIconImage.Source = FluentIcons.TextFont;
+        if (WindowIconFile.Ensure() is { Length: > 0 } iconPath)
+        {
+            AppWindow?.SetIcon(iconPath);
+        }
 
         ApplyNavigationIcons();
         BindPresetSelector();
@@ -119,10 +127,10 @@ public sealed partial class MainWindow : Window
     /// 設定項目は NavigationView が自動生成するため、SettingsItem を取得して設定します。</remarks>
     private void ApplyNavigationIcons()
     {
-        HomeNavItem.Icon = new PathIcon { Data = FluentIcons.ConvertRange };
+        HomeNavItem.Icon = new ImageIcon { Source = FluentIcons.ConvertRange };
 
         if (navigationView.SettingsItem is NavigationViewItem settingsItem)
-            settingsItem.Icon = new PathIcon { Data = FluentIcons.Settings };
+            settingsItem.Icon = new ImageIcon { Source = FluentIcons.Settings };
     }
 
     /// <summary>ペイン下端の UI 名とアプリの版を設定します。</summary>
@@ -149,9 +157,9 @@ public sealed partial class MainWindow : Window
 
         var target = ScreenVisibleArea.Clamp(
             new EsPoint(savedX, savedY), new EsSize(AppSetting.WindowWidth, AppSetting.WindowHeight), dpiScale);
-        AppWindow.Move(new PointInt32(
+        AppWindow.Move(new EsPointInt(
             ScreenVisibleArea.ToPhysical(target.X, dpiScale),
-            ScreenVisibleArea.ToPhysical(target.Y, dpiScale)));
+            ScreenVisibleArea.ToPhysical(target.Y, dpiScale)).ToPointInt32());
     }
 
     /// <summary>ウィンドウクローズ時に現在のサイズと位置を AppSetting に保存します。</summary>
@@ -176,22 +184,10 @@ public sealed partial class MainWindow : Window
         this.NavigationView.IsPaneOpen = !this.NavigationView.IsPaneOpen;
     }
 
-    /// <summary>指定されたウィンドウハンドルの DPI 値を取得します（Win32 API）。</summary>
-    /// <param name="hwnd">ウィンドウハンドル</param>
-    /// <returns>DPI 値（例: 96, 120, 144）</returns>
-    // LibraryImport（ソース生成）を使う。 DllImport は SYSLIB1054（LibraryImport を使うこと）を出すため、
-    // 抑止ではなく生成側へ寄せる（csproj の AllowUnsafeBlocks=true で生成コードを受け入れている）。
-    [LibraryImport("User32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static partial int GetDpiForWindow(nint hwnd);
-
     /// <summary>指定されたウィンドウの DPI スケールを取得します。</summary>
     /// <param name="window">DPI スケールを取得するウィンドウ</param>
     /// <returns>DPI スケール値（例: 1.0, 1.25, 1.5）</returns>
+    /// <remarks>DPI の照会（<c>GetDpiForWindow</c>）は EsUtil の <see cref="WinWindowDpi"/> が単一所有する。</remarks>
     public static double GetWindowDpiScale(Window window)
-    {
-        nint windowHandle = WinRT.Interop.WindowNative.GetWindowHandle(window);
-        if (windowHandle == 0) return 1.0;
-        return GetDpiForWindow(windowHandle) / 96D;
-    }
+        => WinWindowDpi.GetScaling(window.ToEsPlatformHandle());
 }

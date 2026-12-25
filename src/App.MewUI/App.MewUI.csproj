@@ -24,6 +24,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <!-- マルチカラム配置の計算は UI 非依存の EsUtil.Feature.ColumnPacking.Core へ委譲する -->
     <PackageReference Include="EsUtil.Feature.ColumnPacking.Core" />
+    <PackageReference Include="EsUtil.Ui.MewUI.Interop" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
 

@@ -11,6 +11,7 @@
     },
     {
       "label": "ビルド（App.AvaloniaUI）",
+      "detail": "デバッグ実行の起動前タスク。 増分ビルド（dotnet build の既定）で実施する",
       "type": "shell",
       "command": "dotnet build src/App.AvaloniaUI/App.AvaloniaUI.csproj",
       "group": "build",
@@ -18,6 +19,7 @@
     },
     {
       "label": "ビルド（App.MewUI）",
+      "detail": "デバッグ実行の起動前タスク。 増分ビルド（dotnet build の既定）で実施する",
       "type": "shell",
       "command": "dotnet build src/App.MewUI/App.MewUI.csproj",
       "group": "build",
@@ -25,6 +27,7 @@
     },
     {
       "label": "ビルド（App.WinForms）",
+      "detail": "デバッグ実行の起動前タスク。 増分ビルド（dotnet build の既定）で実施する",
       "type": "shell",
       "command": "dotnet build src/App.WinForms/App.WinForms.csproj",
       "group": "build",
@@ -32,6 +35,7 @@
     },
     {
       "label": "ビルド（App.WinUI3）",
+      "detail": "デバッグ実行の起動前タスク。 増分ビルド（dotnet build の既定）で実施する",
       "type": "shell",
       "command": "dotnet build src/App.WinUI3/App.WinUI3.csproj",
       "group": "build",

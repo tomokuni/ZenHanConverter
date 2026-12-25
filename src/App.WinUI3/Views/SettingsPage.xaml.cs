@@ -1,13 +1,11 @@
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
 
@@ -168,9 +166,7 @@ public sealed partial class SettingsPage : Page
         };
 
         // 組込みプリセットを除いたユーザープリセットのみをリスト
-        var userPresets = ViewModel.PresetNames
-            .Where(n => !ConvertConfig.IsBuiltInPreset(n))
-            .ToList();
+        var userPresets = ConvertConfig.GetUserPresetNames().ToList();
         foreach (var name in userPresets)
             comboBox.Items.Add(name);
 
@@ -201,20 +197,40 @@ public sealed partial class SettingsPage : Page
         panel.Children.Add(validationText);
         panel.Children.Add(buttonPanel);
 
-        // バリデーションを実行する共通処理
-        void Validate() => ValidatePresetName(comboBox, validationText, saveButton, deleteButton, userPresets);
+        var dialogViewModel = new PresetEditDialogViewModel(ViewModel);
+
+        void SyncValidation()
+        {
+            dialogViewModel.PresetName = comboBox.Text?.Trim() ?? string.Empty;
+            validationText.Text = dialogViewModel.ErrorMessage ?? string.Empty;
+            validationText.Visibility = string.IsNullOrEmpty(dialogViewModel.ErrorMessage)
+                ? Visibility.Collapsed
+                : Visibility.Visible;
+            saveButton.IsEnabled = dialogViewModel.CanSave;
+            deleteButton.IsEnabled = dialogViewModel.CanDelete;
+        }
+
+        dialogViewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(PresetEditDialogViewModel.ErrorMessage)
+                or nameof(PresetEditDialogViewModel.CanSave)
+                or nameof(PresetEditDialogViewModel.CanDelete))
+            {
+                SyncValidation();
+            }
+        };
 
         // 選択変更時のバリデーション
-        comboBox.SelectionChanged += (_, _) => Validate();
+        comboBox.SelectionChanged += (_, _) => SyncValidation();
 
         // フォーカス喪失時のバリデーション
-        comboBox.LostFocus += (_, _) => Validate();
+        comboBox.LostFocus += (_, _) => SyncValidation();
 
         // 内容が変化したときのリアルタイムバリデーション
         comboBox.Loaded += (_, _) =>
         {
             if (FindInnerTextBox(comboBox) is { } innerTextBox)
-                innerTextBox.TextChanged += (_, _) => Validate();
+                innerTextBox.TextChanged += (_, _) => SyncValidation();
         };
 
         // 初期状態：何も選択されていないので保存/削除は無効
@@ -227,6 +243,9 @@ public sealed partial class SettingsPage : Page
             Content = panel,
             XamlRoot = this.XamlRoot,
         };
+        dialogViewModel.SetCloseAction(dialog.Hide);
+
+        SyncValidation();
 
         // 閉じるボタン
         closeButton.Click += (_, _) => dialog.Hide();
@@ -234,21 +253,13 @@ public sealed partial class SettingsPage : Page
         // 保存ボタン
         saveButton.Click += (_, _) =>
         {
-            var name = comboBox.Text?.Trim();
-            if (string.IsNullOrEmpty(name)) return;
-
-            dialog.Hide();
-            ViewModel.SavePreset(name);
+            dialogViewModel.SaveCommand.Execute(null);
         };
 
         // 削除ボタン
         deleteButton.Click += (_, _) =>
         {
-            var name = comboBox.Text?.Trim();
-            if (string.IsNullOrEmpty(name)) return;
-
-            dialog.Hide();
-            ViewModel.DeletePreset(name);
+            dialogViewModel.DeleteCommand.Execute(null);
         };
 
         await dialog.ShowAsync();
@@ -257,76 +268,6 @@ public sealed partial class SettingsPage : Page
         ViewModel.RefreshPresets();
     }
 
-    /// <summary>プリセット名のバリデーションを行い、UI の表示とボタン状態を更新します。</summary>
-    /// <param name="comboBox">編集可能な ComboBox</param>
-    /// <param name="validationText">バリデーションメッセージ表示用 TextBlock</param>
-    /// <param name="saveButton">保存ボタン</param>
-    /// <param name="deleteButton">削除ボタン</param>
-    /// <param name="userPresets">ユーザープリセット名の一覧</param>
-    private static void ValidatePresetName(ComboBox comboBox, TextBlock validationText,
-        Button saveButton, Button deleteButton, List<string> userPresets)
-    {
-        var text = comboBox.Text?.Trim();
-        if (string.IsNullOrEmpty(text))
-        {
-            validationText.Text = string.Empty;
-            validationText.Visibility = Visibility.Collapsed;
-            saveButton.IsEnabled = false;
-            deleteButton.IsEnabled = false;
-        }
-        else if (ConvertConfig.IsBuiltInPreset(text))
-        {
-            validationText.Text = "組込みプリセットです。";
-            validationText.Visibility = Visibility.Visible;
-            saveButton.IsEnabled = false;
-            deleteButton.IsEnabled = false;
-        }
-        else if (ContainsInvalidFileNameChars(text))
-        {
-            validationText.Text = "使用できない文字が含まれます。";
-            validationText.Visibility = Visibility.Visible;
-            saveButton.IsEnabled = false;
-            deleteButton.IsEnabled = userPresets.Contains(text, StringComparer.Ordinal);
-        }
-        else if (ContainsBuiltInKeyword(text))
-        {
-            validationText.Text = "built-in または builtin は使用できません。";
-            validationText.Visibility = Visibility.Visible;
-            saveButton.IsEnabled = false;
-            deleteButton.IsEnabled = userPresets.Contains(text, StringComparer.Ordinal);
-        }
-        else if (userPresets.Contains(text, StringComparer.Ordinal))
-        {
-            validationText.Text = "既に存在します。";
-            validationText.Visibility = Visibility.Visible;
-            saveButton.IsEnabled = true;
-            deleteButton.IsEnabled = true;
-        }
-        else
-        {
-            validationText.Text = string.Empty;
-            validationText.Visibility = Visibility.Collapsed;
-            saveButton.IsEnabled = true;
-            deleteButton.IsEnabled = false;
-        }
-    }
-
-    /// <summary>ファイル名に使用できない文字が含まれているかを判定します。</summary>
-    /// <param name="name">チェックする文字列</param>
-    /// <returns>使用できない文字が含まれる場合は true</returns>
-    /// <remarks>Windows のファイル名に使用できない文字（\/:*?"&lt;&gt;|）をチェックします。</remarks>
-    internal static bool ContainsInvalidFileNameChars(string name)
-        => name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0;
-
-    /// <summary>文字列を半角小文字に変換した際に "built-in" または "builtin" が含まれるかを判定します。</summary>
-    /// <param name="name">チェックする文字列</param>
-    /// <returns>含まれる場合は true</returns>
-    /// <remarks>NFKC 正規化で全角英数字を半角に変換し、ToLowerInvariant で小文字化した上で判定します。</remarks>
-    internal static bool ContainsBuiltInKeyword(string name)
-    {
-        var normalized = name.Normalize(NormalizationForm.FormKC).ToUpperInvariant();
-        return normalized.Contains("BUILT-IN", StringComparison.Ordinal) || normalized.Contains("BUILTIN", StringComparison.Ordinal);
-    }
 
     /// <summary>ComboBox のコントロールテンプレート内部にある TextBox を検索します。</summary>
     /// <param name="comboBox">編集可能な ComboBox</param>
@@ -360,6 +301,6 @@ public sealed partial class SettingsPage : Page
     private static nint GetWindowHandle()
     {
         var mainWindow = App.GetService<MainWindow>();
-        return WindowNative.GetWindowHandle(mainWindow);
+        return mainWindow.ToEsPlatformHandle().Handle;
     }
 }

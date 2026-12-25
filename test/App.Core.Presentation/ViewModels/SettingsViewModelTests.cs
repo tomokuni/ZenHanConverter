@@ -1,5 +1,5 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.Feature.ZenHan;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -100,7 +100,7 @@ public sealed class SettingsViewModelTests : IDisposable
     {
         var config = TestHelper.CreateDefaultConfig();
         config.AutoSaveFileName = Path.Combine(_tempDirectory, "Settings.json");
-        config.ReplacePairs = [new ReplacePair("abc", "xyz", IsRegex: true)];
+        config.ReplacePairs = [new ZenHanReplacementRule("abc", "xyz", IsRegex: true)];
 
         var viewModel = new SettingsViewModel(config);
 
@@ -234,7 +234,7 @@ public sealed class SettingsViewModelTests : IDisposable
     [Fact]
     internal void ReloadReplaceItemsFromConfig_設定から再構築する()
     {
-        _config.ReplacePairs = [new ReplacePair("abc", "xyz", IsRegex: true)];
+        _config.ReplacePairs = [new ZenHanReplacementRule("abc", "xyz", IsRegex: true)];
 
         _viewModel.ReloadReplaceItemsFromConfig();
 
@@ -246,7 +246,7 @@ public sealed class SettingsViewModelTests : IDisposable
     [Fact]
     internal void ReloadReplaceItemsFromConfig_再構築後も編集が設定へ反映される()
     {
-        _config.ReplacePairs = [new ReplacePair("abc", "xyz")];
+        _config.ReplacePairs = [new ZenHanReplacementRule("abc", "xyz")];
         _viewModel.ReloadReplaceItemsFromConfig();
 
         _viewModel.ReplaceItems[0].Search = "abc2";
@@ -270,7 +270,7 @@ public sealed class SettingsViewModelTests : IDisposable
 
         Assert.Equal(ZenHanMode.ToHan, _config.ConvertModeNumber);
         Assert.Equal(ZenHanMode.ToHan, _config.ConvertModeAlphabet);
-        Assert.Equal(ZenHanKanaMode.ToZenKata, _config.ConvertModeKanaHan);
+        Assert.Equal(ZenHanKanaMode.ToZenKatakana, _config.ConvertModeKanaHan);
         Assert.Equal(ConvertConfig.BuiltInPresetAlphanumericHanKanaZen, _viewModel.SelectedPresetName);
     }
 
@@ -298,7 +298,7 @@ public sealed class SettingsViewModelTests : IDisposable
         _viewModel.LoadPreset(ConvertConfig.BuiltInPresetAccountingPower);
 
         Assert.Equal(ZenHanMode.ToZen, _config.ConvertModeSymbolExclamation);
-        Assert.Equal(ZenHanKanaMode.ToZenKata, _config.ConvertModeKanaHan);
+        Assert.Equal(ZenHanKanaMode.ToZenKatakana, _config.ConvertModeKanaHan);
         Assert.Equal(ZenHanEtcSpecial.ToHanSpace, _config.ConvertModeEtcNewline);
     }
 
@@ -343,7 +343,7 @@ public sealed class SettingsViewModelTests : IDisposable
     {
         var source = TestHelper.CreateDefaultConfig();
         source.ConvertModeNumber = ZenHanMode.ToZen;
-        source.ReplacePairs = [new ReplacePair("abc", "xyz")];
+        source.ReplacePairs = [new ZenHanReplacementRule("abc", "xyz")];
         var file = Path.Combine(_tempDirectory, "import.json");
         source.ExportToFile(file);
 

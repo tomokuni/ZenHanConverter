@@ -1,4 +1,3 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Collections.Frozen;
@@ -7,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using EsUtil.Feature.ZenHan;
 
 namespace EsUtil.ZenHanConverter.App.Core.Models;
 
@@ -41,7 +41,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
 
     /// <summary>全モードプロパティの型安全なアクセサ定義（Canonical Source）。</summary>
     /// <remarks>ConvertConfig の各モードプロパティへアクセスする Get/Set デリゲートを一元管理します。<br/>
-    /// SegmentDefinitions はこの定義を直接参照することで、プロパティ名文字列による実行時名前解決を避けます（NativeAOT 互換）。<br/>
+    /// Presentation の SegmentDefinitions はこの定義を直接参照することで、プロパティ名文字列による実行時名前解決を避けます（NativeAOT 互換）。<br/>
     /// All はコピー・比較・全角設定の一括適用に使用する全定義の集合です。</remarks>
     public static class Mode
     {
@@ -205,7 +205,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
     public partial bool IsZenHanEnabled { get; set; }
 
     /// <summary>数字（0-9）の変換モードを取得または設定します。</summary>
-    /// <remarks>全角数字「１２３」と半角数字「123」の相互変換方向を指定します。CharConverter の SymbolMap で参照されます。</remarks>
+    /// <remarks>全角数字「１２３」と半角数字「123」の相互変換方向を指定します。CharConverter が変換エンジンの設定へ写します。</remarks>
     [ObservableProperty]
     public partial ZenHanMode ConvertModeNumber { get; set; } = ZenHanMode.None;
 
@@ -215,7 +215,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
     public partial ZenHanMode ConvertModeAlphabet { get; set; } = ZenHanMode.None;
 
     /// <summary>丸括弧（）の変換モードを取得または設定します。</summary>
-    /// <remarks>全角括弧「（）」と半角括弧「()」の相互変換方向を指定します。CharConverter では IsPair=true として左右同時に処理されます。</remarks>
+    /// <remarks>全角括弧「（）」と半角括弧「()」の相互変換方向を指定します。左右の括弧をまとめて同じ方向へ変換します。</remarks>
     [ObservableProperty]
     public partial ZenHanMode ConvertModeSymbolParenthesis { get; set; } = ZenHanMode.None;
 
@@ -413,9 +413,9 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
     public partial ZenHanEtcSpecial ConvertModeEtcMultiSpace { get; set; } = ZenHanEtcSpecial.None;
 
     /// <summary>ユーザー定義の置換ルール一覧。</summary>
-    /// <remarks>設定画面の DataGrid で編集され、CharConverter.ApplyUserReplacements で変換時に適用されます。</remarks>
+    /// <remarks>EsUtil の readonly record struct <see cref="ZenHanReplacementRule"/> を保持します。設定画面の DataGrid で編集され、CharConverter が変換エンジンの置換ルールとして変換時に適用します。</remarks>
     [ObservableProperty]
-    public partial List<ReplacePair> ReplacePairs { get; set; } = [];
+    public partial List<ZenHanReplacementRule> ReplacePairs { get; set; } = [];
 
     /// <summary>組み込みプリセット「全力会計」の定数名。</summary>
     public const string BuiltInPresetAccountingPower = "全力会計（Built-in）";
@@ -497,7 +497,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
         c.ConvertModeSymbolTilde = ZenHanMode.ToHan;
         c.ConvertModeSymbolSpace = ZenHanMode.ToHan;
         // かな → 半角カナ→全角カタカナ、全角カタカナ/ひらがなは変換なし
-        c.ConvertModeKanaHan = ZenHanKanaMode.ToZenKata;
+        c.ConvertModeKanaHan = ZenHanKanaMode.ToZenKatakana;
         c.ConvertModeKanaZenKata = ZenHanKanaMode.None;
         c.ConvertModeKanaZenHira = ZenHanKanaMode.None;
         // かな記号 → 半角
@@ -538,7 +538,7 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
         c.ConvertModeSymbolSpace = ZenHanMode.ToHan;
         // その他の記号 → 全角（型安全な Action 配列）
         foreach (var setter in _toZenSymbolSetters) setter(c);
-        c.ConvertModeKanaHan = ZenHanKanaMode.ToZenKata;
+        c.ConvertModeKanaHan = ZenHanKanaMode.ToZenKatakana;
         c.ConvertModeKanaZenKata = ZenHanKanaMode.None;
         c.ConvertModeKanaZenHira = ZenHanKanaMode.None;
         c.ConvertModeEtcKanaVoice = ZenHanMode.ToZen;
@@ -622,6 +622,13 @@ public partial class ConvertConfig : SettingsPersistenceBase<ConvertConfig>
         }
         return [.. names];
     }
+
+    /// <summary>ユーザープリセット名の一覧を取得します。</summary>
+    /// <returns>組み込みプリセットを除いたユーザープリセット名の配列。名前の昇順です。</returns>
+    public static string[] GetUserPresetNames()
+        => [.. GetPresetNames()
+            .Where(n => !IsBuiltInPreset(n))
+            .OrderBy(n => n, StringComparer.Ordinal)];
 
     /// <summary>現在の設定をプリセットとして保存します。</summary>
     /// <param name="name">プリセット名。空または空白の場合は何もしない。</param>

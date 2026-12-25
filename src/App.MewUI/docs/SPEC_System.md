@@ -37,8 +37,8 @@ UI フレームワークとして MewUI（コードファースト・NativeAOT �
 - MewUI（`Aprillz.MewUI.Windows`）
 - CommunityToolkit.Mvvm（変換設定・ViewModel）
 - Microsoft.Extensions.Hosting（DI）
-- EsUtil.Feature.ZenHan.Core（変換ペア。`src/App.Core` のパッケージ参照経由）
-- EsUtil.Feature.ColumnPacking.Core（パッケージ参照。マルチカラム配置の計算）
+- EsUtil.Feature.ZenHan.Core（変換エンジンと変換ペア。`src/App.Core` 経由）
+- EsUtil.Feature.ColumnPacking.Core（プロジェクト参照。マルチカラム配置の計算）
 
 ## 3. アーキテクチャ
 
@@ -47,7 +47,6 @@ src/App.MewUI
 ├── Program.cs              エントリポイント（DI 構築・MewUI 起動）
 ├── Services/               クリップボード・ナビゲーション
 │   ├── MewUiDispatcher.cs
-│   ├── ClipboardService.cs
 │   ├── INavigationService.cs
 │   ├── NavigationService.cs
 │   └── DependencyInjectionExtensions.cs
@@ -62,7 +61,7 @@ src/App.MewUI
 │   └── Global.cs            メインウィンドウへのアクセサ
 ├── Helpers/
 │   └── FluentIcons.cs         Core のパスデータから MewUI のアイコン形状を生成
-└── (変換カテゴリ定義は src/App.Core/Models/SegmentDefinitions、ウィンドウ位置補正は src/App.Core/Helpers/WindowPlacement が所有)
+└── (変換カテゴリ定義は src/App.Core.Presentation/ViewModels/SegmentDefinitions、ウィンドウ位置補正は EsUtil.Platform.Core の EsWindowPlacementMath が所有)
 ```
 
 ## 4. 依存関係
@@ -72,10 +71,11 @@ src/App.MewUI
 
 | 種別 | 参照先 | 用途 |
 | --- | --- | --- |
-| プロジェクト | `ZenHanConverter.App.Core` | 変換ロジック・設定モデル・共通基盤 |
+| プロジェクト | `ZenHanConverter.App.Core` | 設定モデル・変換設定の EsUtil への写像・共通基盤 |
 | プロジェクト | `ZenHanConverter.App.Core.Presentation` | UI 非依存の ViewModel |
 | パッケージ | `Aprillz.MewUI.Windows` | UI フレームワーク |
 | パッケージ | `EsUtil.Feature.ColumnPacking.Core` | マルチカラム配置の計算 |
+| パッケージ | `EsUtil.Ui.MewUI.Interop` | MewUI と EsUtil の型・幾何・色・ウィンドウ状態・画像の相互変換 |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
 | パッケージ | `Microsoft.Extensions.Hosting` | DI コンテナ |
 
@@ -87,7 +87,7 @@ src/App.MewUI
 
 | コンポーネント | 責務 |
 | --- | --- |
-| `ClipboardService` | クリップボード読み書き・変更監視（ポーリング）。Win32 P/Invoke は `EsUtil.Platform.Core` の `WinClipboard`、変更検出は Core.Logic の ClipboardChangeDetector へ委譲 |
+| `IClipboardService` / `IClipboardChangeMonitor`（EsUtil Platform Core） | クリップボードの読み書きと変更監視。実装は `WinClipboard` と `PollingClipboardChangeMonitor` |
 | `WinClipboard` / `WinVirtualScreen`（`EsUtil.Platform.Core`） | クリップボードの読み書き・シーケンス番号取得・仮想画面取得。Win32 P/Invoke は EsUtil が単一所有 |
 | `MewUiDispatcher` | `Application.Dispatcher` を用いた `IUiDispatcher` の実装（共有の `HomeViewModel` が UI スレッドへ処理を戻すための境界） |
 | `INavigationService` | ナビゲーションの抽象（`ResolveView`） |
@@ -95,7 +95,7 @@ src/App.MewUI
 | `HomeViewModel`（共有） | クリップボードイベント受信→変換→書き戻し（クリップボード変換の有効/無効に従う）。実装は `App.Core.Presentation` |
 | `SettingsViewModel`（共有） | 変換設定の編集・プリセット管理・JSON 入出力（プリセット選択の単一所有元） |
 | `FluentIcons` | Core のパスデータから MewUI のアイコン形状を生成（初回のみ） |
-| `MultiColumnPanel` | 子要素を縦方向の複数列へ配置するパネル（配置計算は `EsUtil.Feature.ColumnPacking.Core` の `ColumnPacker` へ委譲） |
+| `MultiColumnPanel` | 子要素を縦方向の複数列へ配置するパネル（配置計算は `EsUtil.Feature.ColumnPacking.Core` の `ColumnPackingCore` へ委譲） |
 | `MainWindow` | ウィンドウ（カスタムタイトルバー: アプリ名 + クリップボード変換スイッチ + プリセット選択 + ウィンドウ操作ボタン）・NavigationView によるナビゲーションシェル |
 | `HomeView` / `SettingsView` | 各画面のコードファースト UI |
 
@@ -104,7 +104,7 @@ src/App.MewUI
 ```mermaid
 sequenceDiagram
     participant App as 任意アプリ
-    participant CB as ClipboardService
+    participant CB as IClipboardService
     participant VM as HomeViewModel
     participant CC as CharConverter
     participant CLIP as Win32 クリップボード
@@ -139,7 +139,7 @@ sequenceDiagram
 ## 8. アイコンアセット
 
 使用するアイコンの形状は SVG ファイル（Fluent Icons 24px regular）を唯一の定義元とし、パスデータの二重管理を排除します。
-SVG は `src/App.Core/Icons` が埋め込みリソースとして所有し、`EsUtil.ZenHanConverter.App.Core.Icons.FluentIconData` が初回アクセス時にファイル名一致で読み込み、パスデータ（d 属性の値）を抽出して保持します。  
+SVG は `src/App.Core/Icons` が埋め込みリソースとして所有し、`EsUtil.ZenHanConverter.App.Core.Icons.FluentIconData` が `EsUtil.Platform.Core` の `SvgIconSource` を通じて初回アクセス時にパスデータ（d 属性の値）を抽出して保持します。  
 MewUI 側の `FluentIcons` がそのパスデータを `PathGeometry.Parse` でベクター形状へ変換して保持します。
 アイコンデータを Core に置くことで MewUI / WinUI3 の双方で同じアイコン形状を利用できます。
 同一形状の再取得は保持済みインスタンスの返却のみで完結します。
@@ -150,6 +150,7 @@ MewUI 側の `FluentIcons` がそのパスデータを `PathGeometry.Parse` で�
 タイトルバーの高さは、操作系コントロール（クリップボード変換スイッチ・プリセット選択）が縮小・クリップされない下限（コントロール標準高さ 28）に合わせて詰めます。
 `Window` の既定スタイルが設定する `ContainerPadding`（8）はコンテンツ全周の余白になり、タイトルバーとウィンドウ操作ボタンがウィンドウ端から離れて見えるため、`Padding` を `Thickness.Zero` で打ち消します。
 タイトルバーにはアプリ名、クリップボード変換の有効/無効スイッチ、プリセット選択ドロップダウン、ウィンドウ操作ボタン（最小化/最大化/復元/閉じる）を配置します。
+タイトルバーのアプリ名の左に16 DIPの共有 `TextFont` アイコンを配置し、ウィンドウアイコンとタスクバーアイコンは同じSVGから生成します。
 プリセット選択ドロップダウンは、高さを詰めたタイトルバーの上端へ張り付かないよう、上側に余白を確保します。
 プリセット選択ドロップダウンの幅は指定せず、項目（プリセット名）の文字幅に合わせて自動で決めます。
 クリップボード変換スイッチは `AppSetting.IsClipboardConvertEnabled` を単一所有し、ホーム画面・設定画面からは重複配置を排除しています。
@@ -168,8 +169,8 @@ MewUI 側の `FluentIcons` がそのパスデータを `PathGeometry.Parse` で�
 ## 11. 設定画面のマルチカラム
 
 記号の変換は項目数が多いため、`MultiColumnPanel` でマルチカラム表示します（項目数が少ない他のカテゴリは単一列）。
-`MultiColumnPanel` は子要素を列ごとに縦へ積み、最大列高さを最小化する配置を UI 非依存の `EsUtil.Feature.ColumnPacking.Core` の `ColumnPacker` に解かせ、算出された各アイテムの座標とサイズをそのまま配置へ反映します。
-測定で得た子要素サイズを入力とし、配置時は測定結果を再利用するため再計算は行いません。
+`MultiColumnPanel` は子要素を列ごとに縦へ積み、最大列高さを最小化する配置を UI 非依存の `EsUtil.Feature.ColumnPacking.Core` の `ColumnPackingCore` に解かせ、算出された各アイテムの座標とサイズをそのまま配置へ反映します。
+測定で得た子要素サイズを入力とし、項目・余白・列数に変化がない場合は直近の計算結果と配置を再利用するため再計算は行いません。
 列幅はエンジンが列ごとに算出します（列幅 = その列の最大アイテム幅）。変換項目行の幅は名称の長さに依存するため、列ごとに必要な幅が割り当てられ、列幅は列ごとに異なります。
 
 変換項目行のラベルは「名称　記号」形式のため、名称部と記号部に分割して表示します。整列方法はセクションの構成に応じて 2 通りあります。

@@ -1,11 +1,15 @@
+using EsUtil.Platform.Core.Window;
 using Avalonia;
 using Avalonia.Controls;
 using EsUtil.ZenHanConverter.App.AvaloniaUI.Services;
+using EsUtil.ZenHanConverter.App.AvaloniaUI.Helpers;
 using EsUtil.ZenHanConverter.App.AvaloniaUI.ViewModels;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.ZenHanConverter.App.Core.Helpers;
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.ZenHanConverter.App.Core.Services;
 using EsUtil.ZenHanConverter.App.Core.Native;
+using EsUtil.Ui.AvaloniaUI.Interop;
 using System;
 
 namespace EsUtil.ZenHanConverter.App.AvaloniaUI.Views;
@@ -21,7 +25,7 @@ namespace EsUtil.ZenHanConverter.App.AvaloniaUI.Views;
 ///   <c>WindowDecorationProperties.ElementRole="TitleBar"</c> を指定してドラッグ移動とダブルクリック最大化を有効化<br/>
 /// - クリップボード変換スイッチは <see cref="AppSetting.IsClipboardConvertEnabled"/> を単一所有し、
 ///   プリセット選択は <c>SettingsViewModel.SelectedPresetName</c> を単一所有元として設定画面と同期<br/>
-/// - 保存位置が表示領域外の場合は Core の <see cref="WindowPlacement"/> で見える位置へ補正<br/><br/>
+/// - 保存位置が表示領域外の場合は Core の <see cref="EsWindowPlacementMath"/> で見える位置へ補正<br/><br/>
 /// 注意点: <br/>
 /// - 最大化中に終了した場合は、通常状態での最後の位置とサイズを保存します（最大化状態を次回起動へ引き継がないため）
 /// </remarks>
@@ -62,6 +66,9 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        Icon = IconLoader.LoadWindowIcon(AppIdentity.IconFileName);
+        AppIconImage.Data = IconLoader.LoadGeometry(AppIdentity.IconFileName);
+
         ViewModel = viewModel;
         AppSetting = appSetting;
         DataContext = viewModel;
@@ -72,8 +79,8 @@ public partial class MainWindow : Window
         // 保存済みのサイズを初期値として適用（位置は表示後に適用する）
         Width = appSetting.WindowWidth;
         Height = appSetting.WindowHeight;
-        _lastNormalClientSize = new Size(appSetting.WindowWidth, appSetting.WindowHeight);
-        _lastNormalPosition = new PixelPoint(0, 0);
+        _lastNormalClientSize = new EsSize(appSetting.WindowWidth, appSetting.WindowHeight).ToAvaloniaSize();
+        _lastNormalPosition = EsPointInt.Zero.ToAvaloniaPixelPoint();
         WindowStartupLocation = appSetting.WindowX is null || appSetting.WindowY is null
             ? WindowStartupLocation.CenterScreen
             : WindowStartupLocation.Manual;
@@ -131,9 +138,9 @@ public partial class MainWindow : Window
         var scale = CurrentScale();
         var target = ScreenVisibleArea.Clamp(
             new EsPoint(savedX, savedY), new EsSize(ClientSize.Width, ClientSize.Height), scale);
-        Position = new PixelPoint(
+        Position = new EsPointInt(
             ScreenVisibleArea.ToPhysical(target.X, scale),
-            ScreenVisibleArea.ToPhysical(target.Y, scale));
+            ScreenVisibleArea.ToPhysical(target.Y, scale)).ToAvaloniaPixelPoint();
         _lastNormalPosition = Position;
     }
 

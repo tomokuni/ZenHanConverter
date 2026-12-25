@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using EsUtil.Platform.Core.Common;
 using EsUtil.ZenHanConverter.App.Core.Logging;
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.ZenHanConverter.App.Core.Services;
 using Microsoft.Extensions.Logging;
 using EsUtil.Ui.WinUI3.Interop.Bootstrapping;
 using Microsoft.UI.Dispatching;
@@ -36,6 +37,9 @@ public static class Program
         Trace("Main: start");
         // 旧フォルダーの移行をログのフォルダー作成より前に行う（ログだけで移行を抑止しない）
         AppPaths.Migrate();
+
+        // 4つのUI版をタスクバーで1つのアプリとしてグループ化する（ウィンドウを作る前に設定する）
+        TaskbarIdentity.Apply();
 
         // 自己完結の Single 版では Windows App Runtime の展開先を自分で指す必要がある。
         // Windows App SDK の単一ファイル配布は `MICROSOFT_WINDOWSAPPRUNTIME_BASE_DIRECTORY` を

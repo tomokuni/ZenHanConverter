@@ -1,6 +1,8 @@
 using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+using EsUtil.ZenHanConverter.App.Core.Presentation.Helpers;
+using System;
 
 namespace EsUtil.ZenHanConverter.App.MewUI.Views;
 
@@ -37,6 +39,15 @@ public sealed class HomeView(HomeViewModel viewModel) : UserControl
     /// <summary>ホーム画面の ViewModel。</summary>
     private readonly HomeViewModel _viewModel = viewModel;
 
+    /// <summary>分割バーをドラッグ中かどうか。</summary>
+    private bool _isDraggingSplitter;
+
+    /// <summary>ドラッグ開始時のマウス Y 座標（ウィンドウ座標・DIP）。</summary>
+    private double _splitterDragStartY;
+
+    /// <summary>分割比率を適用する SplitPanel。</summary>
+    private SplitPanel? _splitPanel;
+
     /// <summary>ビューの内容を構築します。</summary>
     /// <returns>ホーム画面のルート要素。</returns>
     protected override Element? OnBuild()
@@ -48,21 +59,92 @@ public sealed class HomeView(HomeViewModel viewModel) : UserControl
         _viewModel.PropertyChanged += (_, e) =>
         {
             if (string.Equals(e.PropertyName, nameof(HomeViewModel.BeforeText), System.StringComparison.Ordinal))
+            {
                 beforeText.Value = _viewModel.BeforeText;
+            }
             else if (string.Equals(e.PropertyName, nameof(HomeViewModel.ConvertedText), System.StringComparison.Ordinal))
+            {
                 convertedText.Value = _viewModel.ConvertedText;
+            }
+            else if (string.Equals(e.PropertyName, nameof(HomeViewModel.SplitRatio), System.StringComparison.Ordinal)
+                && _splitPanel is not null)
+            {
+                ApplySplitRatio(_splitPanel);
+            }
         };
 
-        return new SplitPanel()
+        var splitPanel = new SplitPanel()
             .Vertical()
             .SplitterThickness(SplitterThickness)
-            .FirstLength(GridLength.Star)
-            .SecondLength(GridLength.Star)
+            .FirstLength(GridLength.Stars(SplitLayout.TopWeight(_viewModel.SplitRatio) * 100))
+            .SecondLength(GridLength.Stars(SplitLayout.BottomWeight(_viewModel.SplitRatio) * 100))
             .MinFirst(MinPaneHeight)
             .MinSecond(MinPaneHeight)
             .Margin(ContentMargin)
             .First(BuildBeforePane(beforeText))
             .Second(BuildAfterPane(convertedText));
+
+        _splitPanel = splitPanel;
+        splitPanel.MouseDown += e => OnSplitterMouseDown(splitPanel, e);
+        splitPanel.MouseMove += e => OnSplitterMouseMove(splitPanel, e);
+        splitPanel.MouseUp += e => OnSplitterMouseUp(e);
+        return splitPanel;
+    }
+
+    /// <summary>分割バーでマウスが押されたときにドラッグを開始します。</summary>
+    /// <param name="splitPanel">分割バーを含むパネル。</param>
+    /// <param name="e">マウスイベントデータ。</param>
+    private void OnSplitterMouseDown(SplitPanel splitPanel, MouseEventArgs e)
+    {
+        if (e.Handled || !e.LeftButton) return;
+
+        var localY = e.GetPosition(splitPanel).Y;
+        var trackHeight = splitPanel.ActualHeight - SplitterThickness;
+        var splitterY = SplitLayout.TopWeight(_viewModel.SplitRatio) * trackHeight;
+        if (Math.Abs(localY - splitterY) > SplitterThickness * 2)
+        {
+            return;
+        }
+
+        _isDraggingSplitter = true;
+        _splitterDragStartY = e.GetPosition(splitPanel).Y;
+        _viewModel.BeginSplitRatioDrag();
+        e.Handled = true;
+
+        Global.MainWindow?.CaptureMouse(splitPanel, () => _isDraggingSplitter = false);
+    }
+
+    /// <summary>分割バーのドラッグ中に分割比率を更新します。</summary>
+    /// <param name="splitPanel">分割バーを含むパネル。</param>
+    /// <param name="e">マウスイベントデータ。</param>
+    private void OnSplitterMouseMove(SplitPanel splitPanel, MouseEventArgs e)
+    {
+        if (!_isDraggingSplitter || e.Handled) return;
+
+        var trackHeight = splitPanel.ActualHeight - SplitterThickness;
+        var deltaY = e.GetPosition(splitPanel).Y - _splitterDragStartY;
+        _viewModel.UpdateSplitRatioFromDragStart(deltaY, trackHeight);
+        ApplySplitRatio(splitPanel);
+        e.Handled = true;
+    }
+
+    /// <summary>分割バーのドラッグを終了します。</summary>
+    /// <param name="e">マウスイベントデータ。</param>
+    private void OnSplitterMouseUp(MouseEventArgs e)
+    {
+        if (!_isDraggingSplitter) return;
+
+        _isDraggingSplitter = false;
+        e.Handled = true;
+        Global.MainWindow?.ReleaseMouseCapture();
+    }
+
+    /// <summary>ViewModel の分割比率を SplitPanel の上下ペインへ写します。</summary>
+    /// <param name="splitPanel">分割比率を適用するパネル。</param>
+    private void ApplySplitRatio(SplitPanel splitPanel)
+    {
+        splitPanel.FirstLength = GridLength.Stars(SplitLayout.TopWeight(_viewModel.SplitRatio) * 100);
+        splitPanel.SecondLength = GridLength.Stars(SplitLayout.BottomWeight(_viewModel.SplitRatio) * 100);
     }
 
     /// <summary>変換前のペイン（見出し + 編集可能なテキスト）を構築します。</summary>

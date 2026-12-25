@@ -1,6 +1,10 @@
 using EsUtil.ZenHanConverter.App.WinForms.Helpers;
 using EsUtil.ZenHanConverter.App.WinForms.ViewModels;
+using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Native.Win;
+using EsUtil.Ui.WinForms.Interop;
+using EsUtil.Platform.Core.Window;
 using EsUtil.ZenHanConverter.App.Core.Helpers;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Native;
@@ -24,7 +28,7 @@ namespace EsUtil.ZenHanConverter.App.WinForms.Views;
 ///   移動（HTCAPTION）とリサイズ（HTLEFT 等）を OS に処理させる<br/>
 /// - クリップボード変換スイッチは <see cref="AppSetting.IsClipboardConvertEnabled"/> を単一所有し、
 ///   プリセット選択は <see cref="MainWindowViewModel.Settings"/> を単一所有元として設定画面と同期<br/>
-/// - 保存位置が表示領域外の場合は Core の <see cref="WindowPlacement"/> で見える位置へ補正<br/><br/>
+/// - 保存位置が表示領域外の場合は Core の <see cref="EsWindowPlacementMath"/> で見える位置へ補正<br/><br/>
 /// 注意点: <br/>
 /// - 最大化中に終了した場合は、通常状態での最後の位置とサイズを保存します（最大化状態を次回起動へ引き継がないため）
 /// </remarks>
@@ -50,6 +54,9 @@ public sealed class MainForm : Form
 
     /// <summary>プリセット選択ドロップダウンの文字幅に加える付加幅（矢印・余白、論理ピクセル）。</summary>
     private const int PresetComboChromeWidth = 32;
+
+    /// <summary>タイトルバー左端のアプリアイコンの一辺（論理ピクセル）。</summary>
+    private const int AppIconSize = 16;
     /// <summary>ナビゲーション項目のアイコンサイズ（論理ピクセル）。</summary>
     private const int NavIconSize = 16;
 
@@ -108,6 +115,9 @@ public sealed class MainForm : Form
     /// <summary>ナビゲーションペインの開閉ボタン。</summary>
     private readonly Button _navToggleButton = new();
 
+    /// <summary>タイトルバー左端に表示するアプリアイコン。</summary>
+    private readonly PictureBox _appIconPicture = new();
+
     /// <summary>ナビゲーションペインが展開されているかどうか。</summary>
     private bool _isNavPaneExpanded = true;
 
@@ -136,6 +146,7 @@ public sealed class MainForm : Form
         _presetCombo = new PresetComboBox(viewModel.Settings);
 
         Text = WindowTitle;
+        Icon = FluentIcons.CreateWindowIcon();
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = appSetting.WindowX is null || appSetting.WindowY is null
             ? FormStartPosition.CenterScreen
@@ -158,7 +169,7 @@ public sealed class MainForm : Form
     {
         get
         {
-            var scale = DeviceDpi / 96.0;
+            var scale = DpiScaler.ToScaling(DeviceDpi);
             return new Size(
                 (int)Math.Round(MinimumWidth * scale),
                 (int)Math.Round(MinimumHeight * scale));
@@ -204,6 +215,10 @@ public sealed class MainForm : Form
         _appNameLabel.Font = AppTheme.CreateSectionHeaderFont();
         _appNameLabel.AutoSize = true;
 
+        _appIconPicture.Image = FluentIcons.TextFont;
+        _appIconPicture.SizeMode = PictureBoxSizeMode.Zoom;
+        _appIconPicture.BackColor = AppTheme.TitleBarBackground;
+
         _clipboardToggle.Checked = AppSetting.IsClipboardConvertEnabled;
         _clipboardToggle.AccessibleName = ClipboardToggleLabelText;
         _clipboardToggle.Anchor = AnchorStyles.Left;
@@ -226,6 +241,7 @@ public sealed class MainForm : Form
         _navToggleButton.Click += (_, _) => ToggleNavigationPane();
 
         _titleBar.Controls.Add(_navToggleButton);
+        _titleBar.Controls.Add(_appIconPicture);
         _titleBar.Controls.Add(_appNameLabel);
         _titleBar.Controls.Add(_clipboardToggle);
         _titleBar.Controls.Add(_clipboardToggleLabel);
@@ -255,7 +271,7 @@ public sealed class MainForm : Form
     {
         if (e.Button != MouseButtons.Left) return;
 
-        WindowChrome.BeginDrag(Handle, WindowChrome.HtCaption);
+        WinWindowDrag.BeginDrag(this.ToEsPlatformHandle(), WinWindowDrag.HtCaption);
     }
 
     /// <summary>タイトルバーの余白がダブルクリックされたときに、最大化と復元を切り替えます。</summary>
@@ -296,7 +312,7 @@ public sealed class MainForm : Form
     /// <remarks>折りたたみ時はアイコンのみを表示できる幅へ狭めます。</remarks>
     private void ApplyNavigationPaneWidth()
     {
-        var scale = DeviceDpi / 96.0;
+        var scale = DpiScaler.ToScaling(DeviceDpi);
         var logicalWidth = _isNavPaneExpanded ? AppTheme.NavPaneWidth : AppTheme.NavPaneCompactWidth;
 
         _navList.Width = (int)Math.Round(logicalWidth * scale);
@@ -311,7 +327,7 @@ public sealed class MainForm : Form
     {
         // 下端の版表示は Dock=Bottom で先に追加する（後から足すと Left の一覧が下まで伸びて隠れる）
         _navFooter.Dock = DockStyle.Bottom;
-        _navFooter.Height = (int)Math.Round(AppTheme.NavFooterHeight * (DeviceDpi / 96.0));
+        _navFooter.Height = (int)Math.Round(AppTheme.NavFooterHeight * DpiScaler.ToScaling(DeviceDpi));
         _navFooter.TextAlign = ContentAlignment.MiddleCenter;
         _navFooter.Font = new Font(_navFooter.Font.FontFamily, 8.25f);
         _navFooter.ForeColor = AppTheme.NavFooterForeground;
@@ -349,7 +365,7 @@ public sealed class MainForm : Form
     /// <remarks>装飾を持たないウィンドウのため、位置は表示領域の幅から算出します。</remarks>
     private void LayoutTitleBar()
     {
-        var scale = DeviceDpi / 96.0;
+        var scale = DpiScaler.ToScaling(DeviceDpi);
         var barHeight = _titleBar.ClientSize.Height;
         var padding = (int)Math.Round(AppTheme.TitleBarPadding * scale);
         var spacing = (int)Math.Round(AppTheme.TitleBarSpacing * scale);
@@ -363,6 +379,9 @@ public sealed class MainForm : Form
         _navToggleButton.SetBounds(0, 0, navToggleWidth, barHeight);
 
         var x = navToggleWidth + spacing;
+        var appIconSize = (int)Math.Round(AppIconSize * scale);
+        _appIconPicture.SetBounds(x, (barHeight - appIconSize) / 2, appIconSize, appIconSize);
+        x += appIconSize + spacing;
         PlaceVertically(_appNameLabel, x, barHeight);
         x += _appNameLabel.Width + spacing;
 
@@ -424,7 +443,7 @@ public sealed class MainForm : Form
         using (var brush = new SolidBrush(background))
             e.Graphics.FillRectangle(brush, e.Bounds);
 
-        var scale = DeviceDpi / 96.0;
+        var scale = DpiScaler.ToScaling(DeviceDpi);
         var padding = (int)Math.Round(AppTheme.NavItemPadding * scale);
         var iconSpacing = (int)Math.Round(AppTheme.NavIconSpacing * scale);
         var iconSize = (int)Math.Round(NavIconSize * scale);
@@ -549,10 +568,10 @@ public sealed class MainForm : Form
         if (_isBoundsRestored) return;
         _isBoundsRestored = true;
 
-        var scale = DeviceDpi / 96.0;
-        ClientSize = new Size(
+        var scale = DpiScaler.ToScaling(DeviceDpi);
+        ClientSize = new EsSizeInt(
             ScreenVisibleArea.ToPhysical(AppSetting.WindowWidth, scale),
-            ScreenVisibleArea.ToPhysical(AppSetting.WindowHeight, scale));
+            ScreenVisibleArea.ToPhysical(AppSetting.WindowHeight, scale)).ToSize();
 
         if (AppSetting.WindowX is not double savedX || AppSetting.WindowY is not double savedY)
         {
@@ -566,9 +585,9 @@ public sealed class MainForm : Form
             new EsSize(AppSetting.WindowWidth, AppSetting.WindowHeight),
             scale);
 
-        Location = new Point(
+        Location = new EsPointInt(
             ScreenVisibleArea.ToPhysical(clamped.X, scale),
-            ScreenVisibleArea.ToPhysical(clamped.Y, scale));
+            ScreenVisibleArea.ToPhysical(clamped.Y, scale)).ToPoint();
         _lastNormalClientSize = ClientSize;
         _lastNormalPosition = Location;
     }
@@ -618,7 +637,7 @@ public sealed class MainForm : Form
     /// デバウンス（300ms）待ちではプロセス終了に間に合わないため、同期で保存します。</remarks>
     private void OnFormClosingSaveBounds(object? sender, FormClosingEventArgs e)
     {
-        var scale = DeviceDpi / 96.0;
+        var scale = DpiScaler.ToScaling(DeviceDpi);
         var isNormal = WindowState == FormWindowState.Normal;
         var size = isNormal ? ClientSize : _lastNormalClientSize;
         var position = _lastNormalPosition;
@@ -665,7 +684,7 @@ public sealed class MainForm : Form
     {
         base.WndProc(ref m);
 
-        if (m.Msg != WmNcHitTest || (int)m.Result != WindowChrome.HtClient)
+        if (m.Msg != WmNcHitTest || (int)m.Result != WinWindowDrag.HtClient)
             return;
 
         if (WindowState != FormWindowState.Normal)
@@ -694,14 +713,14 @@ public sealed class MainForm : Form
 
         return (isLeft, isRight, isTop, isBottom) switch
         {
-            (true, _, true, _) => WindowChrome.HtTopLeft,
-            (_, true, true, _) => WindowChrome.HtTopRight,
-            (true, _, _, true) => WindowChrome.HtBottomLeft,
-            (_, true, _, true) => WindowChrome.HtBottomRight,
-            (true, _, _, _) => WindowChrome.HtLeft,
-            (_, true, _, _) => WindowChrome.HtRight,
-            (_, _, true, _) => WindowChrome.HtTop,
-            (_, _, _, true) => WindowChrome.HtBottom,
+            (true, _, true, _) => WinWindowDrag.HtTopLeft,
+            (_, true, true, _) => WinWindowDrag.HtTopRight,
+            (true, _, _, true) => WinWindowDrag.HtBottomLeft,
+            (_, true, _, true) => WinWindowDrag.HtBottomRight,
+            (true, _, _, _) => WinWindowDrag.HtLeft,
+            (_, true, _, _) => WinWindowDrag.HtRight,
+            (_, _, true, _) => WinWindowDrag.HtTop,
+            (_, _, _, true) => WinWindowDrag.HtBottom,
             _ => 0,
         };
     }

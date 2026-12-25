@@ -1,6 +1,7 @@
 using Avalonia;
 using EsUtil.ZenHanConverter.App.Core.Logging;
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.ZenHanConverter.App.Core.Services;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Threading.Tasks;
@@ -25,6 +26,9 @@ public static class Program
     {
         // 旧フォルダーの移行をログのフォルダー作成より前に行う（ログだけで移行を抑止しない）
         AppPaths.Migrate();
+
+        // 4つのUI版をタスクバーで1つのアプリとしてグループ化する（ウィンドウを作る前に設定する）
+        TaskbarIdentity.Apply();
 
         // ログを用意する（以降の失敗を残せる。 出力先とファイル名は .github/ログ規約.md）
         s_logger = AppLog

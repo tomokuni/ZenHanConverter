@@ -20,7 +20,7 @@
   - [2.3 Services（`EsUtil.ZenHanConverter.App.AvaloniaUI.Services`）](#23-servicesesutilzenhanconverterappavaloniauiservices)
     - [2.3.1 `INavigationService` interface](#231-inavigationservice-interface)
     - [2.3.2 `NavigationService : INavigationService`](#232-navigationservice--inavigationservice)
-    - [2.3.3 `ClipboardService : IClipboardService`](#233-clipboardservice--iclipboardservice)
+    - [2.3.3 EsUtil共有クリップボード](#233-esutil共有クリップボード)
     - [2.3.4 `AvaloniaUiDispatcher : IUiDispatcher`](#234-avaloniauidispatcher--iuidispatcher)
   - [2.4 Helpers（`EsUtil.ZenHanConverter.App.AvaloniaUI.Helpers`）](#24-helpersesutilzenhanconverterappavaloniauihelpers)
     - [2.4.1 `FluentIcons` static class](#241-fluenticons-static-class)
@@ -29,7 +29,7 @@
 
 ## 1. 共有コア
 
-モデル・変換ロジック・Win32 API・アイコンデータ・変換カテゴリ定義は `src/App.Core`（UI 非依存）が提供します。
+設定モデル・変換設定の EsUtil への写像・Win32 API・アイコンデータ・変換カテゴリ定義は `src/App.Core`（UI 非依存）が提供します。変換エンジンと置換ルールは EsUtil が所有します。
 公開 API は `../../App.Core/docs/SPEC_ExtFunc.md` を参照してください。
 
 ## 2. 公開型一覧
@@ -117,13 +117,11 @@
 
 タグとビュー型のマッピング（`FrozenDictionary`）とビューのキャッシュを保持します。
 
-#### 2.3.3 `ClipboardService : IClipboardService`
+#### 2.3.3 EsUtil共有クリップボード
 
-クリップボードの読み書きと変更監視。読み書きは `EsUtil.Platform.Core` の `WinClipboard`、変更検出は Core の `ClipboardChangeDetector` へ委譲し、`DispatcherTimer` でポーリングします。
-
-- `event EventHandler<EventArgs>? ContentChanged` — 内容変更イベント（UI スレッドで発行）
-- `Task<string?> GetTextAsync()` / `void SetText(string text)` / `void Flush()`
-- `internal void RaiseContentChanged()` — テスト用の発火（内部）
+Avalonia UI版はUI固有の`ClipboardService`クラスを持ちません。読み書きは
+`EsUtil.Platform.Core.Native.IClipboardService` の `WinClipboard`、変更監視は
+`EsUtil.Platform.Core.Native.IClipboardChangeMonitor` の `PollingClipboardChangeMonitor` を使います。
 
 #### 2.3.4 `AvaloniaUiDispatcher : IUiDispatcher`
 
@@ -133,7 +131,7 @@
 
 #### 2.4.1 `FluentIcons` static class
 
-Core のパスデータから Avalonia のアイコン形状を提供します。パスデータは Core の `FluentIconData` が単一所有し、初回アクセス時に一度だけ生成します。
+Core のパスデータから Avalonia のアイコン形状を提供します。パスデータは Core の `FluentIconData`（読み込みは `EsUtil.Platform.Core` の `SvgIconSource`）が単一所有し、初回アクセス時に一度だけ生成します。
 
 - `Geometry ConvertRange` — ホーム項目用の「Convert Range」アイコン形状
 - `Geometry Settings` — 設定項目用の「Settings」アイコン形状

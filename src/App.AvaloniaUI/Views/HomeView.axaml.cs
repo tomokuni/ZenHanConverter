@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
-using EsUtil.ZenHanConverter.App.Core.Helpers;
+using EsUtil.ZenHanConverter.App.Core.Presentation.Helpers;
 
 namespace EsUtil.ZenHanConverter.App.AvaloniaUI.Views;
 
@@ -19,9 +19,6 @@ namespace EsUtil.ZenHanConverter.App.AvaloniaUI.Views;
 /// </remarks>
 public partial class HomeView : UserControl
 {
-    /// <summary>現在の分割比率（上が占める割合）。</summary>
-    private double _splitRatio = SplitLayout.DefaultRatio;
-
     /// <summary>ホーム画面の ViewModel を取得します。</summary>
     public HomeViewModel ViewModel { get; }
 
@@ -33,7 +30,7 @@ public partial class HomeView : UserControl
         ViewModel = viewModel;
         DataContext = viewModel;
 
-        ApplyRatio(_splitRatio);
+        ApplyRatio(ViewModel.SplitRatio);
     }
 
     /// <summary>分割バーのドラッグ中に分割比率を更新します。</summary>
@@ -44,7 +41,8 @@ public partial class HomeView : UserControl
     private void OnSplitterDragDelta(object? sender, VectorEventArgs e)
     {
         var trackHeight = SplitGrid.Bounds.Height - Splitter.Bounds.Height;
-        ApplyRatio(SplitLayout.RatioFromDrag(_splitRatio, e.Vector.Y, trackHeight));
+        ViewModel.UpdateSplitRatioFromDelta(e.Vector.Y, trackHeight);
+        ApplyRatio(ViewModel.SplitRatio);
     }
 
     /// <summary>分割比率を上下の行の重みへ反映します。</summary>
@@ -52,8 +50,8 @@ public partial class HomeView : UserControl
     /// <remarks>重みで保持するため、ウィンドウの高さが変化しても比率が維持されます。</remarks>
     private void ApplyRatio(double ratio)
     {
-        _splitRatio = SplitLayout.ClampRatio(ratio);
-        SplitGrid.RowDefinitions[0].Height = new GridLength(SplitLayout.TopWeight(_splitRatio), GridUnitType.Star);
-        SplitGrid.RowDefinitions[2].Height = new GridLength(SplitLayout.BottomWeight(_splitRatio), GridUnitType.Star);
+        ViewModel.SetSplitRatio(ratio);
+        SplitGrid.RowDefinitions[0].Height = new GridLength(SplitLayout.TopWeight(ViewModel.SplitRatio), GridUnitType.Star);
+        SplitGrid.RowDefinitions[2].Height = new GridLength(SplitLayout.BottomWeight(ViewModel.SplitRatio), GridUnitType.Star);
     }
 }

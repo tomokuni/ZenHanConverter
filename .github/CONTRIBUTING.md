@@ -26,8 +26,9 @@
 │   ├── verify/                    # 合否を出すスクリプト（verify.ps1 が唯一の入口。 verifyDocs / verifyPublish / verifyInfoStyle / VerifyCommon / verify-release-version / markdownlint.json）
 │   └── scripts/                   # 状態を作る操作（version.ps1（バージョン規則） / set-version.ps1 / show-current-versions.ps1 / updateLocks.ps1 / generateSbom.ps1 / installWindowsAppRuntime.ps1）
 ├── buildScript/             # 配布物を作る手順（リポジトリルートを基準に動作する）
+│   ├── clean_intermediates.ps1     # 中間ファイル（bin / obj）をすべて削除する
 │   ├── publish_ui.bat              # 発行の共通手順（UI ごとのスクリプトから呼ぶ）
-│   ├── publish_All.bat             # 4 UI の発行を順に実行する
+│   ├── publish_All.bat             # 中間ファイルを削除してから、4 UI の発行を順に実行する
 │   ├── publish_MewUI.bat           # MewUI 版（Native AOT）
 │   ├── publish_WinUI3.bat          # WinUI 3 版（Native AOT + ネイティブ DLL + XAML リソース）
 │   ├── publish_AvaloniaUI.bat      # Avalonia UI 版（Native AOT + ネイティブ DLL）
@@ -42,7 +43,7 @@
 │   │   ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
 │   ├── App.WinForms/        # WinForms アプリ本体（Windows Forms 依存）
 │   │   ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
-│   ├── App.Core/            # 共有コア（モデル・変換ロジック・カテゴリ定義・Win32 API・アイコン。UI 非依存）
+│   ├── App.Core/            # 共有コア（設定モデル・変換設定の EsUtil への写像・カテゴリ定義・Win32 API・アイコン。UI 非依存）
 │   │   ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
 │   └── App.Core.Presentation/   # 共有プレゼンテーション層（設定画面の ViewModel。UI 非依存）
 │       ├── README.md / docs/SPEC_ExtFunc.md / docs/SPEC_System.md
@@ -59,7 +60,7 @@
 
 | プロジェクト | 説明 |
 | --- | --- |
-| `src/App.Core` | 変換ロジック・モデル・変換カテゴリ定義・表示領域の補正・アイコンデータ（`CharConverter`, `ConvertConfig`, `SegmentDefinitions`, `ScreenVisibleArea`, `FluentIconData` など）。UI フレームワークに依存しない。Win32 実装と変換ペアは EsUtil が単一所有する。 |
+| `src/App.Core` | 設定モデル・変換設定の EsUtil への写像・変換カテゴリ定義・表示領域の補正・アイコンデータ（`CharConverter`, `ConvertConfig`, `SegmentDefinitions`, `ScreenVisibleArea`, `FluentIconData` など）。UI フレームワークに依存しない。変換エンジン・置換ルール・正規表現タイムアウト・変換ペア・Win32 実装は EsUtil が単一所有する。 |
 | `src/App.Core.Presentation` | 4 つの UI が共有する設定画面の ViewModel（`SettingsViewModel`, `ZenHanConvertItem`, `SegmentOption`, `ReplacePairItem`, `PresetEditDialogViewModel`）。UI フレームワークに依存しない。 |
 | `src/App.MewUI` | MewUI アプリ本体。クリップボード監視・ホーム/設定画面。 |
 | `src/App.WinUI3` | WinUI 3 アプリ本体。同上。 |
@@ -88,7 +89,7 @@ dotnet build ZenHanConverter.slnx
 
 **版は [`Directory.Packages.props`](../Directory.Packages.props) が単一所有し、固定の版で指定します**（範囲・浮動版は書きません。 `packages.lock.json` で復元結果を固定します）。 規則の所有者は [`ビルド設定規約.md`](ビルド設定規約.md) §1「パッケージの版と復元」です。
 
-- EsUtil のパッケージ（`EsUtil.Feature.ZenHan.Core` / `EsUtil.Platform.Core` / `EsUtil.Feature.ColumnPacking.Core` / `EsUtil.Ui.WinUI3.ColumnPacking`）は nuget.org の公開版を参照します（版は `Directory.Build.props` の `EsUtilVersion`）。
+- EsUtil のパッケージ（`EsUtil.Feature.ZenHan.Core` / `EsUtil.Feature.StyledText.Core` / `EsUtil.Platform.Core` / `EsUtil.Feature.ColumnPacking.Core` / `EsUtil.Ui.WinUI3.ColumnPacking`）は nuget.org の公開版を参照します（版は `Directory.Build.props` の `EsUtilVersion`）。
   **未公開の版を参照すると CI は復元に失敗します。** 未公開の版を試すときは、その環境でだけ取得元を足します（[`NuGet.config`](../NuGet.config) は `nuget.org` だけを指定します）。
 - 版を上げるときは `Directory.Packages.props` を直し、`dotnet restore` で `packages.lock.json` を更新して一緒にコミットします。 更新の有無は `dotnet list ZenHanConverter.slnx package --outdated` で確認できます（プレリリースも見る場合は `--include-prerelease`）。
 - **推移依存（`SkiaSharp` など）は親パッケージが指定する範囲の最小版が選ばれます。** 直接参照で強制すると
@@ -169,13 +170,15 @@ dotnet run --project src/App.WinForms/App.WinForms.csproj
 
 | スクリプト（`buildScript/` 配下） | 対象 | 方式 | 出力先 | 出力物 |
 | --- | --- | --- | --- | --- |
-| `publish_All.bat` | 4 UI | 個別スクリプトを順に実行 | 各 UI の出力先 | 各 UI の配布物 |
+| `publish_All.bat` | 4 UI | 最初に中間ファイル（`bin` / `obj`）をすべて削除し、個別スクリプトを順に実行 | 各 UI の出力先 | 各 UI の配布物 |
 | `publish_MewUI.bat` | MewUI 版 | Native AOT（`aot`） | `publish\mewui-<RID>-aot\` | exe 1 個 |
 | `publish_WinUI3.bat` | WinUI 3 版 | Native AOT（`aot`） | `publish\winui3-<RID>-aot\` | exe 1 個 + ネイティブ DLL 3 個 + XAML リソース |
 | `publish_AvaloniaUI.bat` | Avalonia UI 版 | Native AOT（`aot`） | `publish\avaloniaui-<RID>-aot\` | exe 1 個 + ネイティブ DLL |
 | `publish_WinForms.bat` | WinForms 版 | 自己完結＋単一ファイル（`single`） | `publish\winforms-<RID>-single\` | exe 1 個 |
 
 - 第 1 引数に RID を渡すと対象を変更できます（既定: `win-x64`）。 `publish_All.bat` にも同じ RID を渡し、4 UI を順に発行します。
+- `publish_All.bat` は実行の最初に全プロジェクトの中間ファイル（`bin` / `obj`）を削除します（`buildScript/clean_intermediates.ps1`）。 各 `publish_<UI>.bat` のビルドと VS Code のデバッグ実行（`.vscode/launch.json` の `preLaunchTask`）は増分ビルド（`dotnet publish` / `dotnet build` の既定）で行います。
+- 中間ファイルだけを削除したい場合は `pwsh -NoProfile -File buildScript\clean_intermediates.ps1` を実行するか、`.vscode/launch.json` の先頭にある「クリーン: 中間ファイルをすべて削除」を実行します。
 - MewUI 版は Native AOT のため完全な単一バイナリです。
 - WinUI 3 版は発行時に Windows App SDK の未使用ペイロード（AI / ML / Search / Widgets / WebView2 / `UniversalBGTask.dll`、`WebView2Loader.dll` を含む）を自動除外します（削減量は `.github/verify/verifyPublish.ps1` が実測して表示します。詳細は `src/App.WinUI3/docs/SPEC_System.md`）。
 - WinUI 3 版は Native AOT で発行します（Windows App Runtime は同梱しないため、exe 単体ではなくフォルダー単位で配布します。詳細は `src/App.WinUI3/docs/SPEC_System.md`）。

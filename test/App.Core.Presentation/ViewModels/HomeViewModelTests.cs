@@ -1,8 +1,9 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 using EsUtil.ZenHanConverter.App.Core.Interfaces;
 using EsUtil.ZenHanConverter.App.Core.Logic;
 using EsUtil.ZenHanConverter.App.Core.Models;
 using EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels;
+using EsUtil.ZenHanConverter.App.Core.Presentation.Helpers;
+using EsUtil.Platform.Core.Native;
 using System;
 using System.Threading.Tasks;
 using Xunit;
@@ -33,7 +34,7 @@ public sealed class HomeViewModelTests : IDisposable
     {
         _converter = new CharConverter(_config);
         _viewModel = new HomeViewModel(
-            _converter, _clipboard, new AppSetting { IsClipboardConvertEnabled = true }, new ImmediateUiDispatcher());
+            _converter, _clipboard, _clipboard, new AppSetting { IsClipboardConvertEnabled = true }, new ImmediateUiDispatcher());
     }
 
     /// <summary>テストで生成したインスタンスを破棄します。</summary>
@@ -98,7 +99,6 @@ public sealed class HomeViewModelTests : IDisposable
 
         Assert.Equal("ABC", _clipboard.SetTextArg);
         Assert.Equal(1, _clipboard.SetTextCount);
-        Assert.Equal(1, _clipboard.FlushCount);
     }
 
     [Fact]
@@ -108,13 +108,13 @@ public sealed class HomeViewModelTests : IDisposable
         _config.ConvertModeAlphabet = ZenHanMode.ToHan;
 
         using var viewModel = new HomeViewModel(
-            _converter, clipboard,
+            _converter, clipboard, clipboard,
             new AppSetting { IsClipboardConvertEnabled = false }, new ImmediateUiDispatcher());
 
         clipboard.RaiseContentChanged();
         await Task.Delay(50, TestContext.Current.CancellationToken);
 
-        Assert.Equal(0, clipboard.GetTextCount);
+        Assert.Equal(0, clipboard.TryReadCount);
         Assert.Equal(0, clipboard.SetTextCount);
         Assert.Equal(string.Empty, viewModel.BeforeText);
         Assert.Equal(string.Empty, viewModel.ConvertedText);
@@ -129,7 +129,6 @@ public sealed class HomeViewModelTests : IDisposable
         _clipboard.RaiseContentChanged();
 
         Assert.Equal(0, _clipboard.SetTextCount);
-        Assert.Equal(0, _clipboard.FlushCount);
     }
 
     [Fact]
@@ -180,6 +179,43 @@ public sealed class HomeViewModelTests : IDisposable
     }
 
     [Fact]
+    internal void SplitRatio_既定値は上下等分する()
+    {
+        Assert.Equal(SplitLayout.DefaultRatio, _viewModel.SplitRatio);
+    }
+
+    [Fact]
+    internal void SplitRatio_上下限へ補正する()
+    {
+        _viewModel.SetSplitRatio(1);
+        Assert.Equal(SplitLayout.MaxRatio, _viewModel.SplitRatio);
+
+        _viewModel.SetSplitRatio(0);
+        Assert.Equal(SplitLayout.MinRatio, _viewModel.SplitRatio);
+    }
+
+    [Fact]
+    internal void SplitRatio_前回通知からの移動量で更新する()
+    {
+        _viewModel.SetSplitRatio(0.5);
+
+        _viewModel.UpdateSplitRatioFromDelta(100, 400);
+
+        Assert.Equal(0.75, _viewModel.SplitRatio, 10);
+    }
+
+    [Fact]
+    internal void SplitRatio_ドラッグ開始点からの移動量で更新する()
+    {
+        _viewModel.SetSplitRatio(0.5);
+        _viewModel.BeginSplitRatioDrag();
+
+        _viewModel.UpdateSplitRatioFromDragStart(-200, 400);
+
+        Assert.Equal(SplitLayout.MinRatio, _viewModel.SplitRatio);
+    }
+
+    [Fact]
     internal void Dispose_イベント購読を解除する()
     {
         _viewModel.Dispose();
@@ -187,7 +223,7 @@ public sealed class HomeViewModelTests : IDisposable
 
         _clipboard.RaiseContentChanged();
 
-        Assert.Equal(0, _clipboard.GetTextCount);
+        Assert.Equal(0, _clipboard.TryReadCount);
     }
 
     [Fact]
@@ -200,7 +236,7 @@ public sealed class HomeViewModelTests : IDisposable
         Assert.Null(ex);
     }
     /// <summary>テスト用のクリップボードサービス スタブ。</summary>
-    private sealed class StubClipboardService : IClipboardService
+    private sealed class StubClipboardService : IClipboardService, IClipboardChangeMonitor
     {
         /// <summary>取得対象のテキスト。</summary>
         public string? Text { get; set; }
@@ -211,41 +247,46 @@ public sealed class HomeViewModelTests : IDisposable
         /// <summary>SetText の呼び出し回数。</summary>
         public int SetTextCount { get; private set; }
 
-        /// <summary>GetTextAsync の呼び出し回数。</summary>
-        public int GetTextCount { get; private set; }
+        /// <summary>TryReadText の呼び出し回数。</summary>
+        public int TryReadCount { get; private set; }
 
-        /// <summary>Flush の呼び出し回数。</summary>
-        public int FlushCount { get; private set; }
+        /// <summary>クリップボード変更イベント。</summary>
+        public event EventHandler? Changed;
 
-        /// <summary>クリップボード内容変更イベント。</summary>
-        public event EventHandler<EventArgs>? ContentChanged;
+        /// <summary>シーケンス番号。</summary>
+        public uint SequenceNumber => 1;
 
-        /// <summary>クリップボードからテキストを取得します。</summary>
-        /// <returns>設定されたテキスト。</returns>
-        public Task<string?> GetTextAsync()
+        /// <summary>DIB の読み取りはテスト対象外のため失敗を返します。</summary>
+        public bool TryReadDib(uint format, Action<IntPtr> read)
         {
-            GetTextCount++;
-            return Task.FromResult(Text);
+            _ = format;
+            _ = read;
+            return false;
         }
 
-        /// <summary>テキストをクリップボードへ設定します。</summary>
-        /// <param name="text">設定するテキスト。</param>
-        public void SetText(string text)
+        /// <summary>設定されたテキストを読み取ります。</summary>
+        public bool TryReadText(out string? text)
+        {
+            TryReadCount++;
+            text = Text;
+            return text is not null;
+        }
+
+        /// <summary>テキストを書き込みます。</summary>
+        public bool TryWriteText(string text)
         {
             SetTextCount++;
             SetTextArg = text;
+            return true;
         }
-
-        /// <summary>クリップボードをフラッシュします。</summary>
-        public void Flush() => FlushCount++;
 
         /// <summary>リソースを解放します。</summary>
         public void Dispose()
         {
         }
 
-        /// <summary>ContentChanged イベントを発行します。</summary>
-        internal void RaiseContentChanged() => ContentChanged?.Invoke(this, EventArgs.Empty);
+        /// <summary>Changed イベントを発行します。</summary>
+        internal void RaiseContentChanged() => Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>呼び出し元のスレッドでそのまま実行する UI 委譲先（テスト用）。</summary>

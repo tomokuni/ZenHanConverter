@@ -2,6 +2,8 @@ using EsUtil.ZenHanConverter.App.Core.Logging;
 using EsUtil.ZenHanConverter.App.WinForms.Services;
 using EsUtil.ZenHanConverter.App.WinForms.Views;
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.ZenHanConverter.App.Core.Services;
+using EsUtil.Platform.Core.Coord;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System;
@@ -37,6 +39,9 @@ public static class Program
         // 旧フォルダーの移行をログのフォルダー作成より前に行う（ログだけで移行を抑止しない）
         AppPaths.Migrate();
 
+        // 4つのUI版をタスクバーで1つのアプリとしてグループ化する（ウィンドウを作る前に設定する）
+        TaskbarIdentity.Apply();
+
         // ログを用意する（以降の失敗を残せる。 出力先とファイル名は .github/ログ規約.md）
         s_logger = AppLog
             .Initialize(typeof(Program).Assembly.GetName().Name ?? "ZenHanConverter.WinForms", "[App.WinForms]")
@@ -56,7 +61,7 @@ public static class Program
 
         var mainForm = GetService<MainForm>();
         // 倍率が確定してから環境を 1 行だけ記録する（.github/ログ規約.md）
-        s_logger.LogStartupEnvironment(mainForm.DeviceDpi / 96.0);
+        s_logger.LogStartupEnvironment(DpiScaler.ToScaling(mainForm.DeviceDpi));
 
         Application.Run(mainForm);
         s_logger.LogAppExit(0);

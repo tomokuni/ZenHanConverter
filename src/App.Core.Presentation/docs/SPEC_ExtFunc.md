@@ -15,10 +15,14 @@
     - [2.1.5 `ReplacePairItem : ObservableObject`](#215-replacepairitem--observableobject)
     - [2.1.6 `PresetEditDialogViewModel : ObservableObject`](#216-preseteditdialogviewmodel--observableobject)
     - [2.1.7 `HomeDisplayText`（静的クラス）](#217-homedisplaytext静的クラス)
+    - [2.1.8 `SegmentItem` / `SegmentDefine`（レコード）](#218-segmentitem--segmentdefineレコード)
+    - [2.1.9 `SegmentDefinitions`（静的クラス）](#219-segmentdefinitions静的クラス)
+    - [2.1.10 `SplitLayout`（静的クラス）](#2110-splitlayout静的クラス)
 
 ## 1. 共有コア
 
-モデル・変換ロジック・Win32 API・アイコンデータ・変換カテゴリ定義は `src/App.Core`（UI 非依存）が提供します。
+設定モデル・変換設定の EsUtil への写像・Win32 API・アイコンデータは `src/App.Core`（UI 非依存）が提供します。
+プリセット名検証、分割比率、変換カテゴリの表示定義と ViewModel は本プロジェクトが提供し、変換エンジンと置換ルールは EsUtil が所有します。
 公開 API は `../../App.Core/docs/SPEC_ExtFunc.md` を参照してください。
 
 ## 2. 公開型一覧
@@ -33,9 +37,15 @@
 
 - `string BeforeText` — 変換前のテキスト（変更時に自動変換）
 - `string ConvertedText` — 変換後のテキスト（変化がない場合は「変換不要 (変更なし)」）
+- `double SplitRatio` — 上ペインが占める分割比率
+- `void SetSplitRatio(double ratio)` — 分割比率を上下限へ補正して設定
+- `void BeginSplitRatioDrag()` — ドラッグ開始時の分割比率を保持
+- `void UpdateSplitRatioFromDragStart(double deltaY, double trackHeight)` — ドラッグ開始点からの移動量で更新
+- `void UpdateSplitRatioFromDelta(double deltaY, double trackHeight)` — 前回通知からの移動量で更新
 - `void Dispose()` — クリップボードのイベント購読の解除（重複呼び出しは安全）
 
-コンストラクターは `ITextConverter` / `IClipboardService` / `AppSetting` / `IUiDispatcher` を受け取ります。
+コンストラクターは `ITextConverter` / `EsUtil.Platform.Core.Native.IClipboardService` /
+`EsUtil.Platform.Core.Native.IClipboardChangeMonitor` / `AppSetting` / `IUiDispatcher` を受け取ります。
 クリップボードの読み取りと書き戻しは `AppSetting.IsClipboardConvertEnabled` が true の場合だけ行い、
 全角/半角変換は常に有効です（`ConvertConfig.IsZenHanEnabled` は参照しません）。
 `IUiDispatcher` は UI スレッドへの委譲だけを担い、各 UI が実装します。
@@ -74,6 +84,7 @@ UI 側から `ValidateItemAndSync` を呼ぶ必要はありません（公開し
 - `bool? ForceEnableState` — 強制的な有効状態（指定がない場合は null）
 - `IReadOnlyList<SegmentOption> Options` — 選択肢ごとにコントロールを並べる UI 用の一覧
 - `string SelectedLabel` — 選択肢を 1 つのコントロールで表す UI 用の選択値（変更時は設定へ反映）
+- `int SelectedIndex` — 選択肢をインデックスで表す UI 用の選択値（変更時は設定へ反映）
 - `void Dispose()` — イベント購読の解除（重複呼び出しは安全）
 
 #### 2.1.4 `SegmentOption : ObservableObject`
@@ -94,7 +105,7 @@ UI 側から `ValidateItemAndSync` を呼ぶ必要はありません（公開し
 - `bool IsRegex` — 正規表現を使用するかどうか
 - `string? ErrorMessage` — バリデーションエラーメッセージ（null ならエラーなし）
 - `string? Validate()` — バリデーションの実行（正常時は null）
-- `ReplacePair ToPair()` — `ReplacePair` への変換（事前に `Validate` の呼び出しが必要）
+- `ZenHanReplacementRule ToPair()` — EsUtil の置換ルールへの変換（事前に `Validate` の呼び出しが必要）
 
 #### 2.1.6 `PresetEditDialogViewModel : ObservableObject`
 
@@ -105,8 +116,8 @@ UI 側から `ValidateItemAndSync` を呼ぶ必要はありません（公開し
 - `bool CanSave` / `bool CanDelete` — 各操作の可否
 - `void SetCloseAction(Action closeAction)` — ダイアログを閉じるアクションの登録
 - `IRelayCommand SaveCommand` / `DeleteCommand` / `CloseCommand`
-- `internal static bool ContainsInvalidFileNameChars(string name)` — 使用不可文字の判定
-- `internal static bool ContainsBuiltInKeyword(string name)` — "built-in" / "builtin" の判定
+
+プリセット名の検証・正規化は App.Core の `PresetNameValidator` が所有し、この ViewModel は検証結果をメッセージとボタンの有効/無効へ写します。
 
 検証結果の組み合わせは次のとおりです。
 
@@ -126,3 +137,34 @@ UI 側から `ValidateItemAndSync` を呼ぶ必要はありません（公開し
 - `const string NoChange` — 変換結果が元テキストと同一の場合に表示する文言（「変換不要 (変更なし)」）
 
 4 つの UI が共有する `HomeViewModel` がこの定数を参照します。テストは仕様の固定のため、定数ではなくリテラルで期待値を記述します。
+
+#### 2.1.8 `SegmentItem` / `SegmentDefine`（レコード）
+
+設定画面のセグメント表示定義を保持します。
+
+- `SegmentItem(string Content, object Value, bool IsEnabled = true)` — 個別セグメント（表示テキスト・設定値・有効状態）
+- `SegmentDefine(string Label, ModePropDef Mode, double Height = NaN, SegmentItem[]? Segments = null, bool? ForceEnableState = null)` — 1変換項目の定義（ラベル・モード・高さ・セグメント配列・強制有効状態）
+
+#### 2.1.9 `SegmentDefinitions`（静的クラス）
+
+設定画面の変換カテゴリ定義を提供します。
+
+| メンバー | 型 | 説明 |
+| --- | --- | --- |
+| `NumberDefs` / `AlphabetDefs` | `SegmentDefine[]` | 数字・英字の変換項目 |
+| `KanaDefs` | `SegmentDefine[]` | かな（半角カナ・全角カタカナ・全角ひらがな）の変換項目 |
+| `SymbolDefs` | `SegmentDefine[]` | 記号の変換項目 |
+| `EtcZenHanAsciiDefs` / `EtcBackslashYenDefs` | `SegmentDefine[]` | 約物・バックスラッシュ・円記号の変換項目 |
+| `EtcSpecialDefs` / `EtcMultiSpaceDefs` | `SegmentDefine[]` | 特殊文字・連続スペースの変換項目 |
+
+#### 2.1.10 `SplitLayout`（静的クラス）
+
+上下 2 分割レイアウトの分割比率を Presentation 層で扱います。
+
+| メンバー | 型 | 説明 |
+| --- | --- | --- |
+| `DefaultRatio` | `double`（const） | 既定の分割比率（0.5） |
+| `MinRatio` / `MaxRatio` | `double`（const） | 分割比率の下限 0.1 / 上限 0.9 |
+| `ClampRatio(double ratio)` | `double` | 比率を有効範囲へ補正する（NaN は既定値） |
+| `RatioFromDrag(double startRatio, double deltaY, double trackHeight)` | `double` | ドラッグ量から新しい分割比率を求める |
+| `TopWeight(double ratio)` / `BottomWeight(double ratio)` | `double` | 上ペイン / 下ペインの割合（合計 1.0）を求める |

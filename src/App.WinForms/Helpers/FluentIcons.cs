@@ -1,5 +1,6 @@
 using EsUtil.ZenHanConverter.App.WinForms.ViewModels;
 using EsUtil.ZenHanConverter.App.Core.Icons;
+using EsUtil.ZenHanConverter.App.Core.Services;
 using EsUtil.Ui.WinForms.Interop;
 using System;
 using System.Drawing;
@@ -32,6 +33,12 @@ public static class FluentIcons
     /// <summary>Settings アイコンの画像（初回アクセス時に生成）。</summary>
     private static Image? s_settings;
 
+    /// <summary>Text Font アイコンの画像（初回アクセス時に生成）。</summary>
+    private static Image? s_textFont;
+
+    /// <summary>ウィンドウアイコンのネイティブハンドル（プロセス寿命まで保持）。</summary>
+    private static IntPtr s_windowIconHandle;
+
     /// <summary>Convert Range アイコン（ホーム）の画像を取得します。</summary>
     /// <value>16×16 で描画した Convert Range アイコン。</value>
     public static Image ConvertRange => s_convertRange ??= Render(FluentIconData.ConvertRange);
@@ -39,6 +46,40 @@ public static class FluentIcons
     /// <summary>Settings アイコン（設定）の画像を取得します。</summary>
     /// <value>16×16 で描画した Settings アイコン。</value>
     public static Image Settings => s_settings ??= Render(FluentIconData.Settings);
+
+    /// <summary>Text Font アイコン（ウィンドウとタスクバー）の画像を取得します。</summary>
+    /// <value>16×16 で描画した Text Font アイコン。</value>
+    public static Image TextFont => s_textFont ??= Render(FluentIconData.TextFont);
+
+    /// <summary>ウィンドウ（タスクバー）アイコンを取得します。</summary>
+    /// <param name="size">アイコンの一辺（ピクセル）。</param>
+    /// <returns>共有 SVG から生成したウィンドウアイコン。</returns>
+    public static Icon CreateWindowIcon(int size = 32)
+    {
+        if (s_windowIconHandle == IntPtr.Zero)
+        {
+            var pixels = Math.Max(1, size);
+            using var bitmap = new Bitmap(pixels, pixels);
+            using (var graphics = Graphics.FromImage(bitmap))
+            {
+                graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                graphics.Clear(Color.Transparent);
+
+                using var path = SvgPathInterop.ToGraphicsPath(
+                    FluentIconData.Source.Load(AppIdentity.IconFileName));
+                using var transform = new Matrix();
+                transform.Scale(size / ViewBoxSize, size / ViewBoxSize);
+                path.Transform(transform);
+
+                using var brush = new SolidBrush(Color.Black);
+                graphics.FillPath(brush, path);
+            }
+
+            s_windowIconHandle = bitmap.GetHicon();
+        }
+
+        return Icon.FromHandle(s_windowIconHandle);
+    }
 
     /// <summary>ナビゲーション項目の種別に対応するアイコン画像を取得します。</summary>
     /// <param name="icon">アイコンの種別。</param>

@@ -36,7 +36,7 @@
 - **検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行する**（合否基準は [`.github/検証規約.md`](検証規約.md) が所有する。 手順を手作業で書き起こさない）。
 - **手動確認書（`uitests/SPEC_ManualTest.md`）の実施は AI モデルを基本とする**（画面キャプチャとキー・ポインターの自動入力で実施し、AI では実施できない項目だけ人が実施する場合がある。 規則の所有者は [`.github/standards/documentation.md`](standards/documentation.md) §12）。
 - **リリースできる状態に整えるときは、版の確定と `CHANGELOG.md` の更新だけでなく、各ドキュメントとコード中のドキュメント コメント・コード コメントが陳腐化していないかを AI にてチェックする**（[`リリース規約.md`](リリース規約.md) §1。 ドキュメントの直し方は [`ドキュメント規約.md`](ドキュメント規約.md)、コメントの直し方は [`コーディング規約.md`](コーディング規約.md)）。
-- **GitHub の Pull Request レビューと、差分のコード レビューには `MAI Code 2 Flash` を使う**（[`リファクタリング指針.md`](リファクタリング指針.md) §2。 レビュー用のエージェント定義はリポジトリへ置かない）。
+- **GitHub の Pull Request レビューには `MAI Code 2 Flash` を指定する**（[`リファクタリング指針.md`](リファクタリング指針.md) §2。 レビュー用のエージェント定義はリポジトリへ置かない）。
 
 ## 3. このワークスペース/ソリューションに固有の事項
 
@@ -46,11 +46,11 @@
 
 ZenHanConverter は Windows デスクトップの全角/半角変換アプリである（実行ファイルは Avalonia UI 版・MewUI 版・WinUI 3 版・WinForms 版の 4 つ）。
 
-**再利用可能な層（共通基盤・変換の定義・UI コントロール）は隣のリポジトリ [`EsUtil`](../../EsUtil/README.md) へ分離されている**。 本ソリューションはそれを**公開パッケージ（`PackageReference`）**で参照する（版は `EsUtilVersion` が単一所有する。 [`.github/依存関係.md`](依存関係.md) §2）。
+**再利用可能な層（共通基盤・変換の定義・UI コントロール）は隣のリポジトリ [`EsUtil`](../../EsUtil/README.md) へ分離されている**。 本ソリューションは**公開パッケージ（`PackageReference`）**で参照する（版は `EsUtilVersion` が単一所有する。 [`.github/依存関係.md`](依存関係.md) §2）。
 
 | 区分 | プロジェクト | 所在 |
 | --- | --- | --- |
-| 共通基盤（可搬） | `EsUtil.Platform.Core` / `EsUtil.Feature.ZenHan.Core` / `EsUtil.Feature.ColumnPacking.Core` | `../EsUtil` |
+| 共通基盤（可搬） | `EsUtil.Platform.Core` / `EsUtil.Feature.ZenHan.Core` / `EsUtil.Feature.StyledText.Core` / `EsUtil.Feature.ColumnPacking.Core` | `../EsUtil` |
 | UI コントロール（可搬） | `EsUtil.Ui.WinUI3.ColumnPacking` | `../EsUtil` |
 | 共有層（製品固有） | `App.Core` / `App.Core.Presentation` | 本リポジトリ |
 | アプリ | `App.AvaloniaUI` / `App.MewUI` / `App.WinUI3` / `App.WinForms` | 本リポジトリ |

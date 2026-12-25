@@ -1,5 +1,5 @@
-using EsUtil.ZenHanConverter.App.Core.Enums;
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.Feature.ZenHan;
 using System;
 using System.IO;
 using Xunit;
@@ -117,8 +117,8 @@ public sealed class ConvertConfigTests : IDisposable
     {
         var source = CreateConfig("source.json");
         source.ConvertModeNumber = ZenHanMode.ToZen;
-        source.ConvertModeKanaHan = ZenHanKanaMode.ToZenKata;
-        source.ReplacePairs = [new ReplacePair("aaa", "bbb")];
+        source.ConvertModeKanaHan = ZenHanKanaMode.ToZenKatakana;
+        source.ReplacePairs = [new ZenHanReplacementRule("aaa", "bbb")];
         var file = Path.Combine(_tempDirectory, "import-source.json");
         source.ExportToFile(file);
 
@@ -127,7 +127,7 @@ public sealed class ConvertConfigTests : IDisposable
 
         Assert.True(result);
         Assert.Equal(ZenHanMode.ToZen, target.ConvertModeNumber);
-        Assert.Equal(ZenHanKanaMode.ToZenKata, target.ConvertModeKanaHan);
+        Assert.Equal(ZenHanKanaMode.ToZenKatakana, target.ConvertModeKanaHan);
         Assert.Equal(source.ReplacePairs, target.ReplacePairs);
     }
 
@@ -135,7 +135,7 @@ public sealed class ConvertConfigTests : IDisposable
     internal void ImportFromFile_置換ルールは複製される()
     {
         var source = CreateConfig("source.json");
-        source.ReplacePairs = [new ReplacePair("aaa", "bbb")];
+        source.ReplacePairs = [new ZenHanReplacementRule("aaa", "bbb")];
         var file = Path.Combine(_tempDirectory, "copy-source.json");
         source.ExportToFile(file);
 
@@ -143,6 +143,27 @@ public sealed class ConvertConfigTests : IDisposable
         target.ImportFromFile(file);
 
         Assert.NotSame(source.ReplacePairs, target.ReplacePairs);
+    }
+
+    [Fact]
+    internal void ImportFromFile_正規表現置換ルールはキャプチャ情報を含めて往復する()
+    {
+        var source = CreateConfig("regex-source.json");
+        source.ReplacePairs =
+        [
+            new ZenHanReplacementRule(@"(\d+)", "[$1]", IsRegex: true),
+        ];
+        var file = Path.Combine(_tempDirectory, "regex-source.json");
+        source.ExportToFile(file);
+
+        var target = CreateConfig("regex-target.json");
+        var result = target.ImportFromFile(file);
+
+        Assert.True(result);
+        Assert.Equal(source.ReplacePairs, target.ReplacePairs);
+        Assert.Equal(@"(\d+)", target.ReplacePairs[0].Search);
+        Assert.Equal("[$1]", target.ReplacePairs[0].Replace);
+        Assert.True(target.ReplacePairs[0].IsRegex);
     }
 
     [Fact]
@@ -228,6 +249,31 @@ public sealed class ConvertConfigTests : IDisposable
     }
 
     [Fact]
+    internal void GetUserPresetNames_組み込みプリセットを除いて昇順に返す()
+    {
+        var originalPresetDirectory = ConvertConfig.PresetDirectory;
+        var presetDirectory = Path.Combine(_tempDirectory, "UserPresets");
+        ConvertConfig.PresetDirectory = presetDirectory;
+        Directory.CreateDirectory(presetDirectory);
+
+        try
+        {
+            File.WriteAllText(Path.Combine(presetDirectory, "Beta.json"), "{}");
+            File.WriteAllText(Path.Combine(presetDirectory, "Alpha.json"), "{}");
+
+            var names = ConvertConfig.GetUserPresetNames();
+
+            Assert.Equal(["Alpha", "Beta"], names);
+            Assert.DoesNotContain(ConvertConfig.BuiltInPresetAccountingPower, names, StringComparer.Ordinal);
+            Assert.DoesNotContain(ConvertConfig.BuiltInPresetAlphanumericHanKanaZen, names, StringComparer.Ordinal);
+        }
+        finally
+        {
+            ConvertConfig.PresetDirectory = originalPresetDirectory;
+        }
+    }
+
+    [Fact]
     internal void LoadPreset_英数記号半角かな全角プリセットを適用する()
     {
         var config = TestHelper.CreateDefaultConfig();
@@ -237,7 +283,7 @@ public sealed class ConvertConfigTests : IDisposable
         Assert.True(result);
         Assert.Equal(ZenHanMode.ToHan, config.ConvertModeNumber);
         Assert.Equal(ZenHanMode.ToHan, config.ConvertModeAlphabet);
-        Assert.Equal(ZenHanKanaMode.ToZenKata, config.ConvertModeKanaHan);
+        Assert.Equal(ZenHanKanaMode.ToZenKatakana, config.ConvertModeKanaHan);
         Assert.Equal(ZenHanEtcSpecial.None, config.ConvertModeEtcNewline);
     }
 
@@ -250,7 +296,7 @@ public sealed class ConvertConfigTests : IDisposable
 
         Assert.True(result);
         Assert.Equal(ZenHanMode.ToZen, config.ConvertModeSymbolExclamation);
-        Assert.Equal(ZenHanKanaMode.ToZenKata, config.ConvertModeKanaHan);
+        Assert.Equal(ZenHanKanaMode.ToZenKatakana, config.ConvertModeKanaHan);
         Assert.Equal(ZenHanEtcSpecial.ToHanSpace, config.ConvertModeEtcNewline);
         Assert.Equal(ZenHanEtcZenHanAsciiMode.ToAscii, config.ConvertModeEtcKanaProlong);
         Assert.Empty(config.ReplacePairs);

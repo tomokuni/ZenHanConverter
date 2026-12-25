@@ -39,8 +39,14 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Spacing="0">
+                    <ImageIcon x:Name="AppIconImage"
+                               Grid.Column="0"
+                               Width="16"
+                               Height="16"
+                               VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="0">
                         <!-- 既定スタイルはトラックの右側にも余白を持つため、余白を 0 にしてラベルを詰めて並べる -->
                         <ToggleSwitch x:Name="ClipboardConvertToggle"
                                       MinWidth="0"
@@ -52,7 +58,7 @@
                         <TextBlock Text="クリップボード変換" VerticalAlignment="Center"/>
                     </StackPanel>
                     <ComboBox x:Name="PresetComboBox"
-                              Grid.Column="1"
+                              Grid.Column="2"
                               PlaceholderText="プリセット未選択"
                               VerticalAlignment="Center"
                               ToolTipService.ToolTip="保存済みのプリセットを選択して設定を読み込みます"/>

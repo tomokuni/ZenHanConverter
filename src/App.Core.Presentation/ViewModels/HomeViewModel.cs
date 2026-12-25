@@ -1,7 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using EsUtil.Platform.Core.Native;
 using EsUtil.ZenHanConverter.App.Core.Interfaces;
 using EsUtil.ZenHanConverter.App.Core.Logging;
 using EsUtil.ZenHanConverter.App.Core.Models;
+using EsUtil.ZenHanConverter.App.Core.Presentation.Helpers;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Runtime.InteropServices;
@@ -40,6 +42,9 @@ public partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>クリップボードサービス（DIP: IClipboardService）。</summary>
     private readonly IClipboardService _clipboardService;
 
+    /// <summary>クリップボード変更監視（DIP: IClipboardChangeMonitor）。</summary>
+    private readonly IClipboardChangeMonitor _clipboardMonitor;
+
     /// <summary>アプリ設定。クリップボード変換の有効/無効を参照します。</summary>
     private readonly AppSetting _appSetting;
 
@@ -55,6 +60,43 @@ public partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>Dispose 済みフラグ。</summary>
     private bool _disposed;
 
+    /// <summary>ドラッグ開始時の分割比率。</summary>
+    private double _splitRatioDragStart = SplitLayout.DefaultRatio;
+
+    /// <summary>現在の分割比率（上ペインが占める割合）。</summary>
+    [ObservableProperty]
+    public partial double SplitRatio { get; set; } = SplitLayout.DefaultRatio;
+
+    /// <summary>分割比率を上下限へ補正して設定します。</summary>
+    /// <param name="ratio">設定する分割比率。</param>
+    public void SetSplitRatio(double ratio) => SplitRatio = SplitLayout.ClampRatio(ratio);
+
+    /// <summary>分割比率のプロパティ変更時に上下限へ補正します。</summary>
+    /// <param name="value">変更後の分割比率。</param>
+    partial void OnSplitRatioChanged(double value)
+    {
+        var clamped = SplitLayout.ClampRatio(value);
+        if (!double.Equals(SplitRatio, clamped))
+        {
+            SplitRatio = clamped;
+        }
+    }
+
+    /// <summary>分割バーのドラッグ開始時に現在の比率を保持します。</summary>
+    public void BeginSplitRatioDrag() => _splitRatioDragStart = SplitRatio;
+
+    /// <summary>ドラッグ開始点からの移動量で分割比率を更新します。</summary>
+    /// <param name="deltaY">ドラッグ開始点からの垂直移動量（下方が正）。</param>
+    /// <param name="trackHeight">上下ペインの合計高さ。</param>
+    public void UpdateSplitRatioFromDragStart(double deltaY, double trackHeight)
+        => SetSplitRatio(SplitLayout.RatioFromDrag(_splitRatioDragStart, deltaY, trackHeight));
+
+    /// <summary>前回通知からの移動量で分割比率を更新します。</summary>
+    /// <param name="deltaY">前回通知からの垂直移動量（下方が正）。</param>
+    /// <param name="trackHeight">上下ペインの合計高さ。</param>
+    public void UpdateSplitRatioFromDelta(double deltaY, double trackHeight)
+        => SetSplitRatio(SplitLayout.RatioFromDrag(SplitRatio, deltaY, trackHeight));
+
     /// <summary>変換前のテキストを取得または設定します。</summary>
     /// <remarks>クリップボードからの取り込み、または変換前テキストの編集で更新されます。<br/>
     /// 変更時は自動的に変換され、<see cref="ConvertedText"/> へ反映されます。</remarks>
@@ -68,26 +110,29 @@ public partial class HomeViewModel : ObservableObject, IDisposable
     /// <summary>HomeViewModel の新しいインスタンスを初期化します。</summary>
     /// <param name="converter">テキスト変換器。</param>
     /// <param name="clipboardService">クリップボードサービス。</param>
+    /// <param name="clipboardMonitor">クリップボード変更監視。</param>
     /// <param name="appSetting">アプリ設定。クリップボード変換の有効/無効を参照します。</param>
     /// <param name="uiDispatcher">UI スレッドへの委譲先。</param>
     public HomeViewModel(
         ITextConverter converter,
         IClipboardService clipboardService,
+        IClipboardChangeMonitor clipboardMonitor,
         AppSetting appSetting,
         IUiDispatcher uiDispatcher)
     {
         _converter = converter;
         _clipboardService = clipboardService;
+        _clipboardMonitor = clipboardMonitor;
         _appSetting = appSetting;
         _uiDispatcher = uiDispatcher;
-        _clipboardService.ContentChanged += Clipboard_ContentChanged;
+        _clipboardMonitor.Changed += Clipboard_ContentChanged;
     }
 
     /// <summary>クリップボードのイベント購読を解除します。</summary>
     public void Dispose()
     {
         if (_disposed) return;
-        _clipboardService.ContentChanged -= Clipboard_ContentChanged;
+        _clipboardMonitor.Changed -= Clipboard_ContentChanged;
         _clipboardSemaphore.Dispose();
         _disposed = true;
         GC.SuppressFinalize(this);
@@ -168,7 +213,7 @@ public partial class HomeViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            var text = await _clipboardService.GetTextAsync();
+            var text = _clipboardService.TryReadText(out var readText) ? readText : null;
             if (string.IsNullOrEmpty(text))
             {
                 s_logger.LogClipboardConversionSkipped("テキストが空");
@@ -204,9 +249,10 @@ public partial class HomeViewModel : ObservableObject, IDisposable
             try
             {
                 _isUpdatingClipboard = true;
-                _clipboardService.SetText(ConvertedText);
-                _clipboardService.Flush();
-                s_logger.LogClipboardConverted(text.Length, ConvertedText.Length);
+                if (_clipboardService.TryWriteText(ConvertedText))
+                {
+                    s_logger.LogClipboardConverted(text.Length, ConvertedText.Length);
+                }
             }
             finally
             {

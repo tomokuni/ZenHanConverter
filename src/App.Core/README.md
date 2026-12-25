@@ -5,7 +5,7 @@
 
 ## 1. 概要
 
-`ZenHanConverter.App.Core` は、全角/半角・ひらがな/カタカナ・記号の変換ロジック、設定モデル、Win32 連携を提供する UI 非依存のライブラリです。
+`ZenHanConverter.App.Core` は、変換設定モデル、EsUtil への設定の写像、Win32 連携を提供する UI 非依存のライブラリです。変換ロジック自体は `EsUtil.Feature.ZenHan.Core` が単一所有します。
 4 つの UI（MewUI / WinUI 3 / Avalonia UI / WinForms）が同じ変換結果と設定ファイルを共有します。
 
 ## 2. 使い方
@@ -18,35 +18,36 @@ var converted = converter.Convert("ＡＢＣ１２３");
 ```
 
 - 設定の保存先は `%LOCALAPPDATA%\ZenHanConverter`（`AppPaths` が単一所有）です。
-- 変換の定義（変換ペア・記号表）は EsUtil のパッケージ（`EsUtil.Feature.ZenHan.Core`）が単一所有します。
+- 変換の定義とモード設定に従う変換エンジンは EsUtil の `EsUtil.Feature.ZenHan.Core` が単一所有します。 `CharConverter` は `ConvertConfig` のモード設定を `ZenHanConversionOptions` へ写して変換を委譲します。
 
 ## 3. 構成
 
-- `Enums/` — 変換モード列挙型（`ZenHanMode` ほか）
-- `Models/` — `ConvertConfig`, `ReplacePair`, `SegmentItem`, `SegmentDefinitions`, `AppSetting`, `SettingsPersistenceBase`
-- `Interfaces/` — `IClipboardService`, `ITextConverter`, `IUiDispatcher`（UI スレッドへの委譲。 実装は各 UI）
-- `Logic/` — `CharConverter`（変換ロジック）, `ClipboardChangeDetector`（クリップボード変更検出）
-- `Helpers/` — `ZenHanConverterExtensions`（変換ペア解決拡張）, `WindowPlacement`（ウィンドウ位置補正）, `SplitLayout`（上下 2 分割の比率）
-- `Native/` — 仮想画面と DIP ⇔ 物理ピクセルの換算（`ScreenVisibleArea`）
-- `Icons/` — Fluent Icons の SVG アセットとパスデータ提供（`FluentIconData`）
+- EsUtil の変換モード列挙型（`EsUtil.Feature.ZenHan`。アプリ側へ同名の列挙型を複製しない）
+- `Models/` — `ConvertConfig`, `PresetNameValidator` / `PresetNameValidation`, `ZenHanReplacementRule`（EsUtil の型を設定へ保持）, `AppSetting`, `SettingsPersistenceBase`
+- `Interfaces/` — `ITextConverter`, `IUiDispatcher`（クリップボードは `EsUtil.Platform.Core.Native.IClipboardService` を使う）
+- `Logic/` — `CharConverter`（`ConvertConfig` を EsUtil の変換エンジンへ写して変換を委譲）
+- `Helpers/` — `AppVersion`（版の文字列整形）
+- `Native/` — 仮想画面と DIP ⇔ 物理ピクセルの換算（`ScreenVisibleArea`。 補正は `EsUtil.Platform.Core` の `EsWindowPlacementMath` へ委譲）
+- `Icons/` — Fluent Icons の SVG アセットとパスデータ提供（`FluentIconData`。 SVG の読み込みは `EsUtil.Platform.Core` の `SvgIconSource` へ委譲）
+- `Services/` — 製品アイデンティティとタスクバーのグループ化（`AppIdentity` / `TaskbarIdentity`）
 
 ## 4. 依存
 
 - `CommunityToolkit.Mvvm` — ObservableProperty 生成・変更通知
-- `EsUtil.Feature.ZenHan.Core`（パッケージ参照。 版は `Directory.Build.props` の `EsUtilVersion`）— 全角/半角変換ペア
-- `EsUtil.Platform.Core`（パッケージ参照。 版は `EsUtilVersion`）— 幾何型（`EsPoint` / `EsSize` / `EsRect`）・DPI 換算・クリップボードと仮想画面の Win32 実装
+- `EsUtil.Feature.ZenHan.Core`（PackageReference）— 全角/半角変換エンジンと変換ペア
+- `EsUtil.Feature.StyledText.Core`（PackageReference）— 本文の改行正規化（`TextInput.Normalize`）
+- `EsUtil.Platform.Core`（PackageReference）— 幾何型（`EsPoint` / `EsSize` / `EsRect`）・DPI 換算・ウィンドウ位置補正・SVG の読み込み・クリップボードと仮想画面の Win32 実装
 
 UI フレームワークには依存しません。 Win32 API の呼び出しは `EsUtil.Platform.Core` の `Native.Win` が単一所有します。
 
 ## 5. 主なクラス
 
 - `ConvertConfig` — 変換設定（自動永続化・プリセット管理）
-- `SegmentDefinitions` — 設定画面の変換カテゴリ定義（ラベル・セグメント項目・バインド先）
-- `CharConverter` — テキスト変換の実行
-- `ClipboardChangeDetector` — シーケンス番号によるクリップボード内容変更の検出
-- `WindowPlacement` — 保存位置の表示領域内への補正（DIP の幾何型は `EsUtil.Platform.Core`）
+- `CharConverter` — `ConvertConfig` の設定を EsUtil の変換エンジンへ写してテキストを変換
 - `ScreenVisibleArea` — 仮想画面の取得（`EsUtil.Platform.Core` の `WinVirtualScreen`）と DIP ⇔ 物理ピクセルの換算
-- `FluentIconData` — Fluent Icons の SVG パスデータ（MewUI / WinUI3 の双方で利用可能）
+- `FluentIconData` — Fluent Icons の SVG パスデータ（MewUI / WinUI3 の双方で利用可能。 読み込みは `EsUtil.Platform.Core` の `SvgIconSource`）
+- `AppIdentity` — 製品名・共有アイコン・タスクバーのアプリ ユーザー モデル ID
+- `TaskbarIdentity` — 4 UI が同じ AUMID をプロセスへ設定する
 
 ## 6. テスト
 

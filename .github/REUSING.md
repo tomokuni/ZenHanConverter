@@ -22,6 +22,7 @@
 | [`workflows/release.yml`](workflows/release.yml) | **そのまま** | 設定を読むため変更不要（配布物はファイル名のまま添付する） |
 | [`workflows/build.yml`](workflows/build.yml) | **コピーして編集** | 実行環境（`windows-latest`）のみリポジトリ依存 |
 | `buildScript/publish_*.bat` | **新規作成** | UI ごとの publish 手順 |
+| `buildScript/clean_intermediates.ps1` | **そのまま** | 中間ファイル（`bin` / `obj`）をすべて削除する（`publish_All.bat` と起動構成から呼ぶ） |
 | `.github/verify/`（`verify.ps1` ほか） | **そのまま** | 合否を出すスクリプト一式（配置は `release-config.json` の `layout` が持つ。 入口は `verify.ps1`） |
 | `buildScript/BannedSymbols.txt` | **コピーして調整** | 使用を禁止する API（アナライザーが読む） |
 | `.github/standards/`（汎用規約） | **そのまま（正本から同期する）** | 複数のリポジトリで同じ内容を使う規範。 手で編集せず `pwsh -NoProfile -File .github/verify/syncStandards.ps1 -Target <コピー先>` で配り、`-Check` でドリフトを検出する（規則は `standards/README.md`） |

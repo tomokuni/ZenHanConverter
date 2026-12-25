@@ -691,7 +691,7 @@ else {
             for ($i = 0; $i -lt $lines.Count; $i++) {
                 $line = $lines[$i]
                 if ($line.Contains('複製元')) { continue }
-                if ($line.IndexOf('](') -ge 0) { $line = $rxMdLinkUrl.Replace($line, ']()') }
+                if ([string]$line -match '\]\(') { $line = $rxMdLinkUrl.Replace($line, ']()') }
                 if ($rxExternalProject.IsMatch($line)) {
                     $scopeIssues.Add(("{0}:{1}  [{2}]" -f $fileRel, ($i + 1), $rxExternalProject.Match($line).Value))
                 }
@@ -988,7 +988,7 @@ foreach ($f in @($allCs + $allCsproj)) {
     $lines = Get-Lines $f.FullName
     for ($i = 0; $i -lt $lines.Count; $i++) {
         # 抑止の記述が無い行は正規表現を走らせない（実測: 2.5 秒 → 1 秒未満）
-        if ($lines[$i].IndexOf('pragma') -lt 0 -and $lines[$i].IndexOf('SuppressMessage') -lt 0 -and $lines[$i].IndexOf('NoWarn') -lt 0) { continue }
+        if ([string]$lines[$i] -notmatch 'pragma|SuppressMessage|NoWarn') { continue }
         $m = [regex]::Match($lines[$i], '#pragma\s+warning\s+disable\s+(?<c>[A-Z]+\d+)')
         if ($m.Success) { $suppressSites.Add([pscustomobject]@{ File = $rel; Line = $i + 1; Code = $m.Groups['c'].Value }) }
         $m = [regex]::Match($lines[$i], 'SuppressMessage\([^)]*"(?<c>[A-Z]+\d+)"')

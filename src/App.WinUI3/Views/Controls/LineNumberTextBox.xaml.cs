@@ -1,9 +1,9 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using EsUtil.Feature.StyledText;
 using System.Linq;
 using System.Globalization;
-using System;
 
 namespace EsUtil.ZenHanConverter.App.WinUI3.Views.Controls;
 
@@ -40,7 +40,7 @@ public sealed partial class LineNumberTextBox : UserControl
         UpdateLineNumbers();
     }
 
-    /// <summary>テキストを改行コード(CRLF / CR / LF)で分割し、行番号テキストを更新します。</summary>
+    /// <summary>EsUtil の <see cref="TextInput.Normalize"/> を使い、改行をLFへ揃えて行番号テキストを更新します。</summary>
     private void UpdateLineNumbers()
     {
         if (string.IsNullOrEmpty(Text))
@@ -49,8 +49,7 @@ public sealed partial class LineNumberTextBox : UserControl
             return;
         }
 
-        // 改行コードを正規化: CRLF -> LF, CR -> LF
-        var normalized = Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
+        var normalized = TextInput.Normalize(Text);
         var lineCount = normalized.Split('\n').Length;
         GutterText.Text = string.Join("\n", Enumerable.Range(1, lineCount).Select(i => i.ToString(CultureInfo.InvariantCulture)));
     }

@@ -84,6 +84,21 @@ public sealed class SettingsPersistenceBaseTests : IDisposable
     }
 
     [Fact]
+    internal void SaveNow_保留中の変更を即時保存する()
+    {
+        var setting = CreateSetting();
+        setting.IsAutoSave = true;
+        setting.WindowWidth = 1234;
+
+        setting.SaveNow();
+
+        Assert.True(File.Exists(setting.AutoSaveFileName));
+        var json = File.ReadAllText(setting.AutoSaveFileName);
+        Assert.Contains("WindowWidth", json, StringComparison.Ordinal);
+        Assert.Contains("1234", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
     internal void Dispose_複数回呼び出しても例外を送出しない()
     {
         var setting = CreateSetting();
