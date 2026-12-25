@@ -61,8 +61,8 @@ UI フレームワークに **Windows Forms**（.NET 11）を使用します。
 ### 4.1 通常ビルド
 
 ```powershell
-dotnet build src/App.WinForms/App.WinForms.csproj
-dotnet run --project src/App.WinForms/App.WinForms.csproj
+dotnet build src/App.WinForms/src/App.WinForms.csproj
+dotnet run --project src/App.WinForms/src/App.WinForms.csproj
 ```
 
 ### 4.2 配布用ビルド（単一 exe）
@@ -306,13 +306,13 @@ sequenceDiagram
 
 ## 16. テストプロジェクト
 
-`src/App.WinForms/uitests` が `src/App.WinForms` の単体テストを持ちます。
+`src/App.WinForms/tests` が `src/App.WinForms/src` の単体テストを持ちます。
 
 | テスト | 対象 |
 | --- | --- |
-| `test/App.WinForms/Helpers/FluentIconsTests.cs` | アイコン画像の生成 |
+| `src/App.WinForms/tests/Helpers/FluentIcons.Tests.cs` | アイコン画像の生成 |
 
-ホーム画面と設定画面の ViewModel は 4 UI で共有するため、テストは `test/App.Core.Presentation` にあります。
+ホーム画面と設定画面の ViewModel は 4 UI で共有するため、テストは `src/App.Core.Presentation/tests` にあります。
 
 ## 17. 依存関係
 

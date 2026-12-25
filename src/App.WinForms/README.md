@@ -75,10 +75,10 @@
 dotnet build ZenHanConverter.slnx
 
 # アプリを実行
-dotnet run --project src/App.WinForms/App.WinForms.csproj
+dotnet run --project src/App.WinForms/src/App.WinForms.csproj
 
 # テストを実行
-dotnet test --project test/App.WinForms/App.WinForms.Tests.csproj
+dotnet test --project src/App.WinForms/tests/App.WinForms.Tests.csproj
 ```
 
 ### 4.1 配布ビルド（単一 exe）
@@ -186,7 +186,8 @@ dotnet test --project test/App.WinForms/App.WinForms.Tests.csproj
 | `src/App.WinForms` | 本アプリ（Windows Forms） |
 | `src/App.Core` | UI に依存しない共有ライブラリ（設定モデル・変換設定の写像・カテゴリ定義・Win32 API・アイコン。変換エンジンは EsUtil） |
 | `src/App.Core.Presentation` | UI 非依存の ViewModel（設定画面） |
-| `src/App.WinForms/uitests` | 本アプリの単体テスト |
+| `src/App.WinForms/tests` | 本アプリの単体テスト |
+| `src/App.WinForms/uitests` | 手動確認項目（`SPEC_ManualTest.md`） |
 
 ## 13. ドキュメント
 
@@ -200,7 +201,7 @@ dotnet test --project test/App.WinForms/App.WinForms.Tests.csproj
 
 ## 14. テスト
 
-テストは `src/App.WinForms/uitests` にあります。 リポジトリ ルートで次を実行します（合否基準は [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md)）。
+テストは `src/App.WinForms/tests` にあります。 リポジトリ ルートで次を実行します（合否基準は [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md)）。
 
 ```powershell
 dotnet test --solution ZenHanConverter.slnx -c Release

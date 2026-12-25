@@ -1,18 +1,27 @@
 <Solution>
-  <Folder Name="/src/">
-    <Project Path="src/App.AvaloniaUI/App.AvaloniaUI.csproj" />
-    <Project Path="src/App.MewUI/App.MewUI.csproj" />
-    <Project Path="src/App.WinForms/App.WinForms.csproj" />
-    <Project Path="src/App.WinUI3/App.WinUI3.csproj" />
-    <Project Path="src/App.Core/App.Core.csproj" />
-    <Project Path="src/App.Core.Presentation/App.Core.Presentation.csproj" />
+  <Folder Name="/src/" />
+  <Folder Name="/src/App.AvaloniaUI/">
+    <Project Path="src/App.AvaloniaUI/src/App.AvaloniaUI.csproj" />
+    <Project Path="src/App.AvaloniaUI/tests/App.AvaloniaUI.Tests.csproj" />
   </Folder>
-  <Folder Name="/test/">
-    <Project Path="test/App.Core/App.Core.Tests.csproj" />
-    <Project Path="test/App.Core.Presentation/App.Core.Presentation.Tests.csproj" />
-    <Project Path="test/App.AvaloniaUI/App.AvaloniaUI.Tests.csproj" />
-    <Project Path="test/App.MewUI/App.MewUI.Tests.csproj" />
-    <Project Path="test/App.WinForms/App.WinForms.Tests.csproj" />
-    <Project Path="test/App.WinUI3/App.WinUI3.Tests.csproj" />
+  <Folder Name="/src/App.MewUI/">
+    <Project Path="src/App.MewUI/src/App.MewUI.csproj" />
+    <Project Path="src/App.MewUI/tests/App.MewUI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/App.WinForms/">
+    <Project Path="src/App.WinForms/src/App.WinForms.csproj" />
+    <Project Path="src/App.WinForms/tests/App.WinForms.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/App.WinUI3/">
+    <Project Path="src/App.WinUI3/src/App.WinUI3.csproj" />
+    <Project Path="src/App.WinUI3/tests/App.WinUI3.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/App.Core/">
+    <Project Path="src/App.Core/src/App.Core.csproj" />
+    <Project Path="src/App.Core/tests/App.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/App.Core.Presentation/">
+    <Project Path="src/App.Core.Presentation/src/App.Core.Presentation.csproj" />
+    <Project Path="src/App.Core.Presentation/tests/App.Core.Presentation.Tests.csproj" />
   </Folder>
 </Solution>

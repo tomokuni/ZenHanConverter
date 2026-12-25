@@ -13,7 +13,7 @@
       "label": "ビルド（App.AvaloniaUI）",
       "detail": "デバッグ実行の起動前タスク。 増分ビルド（dotnet build の既定）で実施する",
       "type": "shell",
-      "command": "dotnet build src/App.AvaloniaUI/App.AvaloniaUI.csproj",
+      "command": "dotnet build src/App.AvaloniaUI/src/App.AvaloniaUI.csproj",
       "group": "build",
       "problemMatcher": "$msCompile"
     },
@@ -21,7 +21,7 @@
       "label": "ビルド（App.MewUI）",
       "detail": "デバッグ実行の起動前タスク。 増分ビルド（dotnet build の既定）で実施する",
       "type": "shell",
-      "command": "dotnet build src/App.MewUI/App.MewUI.csproj",
+      "command": "dotnet build src/App.MewUI/src/App.MewUI.csproj",
       "group": "build",
       "problemMatcher": "$msCompile"
     },
@@ -29,7 +29,7 @@
       "label": "ビルド（App.WinForms）",
       "detail": "デバッグ実行の起動前タスク。 増分ビルド（dotnet build の既定）で実施する",
       "type": "shell",
-      "command": "dotnet build src/App.WinForms/App.WinForms.csproj",
+      "command": "dotnet build src/App.WinForms/src/App.WinForms.csproj",
       "group": "build",
       "problemMatcher": "$msCompile"
     },
@@ -37,7 +37,7 @@
       "label": "ビルド（App.WinUI3）",
       "detail": "デバッグ実行の起動前タスク。 増分ビルド（dotnet build の既定）で実施する",
       "type": "shell",
-      "command": "dotnet build src/App.WinUI3/App.WinUI3.csproj",
+      "command": "dotnet build src/App.WinUI3/src/App.WinUI3.csproj",
       "group": "build",
       "problemMatcher": "$msCompile"
     },
@@ -110,14 +110,14 @@
     {
       "label": "テスト実行（App.Core.Tests）",
       "type": "shell",
-      "command": "dotnet test test/App.Core/App.Core.Tests.csproj",
+      "command": "dotnet test src/App.Core/tests/App.Core.Tests.csproj",
       "group": "test",
       "problemMatcher": []
     },
     {
       "label": "テスト実行（フィルタ指定）",
       "type": "shell",
-      "command": "dotnet test test/App.Core/App.Core.Tests.csproj --filter ${input:testFilter}",
+      "command": "dotnet test src/App.Core/tests/App.Core.Tests.csproj --filter ${input:testFilter}",
       "group": "test",
       "problemMatcher": []
     }

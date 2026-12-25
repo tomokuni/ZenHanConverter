@@ -14,40 +14,40 @@
   - [4.3 Windows App SDK 未使用ペイロードの除外](#43-windows-app-sdk-未使用ペイロードの除外)
   - [4.4 Native AOT の可否](#44-native-aot-の可否)
 - [5. src/App.WinUI3 プロジェクト](#5-srcappwinui3-プロジェクト)
-  - [5.1 src/App.WinUI3/Program.cs](#51-srcappwinui3programcs)
+  - [5.1 src/App.WinUI3/src/Program.cs](#51-srcappwinui3srcprogramcs)
     - [5.1.1 `Program` static class](#511-program-static-class)
-  - [5.2 src/App.WinUI3/App.xaml.cs](#52-srcappwinui3appxamlcs)
+  - [5.2 src/App.WinUI3/src/App.xaml.cs](#52-srcappwinui3srcappxamlcs)
     - [5.2.1 `App` partial class](#521-app-partial-class)
-  - [5.3 src/App.WinUI3/Services/INavigationService.cs](#53-srcappwinui3servicesinavigationservicecs)
+  - [5.3 src/App.WinUI3/src/Services/INavigationService.cs](#53-srcappwinui3srcservicesinavigationservicecs)
     - [5.3.1 `INavigationService` interface](#531-inavigationservice-interface)
-  - [5.4 src/App.WinUI3/Services/NavigationService.cs](#54-srcappwinui3servicesnavigationservicecs)
+  - [5.4 src/App.WinUI3/src/Services/NavigationService.cs](#54-srcappwinui3srcservicesnavigationservicecs)
     - [5.4.1 `NavigationService` class](#541-navigationservice-class)
-  - [5.5 src/App.WinUI3/Services/DependencyInjectionExtensions.cs](#55-srcappwinui3servicesdependencyinjectionextensionscs)
+  - [5.5 src/App.WinUI3/src/Services/DependencyInjectionExtensions.cs](#55-srcappwinui3srcservicesdependencyinjectionextensionscs)
     - [5.5.1 `DependencyInjectionExtensions` static class](#551-dependencyinjectionextensions-static-class)
-  - [5.6 src/App.WinUI3/ViewModels/MainWindowViewModel.cs](#56-srcappwinui3viewmodelsmainwindowviewmodelcs)
+  - [5.6 src/App.WinUI3/src/ViewModels/MainWindowViewModel.cs](#56-srcappwinui3srcviewmodelsmainwindowviewmodelcs)
     - [5.6.1 `MainWindowViewModel` partial class](#561-mainwindowviewmodel-partial-class)
-  - [5.7 src/App.Core.Presentation/ViewModels/SettingsViewModel.cs](#57-srcappcorepresentationviewmodelssettingsviewmodelcs)
+  - [5.7 src/App.Core.Presentation/src/ViewModels/SettingsViewModel.cs](#57-srcappcorepresentationsrcviewmodelssettingsviewmodelcs)
     - [5.7.1 `SettingsViewModel` partial class](#571-settingsviewmodel-partial-class)
-  - [5.8 src/App.Core.Presentation/ViewModels/ZenHanConvertItem.cs](#58-srcappcorepresentationviewmodelszenhanconvertitemcs)
+  - [5.8 src/App.Core.Presentation/src/ViewModels/ZenHanConvertItem.cs](#58-srcappcorepresentationsrcviewmodelszenhanconvertitemcs)
     - [5.8.1 `ZenHanConvertItem` partial class](#581-zenhanconvertitem-partial-class)
-  - [5.9 src/App.Core.Presentation/ViewModels/ReplacePairItem.cs](#59-srcappcorepresentationviewmodelsreplacepairitemcs)
+  - [5.9 src/App.Core.Presentation/src/ViewModels/ReplacePairItem.cs](#59-srcappcorepresentationsrcviewmodelsreplacepairitemcs)
     - [5.9.1 `ReplacePairItem` partial class](#591-replacepairitem-partial-class)
-  - [5.10 src/App.WinUI3/Views/MainWindow.xaml / MainWindow.xaml.cs](#510-srcappwinui3viewsmainwindowxaml--mainwindowxamlcs)
+  - [5.10 src/App.WinUI3/src/Views/MainWindow.xaml / MainWindow.xaml.cs](#510-srcappwinui3srcviewsmainwindowxaml--mainwindowxamlcs)
     - [5.10.1 `MainWindow` sealed partial class](#5101-mainwindow-sealed-partial-class)
-  - [5.11 src/App.WinUI3/Views/HomePage.xaml / HomePage.xaml.cs](#511-srcappwinui3viewshomepagexaml--homepagexamlcs)
+  - [5.11 src/App.WinUI3/src/Views/HomePage.xaml / HomePage.xaml.cs](#511-srcappwinui3srcviewshomepagexaml--homepagexamlcs)
     - [5.11.1 `HomePage` sealed partial class](#5111-homepage-sealed-partial-class)
-  - [5.12 src/App.WinUI3/Views/SettingsPage.xaml / SettingsPage.xaml.cs](#512-srcappwinui3viewssettingspagexaml--settingspagexamlcs)
+  - [5.12 src/App.WinUI3/src/Views/SettingsPage.xaml / SettingsPage.xaml.cs](#512-srcappwinui3srcviewssettingspagexaml--settingspagexamlcs)
     - [5.12.1 `SettingsPage` sealed partial class](#5121-settingspage-sealed-partial-class)
   - [5.13 マルチカラム配置パネル（`EsUtil.Ui.WinUI3.ColumnPacking.ColumnPackingPanel`）](#513-マルチカラム配置パネルesutiluiwinui3columnpackingcolumnpackingpanel)
-  - [5.14 src/App.WinUI3/Helpers/FluentIcons.cs](#514-srcappwinui3helpersfluenticonscs)
+  - [5.14 src/App.WinUI3/src/Helpers/FluentIcons.cs](#514-srcappwinui3srchelpersfluenticonscs)
     - [5.14.1 `FluentIcons` class](#5141-fluenticons-class)
-  - [5.15 src/App.WinUI3/Helpers/EnableStyleSelector.cs](#515-srcappwinui3helpersenablestyleselectorcs)
+  - [5.15 src/App.WinUI3/src/Helpers/EnableStyleSelector.cs](#515-srcappwinui3srchelpersenablestyleselectorcs)
     - [5.15.1 `EnableStyleSelector` class](#5151-enablestyleselector-class)
   - [5.16 共有コアに移動した要素](#516-共有コアに移動した要素)
-  - [5.17 src/App.WinUI3/Converters/](#517-srcappwinui3converters)
+  - [5.17 src/App.WinUI3/src/Converters/](#517-srcappwinui3srcconverters)
     - [5.17.1 `BoolToCheckMarkConverter` sealed partial class](#5171-booltocheckmarkconverter-sealed-partial-class)
     - [5.17.2 `StringNotEmptyToVisibilityConverter` sealed partial class](#5172-stringnotemptytovisibilityconverter-sealed-partial-class)
-  - [5.18 src/App.WinUI3/Services/DispatcherQueueUiDispatcher.cs](#518-srcappwinui3servicesdispatcherqueueuidispatchercs)
+  - [5.18 src/App.WinUI3/src/Services/DispatcherQueueUiDispatcher.cs](#518-srcappwinui3srcservicesdispatcherqueueuidispatchercs)
     - [5.18.1 `DispatcherQueueUiDispatcher` class](#5181-dispatcherqueueuidispatcher-class)
 - [6. ウィンドウ位置・サイズの復元と保存](#6-ウィンドウ位置サイズの復元と保存)
 - [7. クリップボード変換](#7-クリップボード変換)
@@ -104,16 +104,16 @@ flowchart LR
 ### 4.1 通常ビルド
 
 ```powershell
-dotnet build src/App.WinUI3/App.WinUI3.csproj
-dotnet run --project src/App.WinUI3/App.WinUI3.csproj
+dotnet build src/App.WinUI3/src/App.WinUI3.csproj
+dotnet run --project src/App.WinUI3/src/App.WinUI3.csproj
 ```
 
 プロジェクトは **Windows App Runtime を同梱しません**（`WindowsAppSDKSelfContained=false`）。実行環境に
 導入済みの Windows App Runtime を使います。ランタイムの有無の確認と導入は
-`src/App.WinUI3/Program.cs` が `EsUtil.Ui.WinUI3.Interop` の `WindowsAppRuntimeBootstrap` に任せます
+`src/App.WinUI3/src/Program.cs` が `EsUtil.Ui.WinUI3.Interop` の `WindowsAppRuntimeBootstrap` に任せます
 （`WindowsAppSdkBootstrapInitialize=false` にして、モジュール読み込み時の自動初期化は止めています）。
 
-`src/App.WinUI3/uitests` は `WindowsAppSdkAutoInitialize=false` のため、ランタイムの無い環境でも
+`src/App.WinUI3/tests` は `WindowsAppSdkAutoInitialize=false` のため、ランタイムの無い環境でも
 導入ダイアログを出さずに終了します。
 
 ### 4.2 Native AOT の exe
@@ -162,7 +162,7 @@ Windows App SDK では Native AOT で発行できます。成立する条件は
 
 ## 5. src/App.WinUI3 プロジェクト
 
-### 5.1 src/App.WinUI3/Program.cs
+### 5.1 src/App.WinUI3/src/Program.cs
 
 #### 5.1.1 `Program` static class
 
@@ -173,7 +173,7 @@ Windows App SDK では Native AOT で発行できます。成立する条件は
 - `Main()` — `WindowsAppRuntimeBootstrap.TryEnsureAvailable` でランタイムを用意し、`Application.Start` で
   `App` を生成する。終了時に `WindowsAppRuntimeBootstrap.Shutdown` を呼ぶ
 
-### 5.2 src/App.WinUI3/App.xaml.cs
+### 5.2 src/App.WinUI3/src/App.xaml.cs
 
 #### 5.2.1 `App` partial class
 
@@ -199,7 +199,7 @@ Windows App SDK では Native AOT で発行できます。成立する条件は
 
 ---
 
-### 5.3 src/App.WinUI3/Services/INavigationService.cs
+### 5.3 src/App.WinUI3/src/Services/INavigationService.cs
 
 #### 5.3.1 `INavigationService` interface
 
@@ -215,7 +215,7 @@ Windows App SDK では Native AOT で発行できます。成立する条件は
 
 ---
 
-### 5.4 src/App.WinUI3/Services/NavigationService.cs
+### 5.4 src/App.WinUI3/src/Services/NavigationService.cs
 
 #### 5.4.1 `NavigationService` class
 
@@ -242,7 +242,7 @@ Windows App SDK では Native AOT で発行できます。成立する条件は
 
 ---
 
-### 5.5 src/App.WinUI3/Services/DependencyInjectionExtensions.cs
+### 5.5 src/App.WinUI3/src/Services/DependencyInjectionExtensions.cs
 
 #### 5.5.1 `DependencyInjectionExtensions` static class
 
@@ -258,7 +258,7 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.6 src/App.WinUI3/ViewModels/MainWindowViewModel.cs
+### 5.6 src/App.WinUI3/src/ViewModels/MainWindowViewModel.cs
 
 #### 5.6.1 `MainWindowViewModel` partial class
 
@@ -272,7 +272,7 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.7 src/App.Core.Presentation/ViewModels/SettingsViewModel.cs
+### 5.7 src/App.Core.Presentation/src/ViewModels/SettingsViewModel.cs
 
 #### 5.7.1 `SettingsViewModel` partial class
 
@@ -311,7 +311,7 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.8 src/App.Core.Presentation/ViewModels/ZenHanConvertItem.cs
+### 5.8 src/App.Core.Presentation/src/ViewModels/ZenHanConvertItem.cs
 
 #### 5.8.1 `ZenHanConvertItem` partial class
 
@@ -334,7 +334,7 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.9 src/App.Core.Presentation/ViewModels/ReplacePairItem.cs
+### 5.9 src/App.Core.Presentation/src/ViewModels/ReplacePairItem.cs
 
 #### 5.9.1 `ReplacePairItem` partial class
 
@@ -354,7 +354,7 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.10 src/App.WinUI3/Views/MainWindow.xaml / MainWindow.xaml.cs
+### 5.10 src/App.WinUI3/src/Views/MainWindow.xaml / MainWindow.xaml.cs
 
 #### 5.10.1 `MainWindow` sealed partial class
 
@@ -393,7 +393,7 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.11 src/App.WinUI3/Views/HomePage.xaml / HomePage.xaml.cs
+### 5.11 src/App.WinUI3/src/Views/HomePage.xaml / HomePage.xaml.cs
 
 #### 5.11.1 `HomePage` sealed partial class
 
@@ -417,7 +417,7 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.12 src/App.WinUI3/Views/SettingsPage.xaml / SettingsPage.xaml.cs
+### 5.12 src/App.WinUI3/src/Views/SettingsPage.xaml / SettingsPage.xaml.cs
 
 #### 5.12.1 `SettingsPage` sealed partial class
 
@@ -464,7 +464,7 @@ DI コンテナへのサービス登録拡張メソッド。
 
 ---
 
-### 5.14 src/App.WinUI3/Helpers/FluentIcons.cs
+### 5.14 src/App.WinUI3/src/Helpers/FluentIcons.cs
 
 #### 5.14.1 `FluentIcons` class
 
@@ -482,7 +482,7 @@ Core の SVG パスデータ（`FluentIconData`）から WinUI のアイコン�
 
 ---
 
-### 5.15 src/App.WinUI3/Helpers/EnableStyleSelector.cs
+### 5.15 src/App.WinUI3/src/Helpers/EnableStyleSelector.cs
 
 #### 5.15.1 `EnableStyleSelector` class
 
@@ -500,7 +500,7 @@ SegmentedItem の有効/無効状態に応じたスタイルセレクター。
 
 ---
 
-### 5.17 src/App.WinUI3/Converters/
+### 5.17 src/App.WinUI3/src/Converters/
 
 #### 5.17.1 `BoolToCheckMarkConverter` sealed partial class
 
@@ -518,7 +518,7 @@ bool 値をチェックマーク文字列に変換（IValueConverter）。
 
 ---
 
-### 5.18 src/App.WinUI3/Services/DispatcherQueueUiDispatcher.cs
+### 5.18 src/App.WinUI3/src/Services/DispatcherQueueUiDispatcher.cs
 
 #### 5.18.1 `DispatcherQueueUiDispatcher` class
 
@@ -555,19 +555,18 @@ WinUI の `AppWindow.Position` / `Size` は物理ピクセルを扱うため、�
 
 ### 9.1 フォルダ構成
 
-テストは UI ごとのプロジェクト（`src/App.WinUI3/uitests`）に置き、共有部分（`TestHelper.cs`）は `test/TestHelper.cs` が持ちます。
+テストは UI ごとのプロジェクト（`src/App.WinUI3/tests`）に置きます。
 
 | テスト | 対象 |
 | --- | --- |
-| `test/App.WinUI3/Converters/BoolToCheckMarkConverterTests.cs` | チェック マークへの変換 |
-| `test/App.WinUI3/Converters/StringNotEmptyToVisibilityConverterTests.cs` | 空文字の可視性への変換 |
-| `test/App.WinUI3/ViewModels/MainWindowViewModelTests.cs` | ページ遷移の委譲 |
+| `src/App.WinUI3/tests/Converters/BoolToCheckMarkConverter.Tests.cs` | チェック マークへの変換 |
+| `src/App.WinUI3/tests/Converters/StringNotEmptyToVisibilityConverter.Tests.cs` | 空文字の可視性への変換 |
+| `src/App.WinUI3/tests/ViewModels/MainWindowViewModel.Tests.cs` | ページ遷移の委譲 |
 
-ホーム画面と設定画面の ViewModel は 4 UI で共有するため、テストは `test/App.Core.Presentation` にあります。
-| `test/App.WinUI3/ViewModels/MainWindowViewModelTests.cs` | ページ遷移 |
+ホーム画面と設定画面の ViewModel は 4 UI で共有するため、テストは `src/App.Core.Presentation/tests` にあります。
 
 - パネルは `EsUtil.Ui.WinUI3.ColumnPacking` を使うため、同梱のテストは持ちません。
-- 共有コアのテストは `test/App.Core`（内容は `src/App.Core/docs/SPEC_System.md` を参照）、共有プレゼンテーション層のテストは `test/App.Core.Presentation` にあります。
+- 共有コアのテストは `src/App.Core/tests`（内容は `src/App.Core/docs/SPEC_System.md` を参照）、共有プレゼンテーション層のテストは `src/App.Core.Presentation/tests` にあります。
 
 ---
 

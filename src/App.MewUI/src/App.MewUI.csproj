@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <TargetFramework>net11.0-windows10.0.17763.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>EsUtil.ZenHanConverter.App.MewUI</RootNamespace>
+    <AssemblyName>ZenHanConverter.MewUI</AssemblyName>
+    <Product>ZenHanConverter</Product>
+    <Description>ZenHanConverter (MewUI) - full-width / half-width text converter</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\App.Core\src\App.Core.csproj" />
+    <ProjectReference Include="..\..\App.Core.Presentation\src\App.Core.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aprillz.MewUI.Windows" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <!-- マルチカラム配置の計算は UI 非依存の EsUtil.Feature.ColumnPacking.Core へ委譲する -->
+    <PackageReference Include="EsUtil.Feature.ColumnPacking.Core" />
+    <PackageReference Include="EsUtil.Ui.MewUI.Interop" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+
+</Project>

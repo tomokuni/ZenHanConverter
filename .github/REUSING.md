@@ -181,7 +181,7 @@ Copy-Item Directory.Build.props "$env:TEMP/dbp.bak"
 Copy-Item "$env:TEMP/dbp.bak" Directory.Build.props
 
 # パイプラインの確認（CI と同一条件）
-git clean -xdf -- src test
+git clean -xdf -- src
 dotnet restore <ソリューション>.slnx
 dotnet build <ソリューション>.slnx -c Release --no-restore
 dotnet test --solution <ソリューション>.slnx -c Release --no-build

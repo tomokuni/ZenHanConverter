@@ -61,7 +61,7 @@ src/App.MewUI
 │   └── Global.cs            メインウィンドウへのアクセサ
 ├── Helpers/
 │   └── FluentIcons.cs         Core のパスデータから MewUI のアイコン形状を生成
-└── (変換カテゴリ定義は src/App.Core.Presentation/ViewModels/SegmentDefinitions、ウィンドウ位置補正は EsUtil.Platform.Core の EsWindowPlacementMath が所有)
+└── (変換カテゴリ定義は src/App.Core.Presentation/src/ViewModels/SegmentDefinitions.cs、ウィンドウ位置補正は EsUtil.Platform.Core の EsWindowPlacementMath が所有)
 ```
 
 ## 4. 依存関係
@@ -139,7 +139,7 @@ sequenceDiagram
 ## 8. アイコンアセット
 
 使用するアイコンの形状は SVG ファイル（Fluent Icons 24px regular）を唯一の定義元とし、パスデータの二重管理を排除します。
-SVG は `src/App.Core/Icons` が埋め込みリソースとして所有し、`EsUtil.ZenHanConverter.App.Core.Icons.FluentIconData` が `EsUtil.Platform.Core` の `SvgIconSource` を通じて初回アクセス時にパスデータ（d 属性の値）を抽出して保持します。  
+SVG は `src/App.Core/src/Icons` が埋め込みリソースとして所有し、`EsUtil.ZenHanConverter.App.Core.Icons.FluentIconData` が `EsUtil.Platform.Core` の `SvgIconSource` を通じて初回アクセス時にパスデータ（d 属性の値）を抽出して保持します。  
 MewUI 側の `FluentIcons` がそのパスデータを `PathGeometry.Parse` でベクター形状へ変換して保持します。
 アイコンデータを Core に置くことで MewUI / WinUI3 の双方で同じアイコン形状を利用できます。
 同一形状の再取得は保持済みインスタンスの返却のみで完結します。
@@ -224,14 +224,14 @@ MewUI 側の `FluentIcons` がそのパスデータを `PathGeometry.Parse` で�
 
 ## 16. テスト
 
-`src/App.MewUI/uitests` 配下にソースファイル每の単体テストを置きます（xUnit v3 の 4 系 / Microsoft Testing Platform）。
+`src/App.MewUI/tests` 配下にソースファイル每の単体テストを置きます（xUnit v3 の 4 系 / Microsoft Testing Platform）。
 UI を起動せずに実行できる範囲を対象とします。ファイルを書き込むテストでは `AutoSaveFileName` を一時ディレクトリへ差し替えます。
 
 | テスト | 対象 |
 | --- | --- |
-| `test/App.MewUI/Helpers/FluentIconsTests.cs` | Core のパスデータからのアイコン形状生成 |
+| `src/App.MewUI/tests/Helpers/FluentIcons.Tests.cs` | Core のパスデータからのアイコン形状生成 |
 
-- ホーム画面と設定画面の ViewModel は 4 UI で共有するため、テストは `test/App.Core.Presentation` にあります。
+- ホーム画面と設定画面の ViewModel は 4 UI で共有するため、テストは `src/App.Core.Presentation/tests` にあります。
 
 ## 17. 例外処理ポリシー
 
