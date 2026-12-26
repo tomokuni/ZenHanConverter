@@ -17,6 +17,9 @@ public static class FluentIcons
     /// <summary>Settings アイコンの形状（初回アクセス時に生成）。</summary>
     private static PathGeometry? s_settings;
 
+    /// <summary>ナビゲーション メニュー アイコンの形状（初回アクセス時に生成）。</summary>
+    private static PathGeometry? s_navigationMenu;
+
     /// <summary>Fluent Icons の「Convert Range」アイコン形状を取得します。</summary>
     /// <value>24px グリッドで描かれた Convert Range のベクター形状。</value>
     public static PathGeometry ConvertRange => s_convertRange ??= PathGeometry.Parse(FluentIconData.ConvertRange);
@@ -24,4 +27,8 @@ public static class FluentIcons
     /// <summary>Fluent Icons の「Settings」アイコン形状を取得します。</summary>
     /// <value>24px グリッドで描かれた Settings のベクター形状。</value>
     public static PathGeometry Settings => s_settings ??= PathGeometry.Parse(FluentIconData.Settings);
+
+    /// <summary>Fluent Icons の「Navigation」アイコン形状を取得します。</summary>
+    /// <value>24px グリッドで描かれたナビゲーション メニューのベクター形状。</value>
+    public static PathGeometry NavigationMenu => s_navigationMenu ??= PathGeometry.Parse(FluentIconData.NavigationMenu);
 }

@@ -474,6 +474,7 @@ public sealed class MainWindow : Window
         navigationView.PaneDisplayMode = PaneDisplayMode.Inline;
         navigationView.PaneWidth = 100;
         navigationView.SelectedIndex = 0;
+        navigationView.IsPaneToggleButtonVisible = false;
 
         // ペインの下端に UI 名とアプリの版を 2 行で出す（選択できない Header 行として置く。
         // 行の文字列に改行を含めるため Header にする。 書式は AppVersion が単一所有する）
@@ -484,7 +485,37 @@ public sealed class MainWindow : Window
             kind: _ => NavigationItemKind.Header,
             keySelector: x => x.Tag);
 
-        return navigationView;
+        var navigationIcon = new PathShape
+        {
+            Data = FluentIcons.NavigationMenu,
+            Stretch = Stretch.Uniform,
+            Width = 16,
+            Height = 16,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        navigationIcon.WithTheme((theme, shape) => shape.Fill = theme.Palette.WindowText);
+
+        var paneToggle = new Button
+        {
+            Content = navigationIcon,
+            Width = 40,
+            Height = 40,
+            MinWidth = 40,
+            MinHeight = 40,
+            BorderThickness = 0,
+            Background = Color.Transparent,
+            Padding = Thickness.Zero,
+            StyleName = ChromeButtonStyleName,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+        }.ZIndex(100).OnClick(() =>
+        {
+            navigationView.IsPaneOpen = !navigationView.IsPaneOpen;
+        });
+
+        return new Grid()
+            .Children(navigationView, paneToggle);
     }
 
     /// <summary>選択されたナビゲーション項目のタグに対応するビューを取得します。</summary>

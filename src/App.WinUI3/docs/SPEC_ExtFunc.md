@@ -17,7 +17,6 @@
     - [2.2.5 `DependencyInjectionExtensions`](#225-dependencyinjectionextensions)
   - [2.3 Helpers（`EsUtil.ZenHanConverter.App.WinUI3.Helpers`）](#23-helpersesutilzenhanconverterappwinui3helpers)
     - [2.3.1 `FluentIcons`](#231-fluenticons)
-    - [2.3.2 `EnableStyleSelector`](#232-enablestyleselector)
   - [2.4 Converters（`EsUtil.ZenHanConverter.App.WinUI3.Converters`）](#24-convertersesutilzenhanconverterappwinui3converters)
     - [2.4.1 `BoolToCheckMarkConverter`](#241-booltocheckmarkconverter)
     - [2.4.2 `StringNotEmptyToVisibilityConverter`](#242-stringnotemptytovisibilityconverter)
@@ -83,10 +82,6 @@ WinUI 3版はUI固有の`ClipboardService`クラスを持ちません。読み�
 
 MewUI 版（`EsUtil.ZenHanConverter.App.MewUI.Helpers.FluentIcons`）と同じ SVG を共有するため、両 UI のアイコンが一致します。  
 WinUI の `Geometry` には静的 `Parse` がないため、XAML の型変換は使わず、`WriteableBitmap` へ書き込んだ画像を `ImageIcon` で描画します。
-
-#### 2.3.2 `EnableStyleSelector`
-
-`SegmentedItem` の有効/無効状態に応じたスタイルセレクター。
 
 ### 2.4 Converters（`EsUtil.ZenHanConverter.App.WinUI3.Converters`）
 

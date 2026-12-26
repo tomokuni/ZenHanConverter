@@ -5,6 +5,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
@@ -17,6 +19,9 @@ namespace EsUtil.ZenHanConverter.App.WinUI3.Views;
 /// 各操作は ContentDialog や FilePicker 等の WinUI 標準コントロールを使用します。</remarks>
 public sealed partial class SettingsPage : Page
 {
+    /// <summary>セグメント行ごとの RadioButton 購読を保持します。</summary>
+    private readonly Dictionary<StackPanel, SegmentHostSubscription> _segmentHosts = [];
+
     /// <summary>設定ページ用の ViewModel を取得します。</summary>
     public SettingsViewModel ViewModel { get; }
 
@@ -293,6 +298,116 @@ public sealed partial class SettingsPage : Page
         if (e.AddedItems.FirstOrDefault() is string name)
         {
             ViewModel.LoadPreset(name);
+        }
+    }
+
+    /// <summary>セグメント行の表示ホストへ RadioButton を生成します。</summary>
+    /// <param name="sender">Loaded を発生させたセグメント行ホスト。</param>
+    /// <param name="e">ルーティング イベントデータ。</param>
+    /// <remarks>Native AOT ではネストした DataTemplate の生成が省略される場合があるため、
+    /// 外側の DataTemplate が実体化された時点でネイティブ コントロールを直接生成します。</remarks>
+    private void OnSegmentHostLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not StackPanel host || host.Tag is not ZenHanConvertItem item) return;
+
+        if (_segmentHosts.TryGetValue(host, out var subscription))
+        {
+            if (subscription.Item == item)
+            {
+                subscription.Sync();
+                return;
+            }
+
+            subscription.Dispose();
+            _segmentHosts.Remove(host);
+        }
+
+        var style = Resources["SegmentRadioButtonStyle"] as Style;
+        subscription = new SegmentHostSubscription(host, item, style);
+        _segmentHosts.Add(host, subscription);
+    }
+
+    /// <summary>セグメント行の表示ホストから RadioButton 購読を解除します。</summary>
+    /// <param name="sender">Unloaded を発生させたセグメント行ホスト。</param>
+    /// <param name="e">ルーティング イベントデータ。</param>
+    private void OnSegmentHostUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not StackPanel host) return;
+        if (_segmentHosts.Remove(host, out var subscription))
+            subscription.Dispose();
+    }
+
+    /// <summary>セグメント行ホストの RadioButton 購読を保持します。</summary>
+    private sealed class SegmentHostSubscription : IDisposable
+    {
+        /// <summary>表示対象の変換項目を取得します。</summary>
+        public ZenHanConvertItem Item { get; }
+
+        /// <summary>行ホストと選択肢のペア。</summary>
+        private readonly List<(SegmentOption Option, RadioButton Radio)> _radios = [];
+
+        /// <summary>行ホストの RadioButton を生成し、選択状態の変更を購読します。</summary>
+        /// <param name="host">セグメント行ホスト。</param>
+        /// <param name="item">表示対象の変換項目。</param>
+        /// <param name="style">セグメント表示に使用するスタイル。</param>
+        public SegmentHostSubscription(StackPanel host, ZenHanConvertItem item, Style? style)
+        {
+            Item = item;
+            host.Children.Clear();
+
+            foreach (var option in item.Options)
+            {
+                var radio = new RadioButton
+                {
+                    Content = option.Content,
+                    GroupName = option.GroupName,
+                    IsEnabled = item.IsEnabled && option.IsEnabled,
+                    IsChecked = option.IsSelected,
+                    Tag = option,
+                };
+                if (style is not null)
+                    radio.Style = style;
+
+                radio.Checked += (_, _) =>
+                {
+                    if (radio.IsChecked == true)
+                        option.IsSelected = true;
+                };
+                option.PropertyChanged += OnOptionPropertyChanged;
+                _radios.Add((option, radio));
+                host.Children.Add(radio);
+            }
+        }
+
+        /// <summary>全 RadioButton を現在の選択状態へ同期します。</summary>
+        public void Sync()
+        {
+            foreach (var (option, radio) in _radios)
+                radio.IsChecked = option.IsSelected;
+        }
+
+        /// <summary>選択肢の選択状態変更を対応する RadioButtonへ反映します。</summary>
+        private void OnOptionPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (!string.Equals(e.PropertyName, nameof(SegmentOption.IsSelected), StringComparison.Ordinal))
+                return;
+            if (sender is not SegmentOption changed) return;
+
+            foreach (var (option, radio) in _radios)
+            {
+                if (ReferenceEquals(option, changed))
+                {
+                    radio.IsChecked = changed.IsSelected;
+                    break;
+                }
+            }
+        }
+
+        /// <summary>RadioButton と選択肢の変更購読を解除します。</summary>
+        public void Dispose()
+        {
+            foreach (var (option, _) in _radios)
+                option.PropertyChanged -= OnOptionPropertyChanged;
         }
     }
 

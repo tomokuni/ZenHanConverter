@@ -17,6 +17,9 @@ public static class FluentIconData
     /// <summary>Settings アイコンの SVG ファイル名。</summary>
     private const string SettingsFile = "ic_fluent_settings_24_regular.svg";
 
+    /// <summary>ナビゲーション メニュー アイコンの SVG ファイル名。</summary>
+    private const string NavigationMenuFile = "ic_fluent_navigation_24_regular.svg";
+
     /// <summary>アプリのウィンドウアイコンの SVG ファイル名。</summary>
     private const string TextFontFile = "ic_fluent_text_font_24_filled.svg";
 
@@ -38,6 +41,10 @@ public static class FluentIconData
     /// <summary>Fluent Icons の「Settings」アイコンの SVG パスデータを取得します。</summary>
     /// <value>24px グリッドで描かれた Settings の SVG パスデータ（d 属性の値）。</value>
     public static string Settings => Load(SettingsFile);
+
+    /// <summary>Fluent Icons の「Navigation」アイコンの SVG パスデータを取得します。</summary>
+    /// <value>24px グリッドで描かれたナビゲーション メニューの SVG パスデータ（d 属性の値）。</value>
+    public static string NavigationMenu => Load(NavigationMenuFile);
 
     /// <summary>Fluent Icons の「Text Font」アイコンの SVG パスデータを取得します。</summary>
     /// <value>24px グリッドで描かれた Text Font の SVG パスデータ（d 属性の値）。</value>

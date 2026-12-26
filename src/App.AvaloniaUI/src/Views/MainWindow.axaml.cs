@@ -190,6 +190,15 @@ public partial class MainWindow : Window
         VersionText.IsVisible = _isNavPaneExpanded;
     }
 
+    /// <summary>ナビゲーション項目の選択を反映します。</summary>
+    /// <param name="sender">選択された RadioButton。</param>
+    /// <param name="e">ルーティング イベントデータ。</param>
+    private void OnNavItemChecked(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is RadioButton { IsChecked: true, Tag: NavigationItem item })
+            ViewModel.SelectedNavItem = item;
+    }
+
     /// <summary>ウィンドウを最小化します。</summary>
     /// <param name="sender">イベントソース。</param>
     /// <param name="e">イベントデータ。</param>

@@ -24,6 +24,14 @@ public sealed class FluentIconsTests
     }
 
     [Fact]
+    internal void NavigationMenu_Coreのパスデータから形状を生成できる()
+    {
+        var geometry = FluentIcons.NavigationMenu;
+
+        Assert.NotNull(geometry);
+    }
+
+    [Fact]
     internal void ConvertRange_同一インスタンスを返す()
     {
         Assert.Same(FluentIcons.ConvertRange, FluentIcons.ConvertRange);
@@ -33,5 +41,11 @@ public sealed class FluentIconsTests
     internal void Settings_同一インスタンスを返す()
     {
         Assert.Same(FluentIcons.Settings, FluentIcons.Settings);
+    }
+
+    [Fact]
+    internal void NavigationMenu_同一インスタンスを返す()
+    {
+        Assert.Same(FluentIcons.NavigationMenu, FluentIcons.NavigationMenu);
     }
 }
