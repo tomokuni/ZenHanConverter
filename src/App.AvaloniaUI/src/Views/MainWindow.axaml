@@ -10,13 +10,59 @@
         ExtendClientAreaToDecorationsHint="True"
         WindowDecorations="None">
 
-    <Window.Styles>
-        <!-- ナビゲーションペインを折りたたんだときは、ラベルを隠してアイコンのみを中央に表示する -->
-        <Style Selector="ListBox.compact ListBoxItem">
+    <Window.Resources>
+        <ControlTheme x:Key="NavItemRadioButton" TargetType="RadioButton">
+            <Setter Property="Height" Value="49" />
+            <Setter Property="MinHeight" Value="49" />
+            <Setter Property="MaxHeight" Value="49" />
+            <Setter Property="Margin" Value="0" />
             <Setter Property="Padding" Value="0" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="PART_Root"
+                            Height="49"
+                            MinHeight="49"
+                            MaxHeight="49"
+                            Margin="0"
+                            Padding="0"
+                            BorderThickness="0"
+                            Background="{TemplateBinding Background}">
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Height="49"
+                                          Margin="0"
+                                          Padding="0"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="#14000000" />
+            </Style>
+            <Style Selector="^:checked">
+                <Setter Property="Background" Value="#CCE8FF" />
+            </Style>
+        </ControlTheme>
+    </Window.Resources>
+
+    <Window.Styles>
+        <!-- ナビゲーションペインを折りたたんだときは、ラベルを隠してアイコンだけを開閉前後で同じ左端基準へ表示する -->
+        <Style Selector="ItemsControl.compact RadioButton.navItem">
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
         </Style>
-        <Style Selector="ListBox.compact ListBoxItem TextBlock">
+        <Style Selector="ItemsControl.compact RadioButton.navItem StackPanel">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Spacing" Value="0" />
+        </Style>
+        <Style Selector="ItemsControl.compact RadioButton.navItem TextBlock">
             <Setter Property="IsVisible" Value="False" />
         </Style>
     </Window.Styles>
@@ -120,27 +166,50 @@
                         BorderBrush="#E1E1E1"
                         BorderThickness="0,0,1,0">
                     <Grid RowDefinitions="*,Auto">
-                        <ListBox x:Name="NavList"
-                                 Grid.Row="0"
-                                 ItemsSource="{Binding NavItems}"
-                                 SelectedItem="{Binding SelectedNavItem, Mode=TwoWay}"
-                                 Background="Transparent"
-                                 BorderThickness="0">
-                            <ListBox.ItemTemplate>
+                        <ItemsControl x:Name="NavList"
+                                      Grid.Row="0"
+                                      ItemsSource="{Binding NavItems}"
+                                      Classes="nav"
+                                      Background="Transparent">
+                            <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:NavigationItem">
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <!-- アイコン色はテーマの主要テキスト色を継承させ、選択状態やダークテーマに追従させる -->
-                                        <Path Data="{Binding Icon}"
-                                              Width="16"
-                                              Height="16"
-                                              Stretch="Uniform"
-                                              Fill="{DynamicResource TextControlForeground}"
-                                              VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <RadioButton Classes="navItem"
+                                                 Theme="{StaticResource NavItemRadioButton}"
+                                                 GroupName="NavigationItems"
+                                                 Tag="{Binding}"
+                                                 Height="49"
+                                                 MinHeight="49"
+                                                 MaxHeight="49"
+                                                 Margin="0"
+                                                 Padding="0"
+                                                 IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                                 IsCheckedChanged="OnNavItemChecked">
+                                        <StackPanel Orientation="Horizontal"
+                                                    Height="49"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center"
+                                                    Spacing="10">
+                                            <!-- アイコン色はテーマの主要テキスト色を継承させ、選択状態やダークテーマに追従させる -->
+                                            <Grid Width="44"
+                                                  Height="49"
+                                                  HorizontalAlignment="Left"
+                                                  VerticalAlignment="Center">
+                                                <Path Data="{Binding Icon}"
+                                                      Width="16"
+                                                      Height="16"
+                                                      Stretch="Uniform"
+                                                      Fill="{DynamicResource TextControlForeground}"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding Label}"
+                                                       Margin="-10,0,0,0"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </RadioButton>
                                 </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                         <!-- UI 名とアプリの版（2 行）。 折りたたみ時は幅が足りないため非表示にする -->
                         <TextBlock x:Name="VersionText"
                                    Grid.Row="1"

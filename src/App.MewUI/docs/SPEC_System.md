@@ -95,6 +95,7 @@ src/App.MewUI
 | `HomeViewModel`（共有） | クリップボードイベント受信→変換→書き戻し（クリップボード変換の有効/無効に従う）。実装は `App.Core.Presentation` |
 | `SettingsViewModel`（共有） | 変換設定の編集・プリセット管理・JSON 入出力（プリセット選択の単一所有元） |
 | `FluentIcons` | Core のパスデータから MewUI のアイコン形状を生成（初回のみ） |
+| ナビゲーション開閉アイコン | `NavigationMenu` の共有Fluent SVGを40 DIPボタンへ描画し、テーマの既定テキスト色へ追従 |
 | `MultiColumnPanel` | 子要素を縦方向の複数列へ配置するパネル（配置計算は `EsUtil.Feature.ColumnPacking.Core` の `ColumnPackingCore` へ委譲） |
 | `MainWindow` | ウィンドウ（カスタムタイトルバー: アプリ名 + クリップボード変換スイッチ + プリセット選択 + ウィンドウ操作ボタン）・NavigationView によるナビゲーションシェル |
 | `HomeView` / `SettingsView` | 各画面のコードファースト UI |

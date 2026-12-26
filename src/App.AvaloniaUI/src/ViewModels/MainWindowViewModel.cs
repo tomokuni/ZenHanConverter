@@ -53,6 +53,9 @@ public partial class MainWindowViewModel(AppSetting appSetting, SettingsViewMode
     /// <param name="value">新しく選択されたナビゲーション項目。</param>
     partial void OnSelectedNavItemChanged(NavigationItem? value)
     {
+        foreach (var item in NavItems)
+            item.IsSelected = ReferenceEquals(item, value);
+
         CurrentView = value is null ? null : _navigation.ResolveView(value.Tag);
     }
 }

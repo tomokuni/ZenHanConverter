@@ -8,26 +8,6 @@
         "resolved": "8.4.2",
         "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
       },
-      "CommunityToolkit.WinUI.Controls.Primitives": {
-        "type": "Direct",
-        "requested": "[8.3.261208, )",
-        "resolved": "8.3.261208",
-        "contentHash": "j1NDQojwmK0DLbflRa7FsgQBQTmLDwXVFX8Skv731JPrA0WMG7b20ojSFSm0ZmZVuqtVAZ6L+ssVdZZj/1GesA==",
-        "dependencies": {
-          "CommunityToolkit.WinUI.Extensions": "8.3.261208",
-          "Microsoft.WindowsAppSDK.WinUI": "1.8.260204000"
-        }
-      },
-      "CommunityToolkit.WinUI.Controls.Segmented": {
-        "type": "Direct",
-        "requested": "[8.3.261208, )",
-        "resolved": "8.3.261208",
-        "contentHash": "Dle+XD0NVws9p/DKfVIVGVFxJeor43b/piklPERcDqYUROyOYegY0RQwBkP6+2Nq4A0olt9DBb5JAIXiZO+3HQ==",
-        "dependencies": {
-          "CommunityToolkit.WinUI.Extensions": "8.3.261208",
-          "Microsoft.WindowsAppSDK.WinUI": "1.8.260204000"
-        }
-      },
       "CommunityToolkit.WinUI.Controls.SettingsControls": {
         "type": "Direct",
         "requested": "[8.3.261208, )",
@@ -455,7 +435,7 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "ZenHanConverter.App.Core": "[0.7.10, )"
+          "ZenHanConverter.App.Core": "[0.7.11, )"
         }
       },
       "EsUtil.Feature.ColumnPacking.Core": {

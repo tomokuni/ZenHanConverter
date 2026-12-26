@@ -187,12 +187,14 @@ sequenceDiagram
 
 ## 8. ナビゲーション
 
-`MainWindow` は左ペイン（`ListBox`）とコンテンツ領域（`ContentControl`）を `Grid` で並べ、選択項目のタグから
+`MainWindow` は左ペイン（固定高さの `RadioButton` を並べる `ItemsControl`）とコンテンツ領域（`ContentControl`）を `Grid` で並べ、選択項目のタグから
 `MainWindowViewModel` → `INavigationService.ResolveView` 経由でビュー（`HomeView` / `SettingsView`）を解決します。ビューはキャッシュされ再利用されます。
 
-ぺインの幅は展開時 104 DIP／折りたたみ時 44 DIP で、ウィンドウを狭めても常に表示されます（重なり表示はしません）。
-タイトルバー左端のペイン開閉ボタンで幅を切り替えます。折りたたみ時は `ListBox` に `compact` クラスを付け、
-項目のラベルを非表示にしてアイコンのみを中央に表示します。`Grid` の列は `Auto,*` のため、
+ペインの幅は展開時 104 DIP／折りたたみ時 44 DIP で、ウィンドウを狭めても常に表示されます（重なり表示はしません）。
+タイトルバー左端のペイン開閉ボタンで幅を切り替えます。折りたたみ時は `ItemsControl` に `compact` クラスを付け、
+項目のラベルを非表示にしてアイコンのみを表示します。ナビゲーション項目の高さは 49 DIP とし、
+展開時と折りたたみ時でアイコンの行高さと絶対位置が変わらないようにします。ペインの開閉にかかわらず、
+アイコンの位置を閉じたペインでのスロット位置へ揃え、開いたペインでも同じスロットへ配置します。`Grid` の列は `Auto,*` のため、
 幅を狭めるとその分コンテンツ領域が広がります。
 
 ペイン項目のアイコン色は `TextControlForeground`（テーマの主要テキスト色）を参照します。
@@ -382,7 +384,7 @@ src/App.AvaloniaUI/tests/
 
 | 項目 | 差異 |
 | --- | --- |
-| ナビゲーションペイン | `NavigationView`（MewUI/WinUI 3）ではなく `ListBox` + `ContentControl` の 2 ペイン構成 |
+| ナビゲーションペイン | `NavigationView`（MewUI/WinUI 3）ではなく固定高さの `RadioButton` を並べる `ItemsControl` + `ContentControl` の 2 ペイン構成 |
 | カスタムタイトルバー | フレームワーク標準のタイトルバー統合機能が異なるため、`WindowDecorations="None"` + `ElementRole` で実装 |
 | セグメント選択 | `Segmented` コントロール（WinUI 3 / MewUI）ではなく、`ControlTheme` を適用した `RadioButton` |
 | マルチカラム整列 | 名称部の幅を揃える整列は行わず `WrapPanel` の折り返しのみ |

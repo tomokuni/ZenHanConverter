@@ -41,14 +41,12 @@
   - [5.13 マルチカラム配置パネル（`EsUtil.Ui.WinUI3.ColumnPacking.ColumnPackingPanel`）](#513-マルチカラム配置パネルesutiluiwinui3columnpackingcolumnpackingpanel)
   - [5.14 src/App.WinUI3/src/Helpers/FluentIcons.cs](#514-srcappwinui3srchelpersfluenticonscs)
     - [5.14.1 `FluentIcons` class](#5141-fluenticons-class)
-  - [5.15 src/App.WinUI3/src/Helpers/EnableStyleSelector.cs](#515-srcappwinui3srchelpersenablestyleselectorcs)
-    - [5.15.1 `EnableStyleSelector` class](#5151-enablestyleselector-class)
-  - [5.16 共有コアに移動した要素](#516-共有コアに移動した要素)
-  - [5.17 src/App.WinUI3/src/Converters/](#517-srcappwinui3srcconverters)
-    - [5.17.1 `BoolToCheckMarkConverter` sealed partial class](#5171-booltocheckmarkconverter-sealed-partial-class)
-    - [5.17.2 `StringNotEmptyToVisibilityConverter` sealed partial class](#5172-stringnotemptytovisibilityconverter-sealed-partial-class)
-  - [5.18 src/App.WinUI3/src/Services/DispatcherQueueUiDispatcher.cs](#518-srcappwinui3srcservicesdispatcherqueueuidispatchercs)
-    - [5.18.1 `DispatcherQueueUiDispatcher` class](#5181-dispatcherqueueuidispatcher-class)
+  - [5.15 共有コアに移動した要素](#515-共有コアに移動した要素)
+  - [5.16 src/App.WinUI3/src/Converters/](#516-srcappwinui3srcconverters)
+    - [5.16.1 `BoolToCheckMarkConverter` sealed partial class](#5161-booltocheckmarkconverter-sealed-partial-class)
+    - [5.16.2 `StringNotEmptyToVisibilityConverter` sealed partial class](#5162-stringnotemptytovisibilityconverter-sealed-partial-class)
+  - [5.17 src/App.WinUI3/src/Services/DispatcherQueueUiDispatcher.cs](#517-srcappwinui3srcservicesdispatcherqueueuidispatchercs)
+    - [5.17.1 `DispatcherQueueUiDispatcher` class](#5171-dispatcherqueueuidispatcher-class)
 - [6. ウィンドウ位置・サイズの復元と保存](#6-ウィンドウ位置サイズの復元と保存)
 - [7. クリップボード変換](#7-クリップボード変換)
 - [8. 変換前テキストの編集](#8-変換前テキストの編集)
@@ -76,7 +74,7 @@ UI フレームワークとして WinUI 3（Windows App SDK）を使用します
 - .NET 11
 - WinUI 3（`Microsoft.WindowsAppSDK`）
 - CommunityToolkit.Mvvm（変換設定・ViewModel）
-- CommunityToolkit.WinUI.Controls.*（Segmented / SettingsControls / Primitives）
+- CommunityToolkit.WinUI.Controls.SettingsControls（設定カード）
 - CommunityToolkit.WinUI.UI.Controls.DataGrid
 - EsUtil.Ui.WinUI3.ColumnPacking（プロジェクト参照。マルチカラム配置パネル `ColumnPackingPanel`）
 - EsUtil.Ui.WinUI3.Interop（プロジェクト参照。Windows App Runtime の確認と導入 `WindowsAppRuntimeBootstrap`）
@@ -157,8 +155,9 @@ Windows App SDK では Native AOT で発行できます。成立する条件は
 [`.github/ビルド設定規約.md`](../../../.github/ビルド設定規約.md) の付録 A）。
 
 置換一覧の `DataGrid` はセル テンプレートを `x:Bind`（`x:DataType` 付き）で書き、プロパティ名の実行時解決に
-頼りません。設定画面の `ctk:Segmented` も、`SelectedValue` + `SelectedValuePath`（プロパティ名の実行時解決）を
-使わず、`SelectedItem` を `ZenHanConvertItem.SelectedOption` へ双方向バインドします。
+頼りません。設定画面の変換セグメントはネイティブの `RadioButton` を項目ロード時に直接生成し、
+`SegmentOption.IsSelected` を購読して設定へ同期します。`CommunityToolkit.WinUI.Controls.Segmented` は Native AOT
+で表示を失うため、本実装では使用しません。
 
 ## 5. src/App.WinUI3 プロジェクト
 
@@ -483,15 +482,7 @@ Core の SVG パスデータ（`FluentIconData`）から WinUI のアイコン�
 
 ---
 
-### 5.15 src/App.WinUI3/src/Helpers/EnableStyleSelector.cs
-
-#### 5.15.1 `EnableStyleSelector` class
-
-SegmentedItem の有効/無効状態に応じたスタイルセレクター。
-
----
-
-### 5.16 共有コアに移動した要素
+### 5.15 共有コアに移動した要素
 
 次の要素は `src/App.WinUI3` ではなく共有プロジェクトに配置されています（MewUI 版と共有するため）。
 
@@ -501,16 +492,16 @@ SegmentedItem の有効/無効状態に応じたスタイルセレクター。
 
 ---
 
-### 5.17 src/App.WinUI3/src/Converters/
+### 5.16 src/App.WinUI3/src/Converters/
 
-#### 5.17.1 `BoolToCheckMarkConverter` sealed partial class
+#### 5.16.1 `BoolToCheckMarkConverter` sealed partial class
 
 bool 値をチェックマーク文字列に変換（IValueConverter）。
 
 - `Convert`: true → "✅", false/null → "□"
 - `ConvertBack`: 未サポート（NotSupportedException）
 
-#### 5.17.2 `StringNotEmptyToVisibilityConverter` sealed partial class
+#### 5.16.2 `StringNotEmptyToVisibilityConverter` sealed partial class
 
 空文字列でない場合に Visible にするコンバーター（IValueConverter）。
 
@@ -519,9 +510,9 @@ bool 値をチェックマーク文字列に変換（IValueConverter）。
 
 ---
 
-### 5.18 src/App.WinUI3/src/Services/DispatcherQueueUiDispatcher.cs
+### 5.17 src/App.WinUI3/src/Services/DispatcherQueueUiDispatcher.cs
 
-#### 5.18.1 `DispatcherQueueUiDispatcher` class
+#### 5.17.1 `DispatcherQueueUiDispatcher` class
 
 `DispatcherQueue` を用いて UI スレッドへ処理を委譲する `IUiDispatcher` の実装。
 
@@ -637,7 +628,7 @@ WinUI の `AppWindow.Position` / `Size` は物理ピクセルを扱うため、�
 | パッケージ | `EsUtil.Ui.WinUI3.ColumnPacking` | マルチカラム配置パネル（配置計算は `EsUtil.Feature.ColumnPacking.Core`） |
 | パッケージ | `EsUtil.Ui.WinUI3.Interop` | Windows App Runtime の確認と導入・UI 型との相互変換 |
 | パッケージ | `CommunityToolkit.Mvvm` | 変更通知とコマンド |
-| パッケージ | `CommunityToolkit.WinUI.Controls.*` / `CommunityToolkit.WinUI.UI.Controls.DataGrid` | Segmented / SettingsControls / Primitives / DataGrid |
+| パッケージ | `CommunityToolkit.WinUI.Controls.SettingsControls` / `CommunityToolkit.WinUI.UI.Controls.DataGrid` | 設定カード / 置換一覧 |
 | パッケージ | `Microsoft.Extensions.Hosting` | DI コンテナ |
 | パッケージ | `Microsoft.WindowsAppSDK` / `Microsoft.Windows.SDK.BuildTools` / `Microsoft.Xaml.Behaviors.WinUI.Managed` | WinUI 3 の実行基盤・ビルド ツール・XAML ビヘイビアー |
 

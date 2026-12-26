@@ -43,6 +43,7 @@ ViewModel は **共有プレゼンテーション層（`src/App.Core.Presentatio
 - タイトルバーのアプリ名・余白領域のマウスダウンでウィンドウをドラッグ移動できます。同領域のダブルクリックは最大化ボタンと同じ動作（通常時は最大化、最大化中は復元）になります。
 - NavigationView のペイン項目（ホーム / 設定）はアイコン付きで表示します。アイコン形状は `FluentIcons` が提供します。
 - NavigationView のペイン配置は `Inline` 固定です（MewUI 既定の `Auto` は利用可能幅 1000 DIP 未満でペインを内容へ重ねる形へ切り替わり、狭めるとペインが見えなくなるため）。
+- ナビゲーションの開閉アイコンはMewUI既定のGlyphを使わず、`FluentIcons.NavigationMenu` の共有SVGを40 DIPボタンへ描画します。
 - プロパティは公開しておらず、NavigationView がナビゲーション状態とコンテンツ領域を所有します。
 
 ### 1.3 Helpers（`EsUtil.ZenHanConverter.App.MewUI.Helpers`）

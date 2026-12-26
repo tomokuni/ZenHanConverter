@@ -6,7 +6,6 @@ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 xmlns:ctk="using:CommunityToolkit.WinUI.Controls"
-xmlns:h="using:EsUtil.ZenHanConverter.App.WinUI3.Helpers"
 xmlns:m="using:EsUtil.ZenHanConverter.App.Core.Models"
 xmlns:vm="using:EsUtil.ZenHanConverter.App.Core.Presentation.ViewModels"
 xmlns:v="using:EsUtil.ZenHanConverter.App.WinUI3.Views"
@@ -28,38 +27,65 @@ mc:Ignorable="d">
 							HorizontalAlignment="Right"
 							Spacing="8">
                         <TextBlock Text="{x:Bind Label}" VerticalAlignment="Center"/>
-                        <ctk:Segmented
-                            IsEnabled="{x:Bind IsEnabled, Mode=OneWay}"
-                            ItemsSource="{x:Bind Options}"
-                            SelectedItem="{x:Bind SelectedOption, Mode=TwoWay}"
-                            ItemContainerStyleSelector="{StaticResource SegmentStyleSelector}">
-                            <ctk:Segmented.ItemTemplate>
-                                <DataTemplate x:DataType="vm:SegmentOption">
-                                    <TextBlock Text="{x:Bind Content}" />
-                                </DataTemplate>
-                            </ctk:Segmented.ItemTemplate>
-                        </ctk:Segmented>
+                        <StackPanel
+                            x:Name="SegmentHost"
+                            Tag="{x:Bind}"
+                            Orientation="Horizontal"
+                            Spacing="4"
+                            Loaded="OnSegmentHostLoaded"
+                            Unloaded="OnSegmentHostUnloaded"/>
                     </StackPanel>
                 </Border>
             </Grid>
         </DataTemplate>
 
-        <h:EnableStyleSelector
-            x:Key="SegmentStyleSelector"
-            EnabledStyle="{StaticResource EnabledSegmentedItemStyle}"
-            DisabledStyle="{StaticResource DisabledSegmentedItemStyle}" />
-
-        <Style x:Key="EnabledSegmentedItemStyle" TargetType="ctk:SegmentedItem" BasedOn="{StaticResource ButtonSegmentedItemStyle}">
-            <Setter Property="Margin" Value="0,0"/>
+        <Style x:Key="SegmentRadioButtonStyle" TargetType="RadioButton">
+            <Setter Property="MinWidth" Value="56"/>
+            <Setter Property="MinHeight" Value="32"/>
             <Setter Property="Padding" Value="12,4"/>
-            <Setter Property="IsEnabled" Value="True"/>
-        </Style>
-
-        <Style x:Key="DisabledSegmentedItemStyle" TargetType="ctk:SegmentedItem" BasedOn="{StaticResource ButtonSegmentedItemStyle}">
-            <Setter Property="Margin" Value="0,0"/>
-            <Setter Property="Padding" Value="12,4"/>
-            <Setter Property="IsEnabled" Value="False"/>
-            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid x:Name="RootGrid">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CheckStates">
+                                    <VisualState x:Name="Checked">
+                                        <VisualState.Setters>
+                                            <Setter Target="RootBorder.Background" Value="#0F6CBD"/>
+                                            <Setter Target="RootBorder.BorderBrush" Value="#0F6CBD"/>
+                                            <Setter Target="ContentPresenter.Foreground" Value="White"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Unchecked"/>
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="DisabledStates">
+                                    <VisualState x:Name="Enabled"/>
+                                    <VisualState x:Name="Disabled">
+                                        <VisualState.Setters>
+                                            <Setter Target="RootGrid.Opacity" Value="0.5"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <Border x:Name="RootBorder"
+                                    Background="#FFFFFF"
+                                    BorderBrush="#22000000"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter x:Name="ContentPresenter"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style x:Key="SettingsCardContentStyle" TargetType="StackPanel">

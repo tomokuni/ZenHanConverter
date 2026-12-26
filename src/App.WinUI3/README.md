@@ -270,7 +270,8 @@ Windows App SDK では Native AOT で発行できます。次の 3 点が条件�
 
 - WinUI 3（Windows App SDK）
 - CommunityToolkit.Mvvm（変換設定・ViewModel）
-- CommunityToolkit.WinUI.Controls.*（Segmented / SettingsControls / Primitives）
+- CommunityToolkit.WinUI.Controls.SettingsControls（設定カード）
+- CommunityToolkit.WinUI.UI.Controls.DataGrid（置換一覧）
 - Microsoft.Extensions.Hosting（DI）
 
 パッケージの版は [`Directory.Packages.props`](../../Directory.Packages.props) が単一所有し、固定の版で指定します。 復元結果は `packages.lock.json` で固定します。
