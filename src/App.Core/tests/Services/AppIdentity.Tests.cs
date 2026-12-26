@@ -148,9 +148,18 @@ public sealed class AppIdentityTests
         process.StartInfo.ArgumentList.Add("-nologo");
 
         Assert.True(process.Start(), $"{Path.GetFileName(projectPath)} の MSBuild を開始できません。");
-        var output = process.StandardOutput.ReadToEnd();
-        var error = process.StandardError.ReadToEnd();
-        Assert.True(process.WaitForExit(120_000), $"{Path.GetFileName(projectPath)} の MSBuild がタイムアウトしました。");
+        var outputTask = process.StandardOutput.ReadToEndAsync();
+        var errorTask = process.StandardError.ReadToEndAsync();
+        var completed = process.WaitForExit(120_000);
+        if (!completed)
+        {
+            process.Kill(entireProcessTree: true);
+            process.WaitForExit();
+        }
+
+        var output = outputTask.GetAwaiter().GetResult();
+        var error = errorTask.GetAwaiter().GetResult();
+        Assert.True(completed, $"{Path.GetFileName(projectPath)} の MSBuild がタイムアウトしました。");
         Assert.True(
             process.ExitCode == 0,
             $"{Path.GetFileName(projectPath)} の MSBuild が失敗しました: {error}");
