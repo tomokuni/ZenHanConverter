@@ -24,6 +24,7 @@
   "uis": [
     {
       "name": "MewUI",
+      "project": "src/App.MewUI/src/App.MewUI.csproj",
       "script": "buildScript/publish_MewUI.bat",
       "output": "publish/mewui-win-x64-aot",
       "exe": "ZenHanConverter.MewUI.exe",
@@ -32,6 +33,7 @@
     },
     {
       "name": "WinUI3",
+      "project": "src/App.WinUI3/src/App.WinUI3.csproj",
       "script": "buildScript/publish_WinUI3.bat",
       "exe": "ZenHanConverter.WinUI3.exe",
       "zip": true,
@@ -49,6 +51,7 @@
     },
     {
       "name": "WinForms",
+      "project": "src/App.WinForms/src/App.WinForms.csproj",
       "script": "buildScript/publish_WinForms.bat",
       "output": "publish/winforms-win-x64-single",
       "exe": "ZenHanConverter.WinForms.exe",
@@ -57,6 +60,7 @@
     },
     {
       "name": "AvaloniaUI",
+      "project": "src/App.AvaloniaUI/src/App.AvaloniaUI.csproj",
       "script": "buildScript/publish_AvaloniaUI.bat",
       "output": "publish/avaloniaui-win-x64-aot",
       "exe": "ZenHanConverter.AvaloniaUI.exe",

@@ -213,7 +213,8 @@ sequenceDiagram
 | 外周の各辺・各角（8 個の `Border`） | `ResizeN` / `ResizeS` / `ResizeE` / `ResizeW` / `ResizeNE` / `ResizeNW` / `ResizeSE` / `ResizeSW` | リサイズ |
 
 - タイトルバーの高さは 36 DIP、境界は `Grid` の行定義で確保します。
-- タイトルバーの左端では、アプリ名の前に共有の `TextFont` アイコンを16 DIPで表示します。タスクバーとウィンドウアイコンも同じSVGから生成します。
+- タイトルバーの左端では、アプリ名の前に共有の `TextFont` アイコンを16 DIPで表示します。
+  ウィンドウアイコンは同じ SVG から実行時に組み立てます。ネイティブ exe とタスクバーのピン止めが参照するアイコンは、共通の `ZenHanConverter.ico` を埋め込みます。
 - 操作系コントロールを含む領域に `User` を指定しない場合、タイトルバー（ドラッグ領域）が入力を横取りし、
   スイッチやコンボボックスが反応しません。
 - ウィンドウ操作ボタンは自前の `Click` ハンドラーで `WindowState` と `Close` を操作します。
@@ -272,6 +273,7 @@ SVG は `src/App.Core/src/Icons` が埋め込みリソースとして所有し�
 初回アクセス時にパスデータ（d 属性の値）を抽出して保持します。
 Avalonia 側の `FluentIcons` がそのパスデータを `Geometry.Parse` でベクター形状へ変換して保持します。
 アイコンデータを Core に置くことで 3 つの UI で同じアイコン形状を利用できます。
+ネイティブ exe のアイコンは共有の `ZenHanConverter.ico` を `Directory.Build.targets` の `ApplicationIcon` が埋め込みます。実行時のウィンドウアイコンとは資産の形式が異なりますが、どちらも同じ Text Font の形状を示します。
 
 ## 13. 設定の保存と復元
 

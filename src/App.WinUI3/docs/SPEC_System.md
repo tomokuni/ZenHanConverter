@@ -375,6 +375,7 @@ DI コンテナへのサービス登録拡張メソッド。
 プリセット選択の `ComboBox`。プリセットは `SettingsViewModel.SelectedPresetName` を単一所有元とし、
 設定画面のドロップダウンと同じ値を双方向に同期します（`BindPresetSelector` / `SyncPresetSelection`）。
 アプリ名の左側には `AppIdentity.IconFileName` が示す共有 `TextFont` SVGから生成した16 DIPのアイコンを配置します。
+ウィンドウアイコンは同じ SVG から多サイズの ICO を組み立てます。ネイティブ exe とタスクバーのピン止めは `Directory.Build.targets` が埋め込む `ZenHanConverter.ico` を参照します。
 戻るボタン・副題（Subtitle）は使用しません。
 スイッチとラベルは詰めて並べます（`Spacing` 0・スイッチの `Padding` 0）。
 

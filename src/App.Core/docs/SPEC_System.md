@@ -122,6 +122,7 @@ classDiagram
         +ProductName string
         +AppUserModelId string
         +IconFileName string
+        +NativeIconFileName string
         +LocalAppDataFolder string
         +TempFolder string
     }
@@ -209,3 +210,4 @@ flowchart TD
 - `TaskbarIdentity` が EsUtil Platform Core の `WinAppUserModelId` へ AUMID を設定します。
 - 4 つの UI 版は起動時に同じ AUMID を設定するため、Windows のタスクバーで別の実行ファイルとして分離せず、1 つのアプリとして重ねて表示します。
 - ウィンドウの左上とタスクバー、Alt+Tab は共有する `TextFont` SVG（`ic_fluent_text_font_24_filled.svg`）を使います。
+- ネイティブ exe とタスクバーのピン止めが参照するアイコンは、共通の `ZenHanConverter.ico` を `Directory.Build.targets` が4つの WinExeへ埋め込みます。
