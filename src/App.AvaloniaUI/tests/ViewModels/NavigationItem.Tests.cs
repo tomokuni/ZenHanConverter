@@ -9,7 +9,7 @@ public sealed class NavigationItemTests
     [Fact]
     internal void IsSelected_既定ではfalseを返す()
     {
-        var item = new NavigationItem("Home", "ホーム", null!) { IsSelected = false };
+        var item = new NavigationItem("Home", "ホーム", null!);
 
         Assert.False(item.IsSelected);
     }

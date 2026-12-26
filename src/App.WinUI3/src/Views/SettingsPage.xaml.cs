@@ -361,7 +361,7 @@ public sealed partial class SettingsPage : Page
                 {
                     Content = option.Content,
                     GroupName = option.GroupName,
-                    IsEnabled = option.IsEnabled,
+                    IsEnabled = item.IsEnabled && option.IsEnabled,
                     IsChecked = option.IsSelected,
                     Tag = option,
                 };
