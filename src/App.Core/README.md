@@ -28,7 +28,7 @@ var converted = converter.Convert("ＡＢＣ１２３");
 - `Logic/` — `CharConverter`（`ConvertConfig` を EsUtil の変換エンジンへ写して変換を委譲）
 - `Helpers/` — `AppVersion`（版の文字列整形）
 - `Native/` — 仮想画面と DIP ⇔ 物理ピクセルの換算（`ScreenVisibleArea`。 補正は `EsUtil.Platform.Core` の `EsWindowPlacementMath` へ委譲）
-- `Icons/` — Fluent Icons の SVG アセットとパスデータ提供（`FluentIconData`。 SVG の読み込みは `EsUtil.Platform.Core` の `SvgIconSource` へ委譲）
+- `Icons/` — Fluent Icons の SVG アセットとパスデータ提供（`FluentIconData`。 SVG の読み込みは `EsUtil.Platform.Core` の `SvgIconSource` へ委譲）。 ネイティブ exe のアイコンは [`ZenHanConverter.ico`](src/Icons/ZenHanConverter.ico) を `Directory.Build.targets` の `ApplicationIcon` が4つの WinExeへ埋め込みます
 - `Services/` — 製品アイデンティティとタスクバーのグループ化（`AppIdentity` / `TaskbarIdentity`）
 
 ## 4. 依存

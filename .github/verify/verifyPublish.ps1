@@ -71,6 +71,7 @@ Add-Type -Namespace SeVerifyPublish -Name Native -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
 public static extern bool PostMessage(System.IntPtr hWnd, uint msg, System.IntPtr wParam, System.IntPtr lParam);
 '@
+Add-Type -AssemblyName System.Drawing.Common -ErrorAction Stop
 
 # アプリが保存する設定ファイルの一覧は release-config.json の settingsFiles が単一所有する
 # （ファイル名はリポジトリごとに違い、複数持つこともある）。 場所は %LOCALAPPDATA% 配下の製品フォルダー。
@@ -78,6 +79,114 @@ $verifyConfig = Get-RepoConfig $repoRoot
 $settingsRoot = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)) $verifyConfig.product
 $settingsPaths = @($verifyConfig.settingsFiles | ForEach-Object { Join-Path $settingsRoot $_ })
 if ($settingsPaths.Count -eq 0) { throw '.github/release-config.json に settingsFiles がありません' }
+
+function Get-ApplicationIconPath([string]$Project) {
+    if ([string]::IsNullOrWhiteSpace($Project)) { return $null }
+
+    $projectPath = Join-Path $repoRoot (($Project) -replace '/', '\')
+    if (-not (Test-Path -LiteralPath $projectPath -PathType Leaf)) { return $null }
+
+    $msbuild = Invoke-NativeText 'dotnet' @('msbuild', $projectPath, '-getProperty:ApplicationIcon', '-nologo')
+    if ($msbuild.ExitCode -ne 0) { return $null }
+
+    try {
+        $text = $msbuild.Text.Trim()
+        $path = ''
+        if ($text.StartsWith('{', [StringComparison]::Ordinal)) {
+            $json = $text | ConvertFrom-Json -AsHashtable
+            $path = [string]$json.Properties.ApplicationIcon
+        }
+        else {
+            $path = $text
+        }
+
+        if ([string]::IsNullOrWhiteSpace($path)) { return $null }
+        return [IO.Path]::GetFullPath($path)
+    }
+    catch {
+        return $null
+    }
+}
+
+function Get-Icon32Bitmap([System.Drawing.Icon]$Icon) {
+    $source = $Icon.ToBitmap()
+    $bitmap = New-Object System.Drawing.Bitmap(
+        32,
+        32,
+        [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+
+    try {
+        $graphics.Clear([System.Drawing.Color]::Transparent)
+        $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+        $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+        $graphics.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+        $graphics.DrawImage(
+            $source,
+            [System.Drawing.Rectangle]::new(0, 0, 32, 32),
+            [System.Drawing.Rectangle]::new(0, 0, $source.Width, $source.Height),
+            [System.Drawing.GraphicsUnit]::Pixel)
+    }
+    finally {
+        $graphics.Dispose()
+        $source.Dispose()
+    }
+
+    return ,$bitmap
+}
+
+function Test-ExeIconMatches([string]$ExePath, [string]$AssetPath) {
+    $assetStream = $null
+    $assetIcon = $null
+    $exeIcon = $null
+    $asset32 = $null
+    $exe32 = $null
+
+    try {
+        if (-not (Test-Path -LiteralPath $AssetPath -PathType Leaf)) {
+            return [pscustomobject]@{ Matched = $false; Reason = "共有アイコンがありません: $AssetPath" }
+        }
+
+        $assetStream = [IO.File]::OpenRead($AssetPath)
+        $assetIcon = [System.Drawing.Icon]::new($assetStream)
+        $exeIcon = [System.Drawing.Icon]::ExtractAssociatedIcon($ExePath)
+        if ($null -eq $exeIcon) {
+            return [pscustomobject]@{ Matched = $false; Reason = 'exe のネイティブアイコンを抽出できません' }
+        }
+
+        $asset32 = Get-Icon32Bitmap $assetIcon
+        $exe32 = Get-Icon32Bitmap $exeIcon
+        $alphaDifference = 0.0
+        $rgbDifference = 0.0
+
+        for ($y = 0; $y -lt 32; $y++) {
+            for ($x = 0; $x -lt 32; $x++) {
+                $assetPixel = $asset32.GetPixel($x, $y)
+                $exePixel = $exe32.GetPixel($x, $y)
+                $alphaDifference += [System.Math]::Abs($assetPixel.A - $exePixel.A)
+                $rgbDifference += [System.Math]::Abs($assetPixel.R - $exePixel.R)
+                $rgbDifference += [System.Math]::Abs($assetPixel.G - $exePixel.G)
+                $rgbDifference += [System.Math]::Abs($assetPixel.B - $exePixel.B)
+            }
+        }
+
+        $alphaMean = $alphaDifference / 1024.0
+        $rgbMean = $rgbDifference / (1024.0 * 3.0)
+        $matched = $alphaMean -le 10.0 -and $rgbMean -le 1.0
+        $reason = "アルファ平均差 $([Math]::Round($alphaMean, 3)) / RGB平均差 $([Math]::Round($rgbMean, 3))"
+        return [pscustomobject]@{ Matched = $matched; Reason = $reason }
+    }
+    catch {
+        return [pscustomobject]@{ Matched = $false; Reason = "アイコン照合に失敗しました: $($_.Exception.Message)" }
+    }
+    finally {
+        if ($null -ne $asset32) { $asset32.Dispose() }
+        if ($null -ne $exe32) { $exe32.Dispose() }
+        if ($null -ne $exeIcon) { $exeIcon.Dispose() }
+        if ($null -ne $assetIcon) { $assetIcon.Dispose() }
+        if ($null -ne $assetStream) { $assetStream.Dispose() }
+    }
+}
 
 # 設定ファイルの最上位キー（無い場合は $null、空の JSON は空配列）
 function Get-SettingKeys {
@@ -322,6 +431,15 @@ try {
         }
 
         $exe = $exes[0]
+
+        $applicationIconPath = Get-ApplicationIconPath $target.project
+        if ($null -eq $applicationIconPath) {
+            Add-Result "$($target.name) ネイティブアイコン" $false "MSBuild の実効 ApplicationIcon を取得できません: $($target.project)"
+        }
+        else {
+            $iconMatch = Test-ExeIconMatches -ExePath $exe.FullName -AssetPath $applicationIconPath
+            Add-Result "$($target.name) ネイティブアイコン" $iconMatch.Matched "$($iconMatch.Reason) / 共有 $([IO.Path]::GetFileName($applicationIconPath))"
+        }
 
         # 構成とサイズを実測して出力する（文書には書かない。 コードの変更で変わるため）
         $distFiles = @(Get-ChildItem -LiteralPath $outputDir -File)

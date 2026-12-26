@@ -197,7 +197,8 @@ Fluent Icons の SVG から抽出したパスデータ（`<path>` の `d` 属性
 | --- | --- | --- |
 | `ProductName` | `string` | 製品名（既定: `ZenHanConverter`） |
 | `AppUserModelId` | `string` | タスクバーのグループ化に使う逆ドメイン形式の AUMID |
-| `IconFileName` | `string` | ウィンドウとタスクバーの共通アイコン（`ic_fluent_text_font_24_filled.svg`） |
+| `IconFileName` | `string` | ウィンドウとタスクバーの実行時アイコン（`ic_fluent_text_font_24_filled.svg`）。 ネイティブ exe のアイコンは同じ画像の `ZenHanConverter.ico` を埋め込む |
+| `NativeIconFileName` | `string` | ネイティブ exe とタスクバーのピン止めに埋め込む ICO（`ZenHanConverter.ico`） |
 | `LocalAppDataFolder` | `string` | 設定・ログを置くフォルダー |
 | `TempFolder` | `string` | 実行時に組み立てるアイコンファイルを置くフォルダー |
 

@@ -15,7 +15,15 @@ public static class AppIdentity
     public const string AppUserModelId = "EsUtil.ZenHanConverter";
 
     /// <summary>ウィンドウとタスクバーのアイコンに使う SVG ファイル名。</summary>
+    /// <remarks>
+    /// 4 つの UI 版が実行時に同じアイコンを使います。<br/>
+    /// exe とタスクバーのピン止めが参照するネイティブアイコンは、
+    /// <c>src/App.Core/src/Icons/ZenHanConverter.ico</c> に組み立てます。
+    /// </remarks>
     public const string IconFileName = "ic_fluent_text_font_24_filled.svg";
+
+    /// <summary>ネイティブ exe とタスクバーのピン止めに埋め込む ICO ファイル名。</summary>
+    public const string NativeIconFileName = "ZenHanConverter.ico";
 
     /// <summary>設定とログを置くフォルダー（<c>%LOCALAPPDATA%\ZenHanConverter</c>）を取得します。</summary>
     public static string LocalAppDataFolder { get; } = Path.Combine(
